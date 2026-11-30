@@ -56,7 +56,8 @@ export class SkyChartDataPointHarness extends SkyComponentHarness {
   }
 
   /**
-   * Gets the category the data point is plotted against.
+   * Gets the category the data point is plotted against. On a time axis, the category is the formatted date as the data table
+   * shows it, such as `"Jan 17, 2026"`.
    */
   public async getCategory(): Promise<string> {
     return (await (

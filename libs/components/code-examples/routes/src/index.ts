@@ -291,6 +291,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'ChartsChartLineEmphasizedExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ ChartsChartLineEmphasizedExample: c }) => c,
+      ),
+  },
+  {
     path: 'ChartsChartLineGapsExample',
     loadComponent: () =>
       import('@skyux/code-examples').then(
@@ -302,6 +309,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('@skyux/code-examples').then(
         ({ ChartsChartLineMultipleSeriesExample: c }) => c,
+      ),
+  },
+  {
+    path: 'ChartsChartLineTimeScaleExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ ChartsChartLineTimeScaleExample: c }) => c,
       ),
   },
   {

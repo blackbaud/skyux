@@ -1,16 +1,28 @@
 import {
   afterRenderEffect,
+  type ComponentMirror,
   computed,
   contentChild,
+  contentChildren,
   Directive,
   inject,
+  reflectComponentType,
   Signal,
   signal,
+  type Type,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyLogService } from '@skyux/core';
+import { SkyAppLocaleProvider } from '@skyux/i18n';
+import { map } from 'rxjs';
 
-import { SkyChartAxisCategory } from '../chart-axis/chart-axis-category';
+import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
+import { getTimeAxisError } from '../chart-axis/chart-axis-category-utils';
 import { SkyChartAxisValue } from '../chart-axis/chart-axis-value';
+import {
+  SKY_CHART_CATEGORY_AXIS,
+  type SkyChartAxisCategoryVariant,
+} from '../chart-axis/chart-category-axis-token';
 import { type SkyChartJsDataPointIndex } from '../chart-js-plugins/chart-js-data-point-index';
 import {
   buildCartesianTable,
@@ -18,6 +30,7 @@ import {
   type SkyChartCartesianData,
   type SkyChartCartesianSeries,
 } from '../chart-js/cartesian-utils';
+import { type SkyChartDateAdapterOptions } from '../chart-js/chart-js-date-adapter';
 import { type SkyChartLegendItem } from '../chart-legend/chart-legend';
 import { SkyChartTable } from '../chart-table/chart-table';
 import { SkyChartAccessibleSummary } from '../chart-table/chart-table-service';
@@ -26,10 +39,11 @@ import { SkyChartPlot } from './chart-plot';
 /**
  * Base class for cartesian plot components (for example, `sky-chart-bar` and
  * `sky-chart-line`): plots that render one or more series against a category
- * axis and a value axis. Owns the axis content queries, the accessible table
- * and summary, and the series/category length-mismatch warning. Subclasses
- * supply the series content query, the series selector, the summary resource
- * key, and their own Chart.js config.
+ * axis and a value axis. Owns the axis content queries, the category axis
+ * configuration error, the accessible table and summary, and the
+ * series/category length-mismatch warning. Subclasses declare the category
+ * axes they support and supply the series content query, the series selector,
+ * the summary resource key, and their own Chart.js config.
  * @internal
  */
 @Directive()
@@ -37,8 +51,67 @@ export abstract class SkyChartCartesianPlot<
   TSeries extends SkyChartCartesianSeries,
   TValue,
 > extends SkyChartPlot<TValue> {
-  protected readonly categoryAxis = contentChild(SkyChartAxisCategory);
+  protected readonly categoryAxes = contentChildren(SKY_CHART_CATEGORY_AXIS, {
+    descendants: true,
+  });
+
+  protected readonly categoryAxis = computed(
+    (): SkyChartAxisCategoryVariant | undefined => this.categoryAxes()[0],
+  );
+
+  /**
+   * The category axis components the plot can render. Any other category axis
+   * logs an error, and the plot renders nothing.
+   */
+  protected abstract readonly supportedCategoryAxes: readonly Type<SkyChartAxisCategoryVariant>[];
+
+  /**
+   * Why the category axis can't be plotted, if it can't.
+   */
+  protected readonly categoryAxisError = computed(() => {
+    const categoryAxes = this.categoryAxes();
+
+    if (categoryAxes.length === 0) {
+      return undefined;
+    }
+
+    const plot = tagOf(this.constructor as Type<unknown>);
+
+    if (categoryAxes.length > 1) {
+      return `The ${plot} can have only one category axis.`;
+    }
+
+    const [categoryAxis] = categoryAxes;
+
+    if (
+      !this.supportedCategoryAxes.some((axis) => categoryAxis instanceof axis)
+    ) {
+      const axis = tagOf(categoryAxis.constructor as Type<unknown>);
+      const supported = this.supportedCategoryAxes.map(tagOf).join(' or ');
+
+      return `The ${plot} does not support ${axis}. Use ${supported} instead.`;
+    }
+
+    return categoryAxis instanceof SkyChartAxisCategoryTime
+      ? getTimeAxisError(categoryAxis)
+      : undefined;
+  });
+
   protected readonly valueAxis = contentChild(SkyChartAxisValue);
+
+  readonly #localeProvider = inject(SkyAppLocaleProvider);
+
+  readonly #locale = toSignal(
+    this.#localeProvider.getLocaleInfo().pipe(map((info) => info.locale)),
+    { initialValue: this.#localeProvider.defaultLocale },
+  );
+
+  /**
+   * How a time scale formats dates for the current locale.
+   */
+  protected readonly dateAdapterOptions = computed(
+    (): SkyChartDateAdapterOptions => ({ locale: this.#locale() }),
+  );
 
   /**
    * The projected series components. Subclasses implement this with a
@@ -75,6 +148,14 @@ export abstract class SkyChartCartesianPlot<
 
     const logger = inject(SkyLogService);
 
+    afterRenderEffect(() => {
+      const error = this.categoryAxisError();
+
+      if (error) {
+        logger.error(error);
+      }
+    });
+
     // Values align to categories by index, so a length mismatch silently
     // misaligns or drops data. Warn about the one alignment mistake that is
     // mechanically detectable.
@@ -103,9 +184,14 @@ export abstract class SkyChartCartesianPlot<
 
   /**
    * Resolves the axes and series into the data the plot needs to render, or
-   * `undefined` when a required axis or series is missing.
+   * `undefined` when a required axis or series is missing or the category axis
+   * can't be plotted.
    */
   protected getCartesianData(): SkyChartCartesianData<TSeries> | undefined {
+    if (this.categoryAxisError()) {
+      return undefined;
+    }
+
     return resolveCartesianData(
       this.categoryAxis(),
       this.valueAxis(),
@@ -162,6 +248,7 @@ export abstract class SkyChartCartesianPlot<
       data.categoryAxis,
       data.series,
       data.valueAxis.formatValue(),
+      this.dateAdapterOptions(),
     );
   }
 
@@ -178,4 +265,12 @@ export abstract class SkyChartCartesianPlot<
       args: [data.series.length, data.categoryAxis.categories().length],
     };
   }
+}
+
+function tagOf(component: Type<unknown>): string {
+  const { selector } = reflectComponentType(
+    component,
+  ) as ComponentMirror<unknown>;
+
+  return `<${selector}>`;
 }

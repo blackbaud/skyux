@@ -58,6 +58,7 @@
         "docsIds": [
           "SkyChart",
           "SkyChartAxisCategory",
+          "SkyChartAxisCategoryTime",
           "SkyChartAxisValue",
           "SkyChartLine",
           "SkyChartLineSeries",
@@ -65,6 +66,7 @@
           "SkyChartDataPointClickArgs",
           "SkyChartHeadingLevel",
           "SkyChartHeadingStyle",
+          "SkyChartTimeUnit",
           "SkyChartValueFormat",
           "SkyChartValueScaleType"
         ],
@@ -88,7 +90,9 @@
           "ChartsChartLineBasicExample",
           "ChartsChartLineAsyncExample",
           "ChartsChartLineMultipleSeriesExample",
+          "ChartsChartLineEmphasizedExample",
           "ChartsChartLineGapsExample",
+          "ChartsChartLineTimeScaleExample",
           "ChartsChartLineValueFormatExample",
           "ChartsChartLineDataPointClickExample"
         ]
