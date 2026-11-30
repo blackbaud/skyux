@@ -1,0 +1,570 @@
+import { tags } from '@angular-devkit/core';
+import {
+  SchematicTestRunner,
+  UnitTestTree,
+} from '@angular-devkit/schematics/testing';
+
+import { createTestApp } from '../../testing/scaffold';
+
+const { stripIndent, stripIndents } = tags;
+
+describe('Convert Stache code block to code block', () => {
+  const runner = new SchematicTestRunner(
+    'schematics',
+    require.resolve('../../../../collection.json'),
+  );
+
+  const STACHE_PACKAGE = '@blackbaud/skyux-lib-code-block';
+  const BACKTICK = '`';
+  const SUPPORTED_LANGUAGES =
+    'arduino, asciidoc, bash, csharp, css, dos, gherkin, html, http, java, javascript, json, markdown, php, plaintext, powershell, python, sql, typescript, xml, yaml';
+
+  const warnings: string[] = [];
+
+  beforeAll(() => {
+    runner.logger.subscribe((entry) => {
+      if (entry.level === 'warn') {
+        warnings.push(entry.message);
+      }
+    });
+  });
+
+  beforeEach(() => {
+    warnings.length = 0;
+  });
+
+  async function setup(
+    files: Record<string, string>,
+    dependencies: Record<string, string> = { [STACHE_PACKAGE]: '14.0.0' },
+  ): Promise<UnitTestTree> {
+    const tree = await createTestApp(runner, { projectName: 'test-app' });
+    const packageJson = JSON.parse(tree.readText('package.json'));
+    Object.assign(packageJson.dependencies, dependencies);
+    tree.overwrite('package.json', JSON.stringify(packageJson, null, 2));
+
+    for (const [filePath, content] of Object.entries(files)) {
+      tree.create(filePath, content);
+    }
+
+    return tree;
+  }
+
+  function convert(tree: UnitTestTree): Promise<UnitTestTree> {
+    return runner.runSchematic(
+      'convert-stache-code-block-to-code-block',
+      { project: 'test-app' },
+      tree,
+    );
+  }
+
+  function getDependencies(tree: UnitTestTree): Record<string, string> {
+    return JSON.parse(tree.readText('package.json')).dependencies;
+  }
+
+  /**
+   * Converts a template used by a standalone component that imports
+   * `SkyCodeBlockModule`.
+   */
+  async function convertTemplate(template: string): Promise<string> {
+    const result = await convert(
+      await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            templateUrl: './foo.component.html',
+          })
+          export class FooComponent {}
+        `,
+        'src/app/foo.component.html': template,
+      }),
+    );
+
+    return result.readText('src/app/foo.component.html');
+  }
+
+  it('should swap SkyCodeBlockModule for SkyCodeBlock in a standalone component', async () => {
+    const tree = await setup({
+      'src/app/foo.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-foo',
+          imports: [SkyCodeBlockModule],
+          template: '<sky-code-block languageType="json" [code]="code" />',
+        })
+        export class FooComponent {}
+      `,
+    });
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/foo.component.ts')).toEqual(stripIndents`
+      import { Component } from '@angular/core';
+      import { SkyCodeBlock } from '@skyux/code';
+
+      @Component({
+        selector: 'app-foo',
+        imports: [SkyCodeBlock],
+        template: '<sky-code-block languageType="json" [code]="code" />',
+      })
+      export class FooComponent {}
+    `);
+    const dependencies = getDependencies(result);
+    expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
+    expect(warnings).toEqual([]);
+  });
+
+  it('should convert a multi-line inline template and a multi-line import', async () => {
+    const tree = await setup({
+      'src/app/foo.component.ts': stripIndent`
+        import { Component } from '@angular/core';
+        import {
+          SkyCodeBlockModule,
+          SkyCodeModule,
+        } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-foo',
+          imports: [SkyCodeBlockModule, SkyCodeModule],
+          template: ${BACKTICK}
+            <sky-code>foo</sky-code>
+            <sky-code-block
+              languageType="markup"
+              [code]="code"
+            />
+          ${BACKTICK},
+        })
+        export class FooComponent {}
+      `,
+    });
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/foo.component.ts')).toEqual(stripIndent`
+      import { Component } from '@angular/core';
+      import {
+        SkyCodeModule,
+      } from '${STACHE_PACKAGE}';
+      import { SkyCodeBlock } from '@skyux/code';
+
+      @Component({
+        selector: 'app-foo',
+        imports: [SkyCodeBlock, SkyCodeModule],
+        template: ${BACKTICK}
+          <sky-code>foo</sky-code>
+          <sky-code-block
+            languageType="html"
+            [code]="code"
+          />
+        ${BACKTICK},
+      })
+      export class FooComponent {}
+    `);
+    // `SkyCodeModule` still needs the Stache package.
+    const dependencies = getDependencies(result);
+    expect(dependencies[STACHE_PACKAGE]).toEqual('14.0.0');
+    expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+  });
+
+  it('should swap the module in an NgModule whose declared component renders a code block', async () => {
+    const tree = await setup({
+      'src/app/foo.module.ts': stripIndents`
+        import { NgModule } from '@angular/core';
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        import { FooComponent } from './foo.component';
+
+        @NgModule({
+          declarations: [FooComponent],
+          imports: [SkyCodeBlockModule],
+        })
+        export class FooModule {}
+      `,
+      'src/app/foo.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+
+        @Component({
+          selector: 'app-foo',
+          templateUrl: './foo.component.html',
+          standalone: false,
+        })
+        export class FooComponent {}
+      `,
+      'src/app/foo.component.html':
+        '<sky-code-block languageType="ts" [code]="code" />',
+    });
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/foo.module.ts')).toEqual(stripIndents`
+      import { NgModule } from '@angular/core';
+
+      import { FooComponent } from './foo.component';
+      import { SkyCodeBlock } from '@skyux/code';
+
+      @NgModule({
+        declarations: [FooComponent],
+        imports: [SkyCodeBlock],
+      })
+      export class FooModule {}
+    `);
+    expect(result.readText('src/app/foo.component.html')).toEqual(
+      '<sky-code-block languageType="typescript" [code]="code" />',
+    );
+  });
+
+  it('should remove the module from a file that does not render a code block', async () => {
+    const tree = await setup({
+      'src/app/block.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-block',
+          imports: [SkyCodeBlockModule],
+          template: '<sky-code-block languageType="json" [code]="code" />',
+        })
+        export class BlockComponent {}
+      `,
+      'src/app/plain.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-plain',
+          imports: [SkyCodeBlockModule],
+          template: '<p>No code</p>',
+        })
+        export class PlainComponent {}
+      `,
+    });
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/block.component.ts')).toContain(
+      'imports: [SkyCodeBlock]',
+    );
+    expect(result.readText('src/app/plain.component.ts')).toEqual(stripIndents`
+      import { Component } from '@angular/core';
+
+      @Component({
+        selector: 'app-plain',
+        imports: [],
+        template: '<p>No code</p>',
+      })
+      export class PlainComponent {}
+    `);
+  });
+
+  it('should only remove the unused module when no file renders a code block', async () => {
+    const tree = await setup({
+      'src/app/plain.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-plain',
+          imports: [SkyCodeBlockModule],
+          template: '<p>No code</p>',
+        })
+        export class PlainComponent {}
+      `,
+      // Rendered with a code block component this schematic doesn't convert.
+      'src/app/other.component.html': '<sky-code-block>foo</sky-code-block>',
+    });
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/plain.component.ts')).not.toContain(
+      'SkyCodeBlock',
+    );
+    expect(result.readText('src/app/other.component.html')).toEqual(
+      '<sky-code-block>foo</sky-code-block>',
+    );
+    const dependencies = getDependencies(result);
+    expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
+    expect(dependencies['@skyux/code']).toBeUndefined();
+    expect(warnings).toEqual([]);
+  });
+
+  describe('languageType', () => {
+    it.each([
+      ['json', 'json'],
+      ['XML', 'xml'],
+      ['TypeScript', 'typescript'],
+      ['markup', 'html'],
+      ['js', 'javascript'],
+      ['C#', 'csharp'],
+      ['shell', 'bash'],
+      ['batch', 'dos'],
+      ['plsql', 'sql'],
+      ['yml', 'yaml'],
+      ['Notepad', 'plaintext'],
+      [' https ', 'http'],
+    ])(
+      'should convert "%s" to "%s"',
+      async (stacheLanguageType, languageType) => {
+        await expect(
+          convertTemplate(
+            `<sky-code-block languageType="${stacheLanguageType}" [code]="code" />`,
+          ),
+        ).resolves.toEqual(
+          `<sky-code-block languageType="${languageType}" [code]="code" />`,
+        );
+        expect(warnings).toEqual([]);
+      },
+    );
+
+    it('should set a missing languageType to plaintext and warn', async () => {
+      const result = await convertTemplate(stripIndent`
+        <h2>Install</h2>
+        <sky-code-block>npm install</sky-code-block>
+        <sky-code-block
+          fileName="app.ts"
+          languageType
+          [code]="code"
+        />
+        <sky-code-block languageType="undefined" [code]="code" />
+      `);
+
+      expect(result).toEqual(stripIndent`
+        <h2>Install</h2>
+        <sky-code-block languageType="plaintext">npm install</sky-code-block>
+        <sky-code-block
+          fileName="app.ts"
+          languageType="plaintext"
+          [code]="code"
+        />
+        <sky-code-block languageType="plaintext" [code]="code" />
+      `);
+      expect(warnings).toEqual(
+        [2, 3, 8].map(
+          (line) =>
+            `"/src/app/foo.component.html:${line}" has no "languageType", which "SkyCodeBlock" requires, so it was set to "plaintext". Set it to the code's language to highlight it.`,
+        ),
+      );
+    });
+
+    it('should set an unsupported languageType to plaintext and warn', async () => {
+      const result = await convertTemplate(
+        '<sky-code-block languageType="git" [code]="code" />',
+      );
+
+      expect(result).toEqual(
+        '<sky-code-block languageType="plaintext" [code]="code" />',
+      );
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.html:1" sets "languageType" to "git", which "SkyCodeBlock" doesn't support, so it was set to "plaintext". Set it to the closest supported language: ${SUPPORTED_LANGUAGES}.`,
+      ]);
+    });
+
+    it('should warn about a bound languageType and leave it alone', async () => {
+      const template = stripIndent`
+        <sky-code-block [languageType]="language" [code]="code" />
+
+        <sky-code-block languageType="{{ language }}" [code]="code" />
+      `;
+
+      await expect(convertTemplate(template)).resolves.toEqual(template);
+      expect(warnings).toEqual(
+        [1, 3].map(
+          (line) =>
+            `"/src/app/foo.component.html:${line}" binds "languageType", which this schematic can't convert. Make sure it's one of the languages that "SkyCodeBlock" supports: ${SUPPORTED_LANGUAGES}.`,
+        ),
+      );
+    });
+
+    it('should report the line of a code block in an inline template', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndent`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: ${BACKTICK}
+              <sky-code-block [code]="code" />
+            ${BACKTICK},
+          })
+          export class FooComponent {}
+        `,
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        '<sky-code-block languageType="plaintext" [code]="code" />',
+      );
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.ts:8" has no "languageType", which "SkyCodeBlock" requires, so it was set to "plaintext". Set it to the code's language to highlight it.`,
+      ]);
+    });
+  });
+
+  it('should keep how Stache read hideCopyToClipboard and hideHeader', async () => {
+    const result = await convertTemplate(stripIndent`
+      <sky-code-block languageType="json" hideCopyToClipboard [code]="a" />
+      <sky-code-block languageType="json" hideHeader="" [code]="b" />
+      <sky-code-block
+        languageType="json"
+        hideCopyToClipboard="false"
+        hideHeader="true"
+        [code]="c"
+      />
+      <sky-code-block languageType="json" [hideHeader]="hidden" [code]="d" />
+    `);
+
+    expect(result).toEqual(stripIndent`
+      <sky-code-block languageType="json" [code]="a" />
+      <sky-code-block languageType="json" [code]="b" />
+      <sky-code-block
+        languageType="json"
+        hideCopyToClipboard
+        hideHeader="true"
+        [code]="c"
+      />
+      <sky-code-block languageType="json" [hideHeader]="hidden" [code]="d" />
+    `);
+  });
+
+  it('should warn about an aliased import and change nothing', async () => {
+    const content = stripIndents`
+      import { SkyCodeBlockModule as StacheCodeBlock } from '${STACHE_PACKAGE}';
+
+      export const IMPORTS = [StacheCodeBlock];
+    `;
+    const tree = await setup({
+      'src/app/aliased.ts': content,
+      'src/app/foo.ts': stripIndents`
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        export const IMPORTS = [SkyCodeBlockModule];
+      `,
+      'src/app/foo.component.html': '<sky-code-block>foo</sky-code-block>',
+    });
+    const packageJson = tree.readText('package.json');
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/aliased.ts')).toEqual(content);
+    expect(result.readText('src/app/foo.component.html')).toEqual(
+      '<sky-code-block>foo</sky-code-block>',
+    );
+    expect(result.readText('package.json')).toEqual(packageJson);
+    expect(warnings).toEqual([
+      `"/src/app/aliased.ts" uses "SkyCodeBlockModule" from "${STACHE_PACKAGE}" through an alias, a namespace import or a re-export, which this schematic does not convert, so no files were changed. Import it by name instead, then run this schematic again.`,
+    ]);
+  });
+
+  it('should warn about a namespace import and a re-export', async () => {
+    const namespaceContent = stripIndents`
+      import * as stache from '${STACHE_PACKAGE}';
+
+      export const IMPORTS = [stache.SkyCodeBlockModule];
+    `;
+    const tree = await setup({
+      'src/app/namespace.ts': namespaceContent,
+      'src/app/barrel/index.ts': `export * from '${STACHE_PACKAGE}';`,
+    });
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/namespace.ts')).toEqual(namespaceContent);
+    expect(warnings).toEqual(
+      ['/src/app/namespace.ts', '/src/app/barrel/index.ts'].map(
+        (filePath) =>
+          `"${filePath}" uses "SkyCodeBlockModule" from "${STACHE_PACKAGE}" through an alias, a namespace import or a re-export, which this schematic does not convert, so no files were changed. Import it by name instead, then run this schematic again.`,
+      ),
+    );
+  });
+
+  it('should keep an existing @skyux/code version', async () => {
+    const tree = await setup(
+      {
+        'src/app/foo.ts': stripIndents`
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          export const IMPORTS = [SkyCodeBlockModule];
+        `,
+      },
+      { [STACHE_PACKAGE]: '14.0.0', '@skyux/code': '15.15.0' },
+    );
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/foo.ts')).toEqual(stripIndents`
+      import { SkyCodeBlock } from '@skyux/code';
+
+      export const IMPORTS = [SkyCodeBlock];
+    `);
+    expect(getDependencies(result)['@skyux/code']).toEqual('15.15.0');
+  });
+
+  it('should produce the same result when run twice', async () => {
+    const tree = await setup({
+      'src/app/foo.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlockModule, SkyCodeModule } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-foo',
+          imports: [SkyCodeBlockModule, SkyCodeModule],
+          templateUrl: './foo.component.html',
+        })
+        export class FooComponent {}
+      `,
+      'src/app/foo.component.html':
+        '<sky-code-block hideHeader="false">foo</sky-code-block>',
+    });
+
+    const once = await convert(tree);
+    const onceTemplate = once.readText('src/app/foo.component.html');
+    const oncePackageJson = once.readText('package.json');
+
+    const twice = await convert(once);
+
+    expect(onceTemplate).toEqual(
+      '<sky-code-block languageType="plaintext" hideHeader>foo</sky-code-block>',
+    );
+    expect(twice.readText('src/app/foo.component.html')).toEqual(onceTemplate);
+    expect(twice.readText('package.json')).toEqual(oncePackageJson);
+  });
+
+  it('should not change a project without Stache code block usage', async () => {
+    const tree = await setup(
+      {
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeModule],
+            template: '<sky-code>foo</sky-code>',
+          })
+          export class FooComponent {}
+        `,
+        'src/app/bar.component.html': '<sky-code-block>foo</sky-code-block>',
+        'src/app/types.d.ts': `export declare const SkyCodeBlockModule: unknown;`,
+      },
+      {},
+    );
+    const fooContent = tree.readText('src/app/foo.component.ts');
+    const packageJson = tree.readText('package.json');
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/foo.component.ts')).toEqual(fooContent);
+    expect(result.readText('src/app/bar.component.html')).toEqual(
+      '<sky-code-block>foo</sky-code-block>',
+    );
+    expect(result.readText('package.json')).toEqual(packageJson);
+  });
+});
