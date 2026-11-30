@@ -11,7 +11,6 @@ describe('inline delete', () => {
       it('should render the component', () => {
         cy.skyReady('app-inline-delete');
         cy.get('app-inline-delete')
-          .end()
           .get('body')
           .screenshot(`inline-delete-${theme}`);
         cy.get('body').percySnapshot(`inline-delete-${theme}`, {

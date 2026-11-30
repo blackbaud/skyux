@@ -96,7 +96,7 @@ patterns.
            cy.visit(
              `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
            );
-           cy.skyReady('app-<name>').end();
+           cy.skyReady('app-<name>');
            cy.get('app-<name>').skyVisualTest(`<name>-${theme}`, {
              overwrite: true,
              disableTimersAndAnimations: true,

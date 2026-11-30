@@ -10,7 +10,7 @@ describe('ChartLine', () => {
           `/iframe.html?globals=theme:${theme}&id=chart-linecomponent--default`,
         );
 
-        cy.skyReady('app-chart-line').end();
+        cy.skyReady('app-chart-line');
 
         cy.get('app-chart-line').skyVisualTest(`chart-line-${theme}`, {
           overwrite: true,
@@ -24,7 +24,7 @@ describe('ChartLine', () => {
           cy.visit(
             `/iframe.html?globals=theme:${theme}&id=chart-linecomponent--default`,
           );
-          cy.skyReady('app-chart-line').end();
+          cy.skyReady('app-chart-line');
         });
 
         itRendersDataPointStates('chart-line', theme, '2013', 'Target');

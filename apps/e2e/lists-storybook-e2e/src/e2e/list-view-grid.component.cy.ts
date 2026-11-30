@@ -10,7 +10,6 @@ describe('lists-storybook', () => {
       );
       it('should render the component', () => {
         cy.skyReady('app-list-view-grid')
-          .end()
           .get('body')
           .screenshot(
             `listviewgridcomponent-listviewgrid--listviewgrid-${theme}`,
