@@ -8,8 +8,7 @@ import { type SkyChartAxisCategoryTime } from './chart-axis-category-time';
  * @internal
  */
 export type SkyChartAxisCategoryVariant =
-  | SkyChartAxisCategory
-  | SkyChartAxisCategoryTime;
+  SkyChartAxisCategory | SkyChartAxisCategoryTime;
 
 /**
  * Provided by every category axis component so plots can query them together.
