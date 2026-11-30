@@ -568,6 +568,40 @@ describe('Convert Stache code block to code block', () => {
       );
     });
 
+    it('should move text from a single pre element', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            templateUrl: './foo.component.html',
+          })
+          export class FooComponent {}
+        `,
+        'src/app/foo.component.html': stripIndent`
+          <sky-code-block languageType="http">
+            <pre>
+          GET /constituents?limit=50&amp;offset=50
+            </pre>
+          </sky-code-block>
+        `,
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.html')).toEqual(
+        '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="http"></sky-code-block>',
+      );
+      // Like a browser, parse5 drops the line break that starts a `<pre>`.
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        'protected readonly codeBlock = `GET /constituents?limit=50&offset=50\n  `;',
+      );
+      expect(warnings).toEqual([]);
+    });
+
     it('should remove content that code took precedence over', async () => {
       await expect(
         convertTemplate(
@@ -582,15 +616,17 @@ describe('Convert Stache code block to code block', () => {
     it('should warn about content with bindings or elements and leave it alone', async () => {
       const result = await convertTemplate(stripIndent`
         <sky-code-block languageType="json">{{ value }}</sky-code-block>
+        <sky-code-block languageType="json"><pre><b>bold</b></pre></sky-code-block>
         <sky-code-block languageType="json"><b>bold</b></sky-code-block>
       `);
 
       expect(result).toEqual(stripIndent`
         <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json">{{ value }}</sky-code-block>
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json"><pre><b>bold</b></pre></sky-code-block>
         <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json"><b>bold</b></sky-code-block>
       `);
       expect(warnings).toEqual(
-        [1, 2].map(
+        [1, 2, 3].map(
           (line) =>
             `"/src/app/foo.component.html:${line}" has content with bindings or elements, which this schematic can't move to the "code" input that "SkyCodeBlock" requires. Move the code to a property and bind it to "code" manually.`,
         ),

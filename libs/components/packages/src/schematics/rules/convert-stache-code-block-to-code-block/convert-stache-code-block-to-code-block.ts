@@ -325,6 +325,30 @@ function getContentText(
     : '';
 }
 
+function getText(nodes: ElementWithLocation['childNodes']): string | undefined {
+  return nodes.every((node) => node.nodeName === '#text')
+    ? nodes.map((node) => (node as { value: string }).value).join('')
+    : undefined;
+}
+
+/**
+ * The text Stache displayed, since parse5 decodes entities, or `undefined` for
+ * content with elements. Text in a single `<pre>`, which authors used to keep
+ * whitespace, counts as the content's text.
+ */
+function getCodeText(element: ElementWithLocation): string | undefined {
+  const nodes = element.childNodes.filter(
+    (node) =>
+      node.nodeName !== '#text' ||
+      (node as { value: string }).value.trim() !== '',
+  );
+  const [pre] = nodes;
+
+  return nodes.length === 1 && pre.nodeName === 'pre'
+    ? getText((pre as ElementWithLocation).childNodes)
+    : getText(element.childNodes);
+}
+
 /**
  * Binds `code` to a new property holding the content, as `SkyCodeBlock`
  * requires `code` and ignores content. Returns a warning for content it can't
@@ -348,11 +372,10 @@ function bindContentToCode(
     return `${where} has no code, which "${SKYUX_CLASS_NAME}" requires, so "code" was set to "". Set its code or remove it.`;
   }
 
+  const code = getCodeText(element);
+
   // Stache read the rendered text, so bindings and elements can't be moved.
-  if (
-    contentText.includes('{{') ||
-    element.childNodes.some((node) => node.nodeName !== '#text')
-  ) {
+  if (contentText.includes('{{') || code === undefined) {
     return `${where} has content with bindings or elements, which this schematic can't move to the "code" input that "${SKYUX_CLASS_NAME}" requires. Move the code to a property and bind it to "code" manually.`;
   }
 
@@ -360,12 +383,7 @@ function bindContentToCode(
     return `${where} has content to move to the "code" input that "${SKYUX_CLASS_NAME}" requires, but no single component uses this template. Move the code to a property and bind it to "code" manually.`;
   }
 
-  // parse5 decodes entities, so this is the text Stache displayed.
-  const name = addProperty(
-    element.childNodes
-      .map((node) => (node as { value: string }).value)
-      .join(''),
-  );
+  const name = addProperty(code);
 
   recorder.insertLeft(nameEnd, ` [code]=${quote}${name}${quote}`);
 
