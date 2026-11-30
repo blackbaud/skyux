@@ -5,6 +5,7 @@
 
 ### Features
 
+* **components/charts:** add a time axis for line charts ([#4974](https://github.com/blackbaud/skyux/issues/4974)) ([bd327ff](https://github.com/blackbaud/skyux/commit/bd327ff809a5fc063d4048f3754aa60f5aa8278c))
 * **components/charts:** add an emphasized input to line chart series ([#4983](https://github.com/blackbaud/skyux/issues/4983)) ([4fa9835](https://github.com/blackbaud/skyux/commit/4fa9835b86b2f0f1872daeda2ac1548a0edd89bf))
 
 ## [15.14.2](https://github.com/blackbaud/skyux/compare/15.14.1...15.14.2) (2026-11-20)
