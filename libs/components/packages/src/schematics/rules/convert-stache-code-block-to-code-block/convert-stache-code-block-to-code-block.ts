@@ -33,6 +33,9 @@ const SKYUX_PACKAGE = '@skyux/code';
 const SKYUX_CLASS_NAME = 'SkyCodeBlock';
 const TAG = 'sky-code-block';
 const FALLBACK_LANGUAGE = 'plaintext';
+// The closest public spacing class to Stache's 30px bottom margin, which
+// `SkyCodeBlock` doesn't have.
+const MARGIN_CLASS = 'sky-theme-margin-bottom-xl';
 
 // `SkyCodeBlockLanguageType` from `@skyux/code`.
 const LANGUAGE_TYPES = [
@@ -211,6 +214,29 @@ function convertLanguageType(
     : `${where} sets "languageType" to "${value}", which "${SKYUX_CLASS_NAME}" doesn't support, so it was set to "${FALLBACK_LANGUAGE}". Set it to the closest supported language: ${LANGUAGE_TYPES.join(', ')}.`;
 }
 
+function addMarginClass(
+  recorder: UpdateRecorder,
+  offset: number,
+  element: ElementWithLocation,
+): void {
+  const value = getAttributeValue(element, 'class');
+
+  if (value === undefined) {
+    // Inserted at the same place as a missing `languageType`, after it.
+    recorder.insertLeft(
+      offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
+      ` class="${MARGIN_CLASS}"`,
+    );
+  } else if (!value.split(/\s+/).includes(MARGIN_CLASS)) {
+    replaceAttribute(
+      recorder,
+      offset,
+      element.sourceCodeLocation.attrs['class'],
+      `class="${`${value.trim()} ${MARGIN_CLASS}`.trim()}"`,
+    );
+  }
+}
+
 /**
  * Converts each `<sky-code-block>` in the template for `SkyCodeBlock`. Returns
  * warnings for values it can't convert as they were.
@@ -237,6 +263,8 @@ function convertCodeBlocks(
       element,
       `"${filePath}:${line}"`,
     );
+
+    addMarginClass(recorder, offset, element);
 
     if (warning) {
       warnings.push(warning);

@@ -110,7 +110,7 @@ describe('Convert Stache code block to code block', () => {
       @Component({
         selector: 'app-foo',
         imports: [SkyCodeBlock],
-        template: '<sky-code-block languageType="json" [code]="code" />',
+        template: '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="code" />',
       })
       export class FooComponent {}
     `);
@@ -158,7 +158,7 @@ describe('Convert Stache code block to code block', () => {
         imports: [SkyCodeBlock, SkyCodeModule],
         template: ${BACKTICK}
           <sky-code>foo</sky-code>
-          <sky-code-block
+          <sky-code-block class="sky-theme-margin-bottom-xl"
             languageType="html"
             [code]="code"
           />
@@ -215,7 +215,7 @@ describe('Convert Stache code block to code block', () => {
       export class FooModule {}
     `);
     expect(result.readText('src/app/foo.component.html')).toEqual(
-      '<sky-code-block languageType="typescript" [code]="code" />',
+      '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="typescript" [code]="code" />',
     );
   });
 
@@ -315,7 +315,7 @@ describe('Convert Stache code block to code block', () => {
             `<sky-code-block languageType="${stacheLanguageType}" [code]="code" />`,
           ),
         ).resolves.toEqual(
-          `<sky-code-block languageType="${languageType}" [code]="code" />`,
+          `<sky-code-block class="sky-theme-margin-bottom-xl" languageType="${languageType}" [code]="code" />`,
         );
         expect(warnings).toEqual([]);
       },
@@ -335,13 +335,13 @@ describe('Convert Stache code block to code block', () => {
 
       expect(result).toEqual(stripIndent`
         <h2>Install</h2>
-        <sky-code-block languageType="plaintext">npm install</sky-code-block>
-        <sky-code-block
+        <sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl">npm install</sky-code-block>
+        <sky-code-block class="sky-theme-margin-bottom-xl"
           fileName="app.ts"
           languageType="plaintext"
           [code]="code"
         />
-        <sky-code-block languageType="plaintext" [code]="code" />
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="plaintext" [code]="code" />
       `);
       expect(warnings).toEqual(
         [2, 3, 8].map(
@@ -357,7 +357,7 @@ describe('Convert Stache code block to code block', () => {
       );
 
       expect(result).toEqual(
-        '<sky-code-block languageType="plaintext" [code]="code" />',
+        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="plaintext" [code]="code" />',
       );
       expect(warnings).toEqual([
         `"/src/app/foo.component.html:1" sets "languageType" to "git", which "SkyCodeBlock" doesn't support, so it was set to "plaintext". Set it to the closest supported language: ${SUPPORTED_LANGUAGES}.`,
@@ -365,13 +365,17 @@ describe('Convert Stache code block to code block', () => {
     });
 
     it('should warn about a bound languageType and leave it alone', async () => {
-      const template = stripIndent`
+      const result = await convertTemplate(stripIndent`
         <sky-code-block [languageType]="language" [code]="code" />
 
         <sky-code-block languageType="{{ language }}" [code]="code" />
-      `;
+      `);
 
-      await expect(convertTemplate(template)).resolves.toEqual(template);
+      expect(result).toEqual(stripIndent`
+        <sky-code-block class="sky-theme-margin-bottom-xl" [languageType]="language" [code]="code" />
+
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="{{ language }}" [code]="code" />
+      `);
       expect(warnings).toEqual(
         [1, 3].map(
           (line) =>
@@ -400,12 +404,34 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        '<sky-code-block languageType="plaintext" [code]="code" />',
+        '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="code" />',
       );
       expect(warnings).toEqual([
         `"/src/app/foo.component.ts:8" has no "languageType", which "SkyCodeBlock" requires, so it was set to "plaintext". Set it to the code's language to highlight it.`,
       ]);
     });
+  });
+
+  it('should add a bottom margin class like the one Stache had', async () => {
+    const result = await convertTemplate(stripIndent`
+      <sky-code-block languageType="json" class="example" [code]="a" />
+      <sky-code-block languageType="json" class="" [code]="b" />
+      <sky-code-block
+        languageType="json"
+        class="sky-theme-margin-bottom-xl example"
+        [code]="c"
+      />
+    `);
+
+    expect(result).toEqual(stripIndent`
+      <sky-code-block languageType="json" class="example sky-theme-margin-bottom-xl" [code]="a" />
+      <sky-code-block languageType="json" class="sky-theme-margin-bottom-xl" [code]="b" />
+      <sky-code-block
+        languageType="json"
+        class="sky-theme-margin-bottom-xl example"
+        [code]="c"
+      />
+    `);
   });
 
   it('should keep how Stache read hideCopyToClipboard and hideHeader', async () => {
@@ -422,15 +448,15 @@ describe('Convert Stache code block to code block', () => {
     `);
 
     expect(result).toEqual(stripIndent`
-      <sky-code-block languageType="json" [code]="a" />
-      <sky-code-block languageType="json" [code]="b" />
-      <sky-code-block
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="a" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="b" />
+      <sky-code-block class="sky-theme-margin-bottom-xl"
         languageType="json"
         hideCopyToClipboard
         hideHeader="true"
         [code]="c"
       />
-      <sky-code-block languageType="json" [hideHeader]="hidden" [code]="d" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [hideHeader]="hidden" [code]="d" />
     `);
   });
 
@@ -531,7 +557,7 @@ describe('Convert Stache code block to code block', () => {
     const twice = await convert(once);
 
     expect(onceTemplate).toEqual(
-      '<sky-code-block languageType="plaintext" hideHeader>foo</sky-code-block>',
+      '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" hideHeader>foo</sky-code-block>',
     );
     expect(twice.readText('src/app/foo.component.html')).toEqual(onceTemplate);
     expect(twice.readText('package.json')).toEqual(oncePackageJson);
