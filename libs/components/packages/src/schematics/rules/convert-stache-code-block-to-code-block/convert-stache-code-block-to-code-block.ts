@@ -63,44 +63,47 @@ const LANGUAGE_TYPES = [
 ];
 
 // Prism names and aliases that Stache accepted, plus other values found in
-// Stache code blocks, keyed in lowercase.
-const LANGUAGE_TYPE_ALIASES: Record<string, string> = {
-  adoc: 'asciidoc',
-  atom: 'xml',
-  bat: 'dos',
-  batch: 'dos',
-  'c#': 'csharp',
-  cmd: 'dos',
-  cs: 'csharp',
-  https: 'http',
-  ino: 'arduino',
-  js: 'javascript',
-  jsonl: 'json',
-  markup: 'html',
-  mathml: 'xml',
-  md: 'markdown',
-  none: 'plaintext',
-  note: 'plaintext',
-  notepad: 'plaintext',
-  plain: 'plaintext',
-  plsql: 'sql',
-  ps: 'powershell',
-  ps1: 'powershell',
-  pwsh: 'powershell',
-  py: 'python',
-  rss: 'xml',
-  scss: 'css',
-  sh: 'bash',
-  shell: 'bash',
-  ssml: 'xml',
-  svg: 'xml',
-  text: 'plaintext',
-  ts: 'typescript',
-  txt: 'plaintext',
-  xml1: 'xml',
-  yml: 'yaml',
-  zsh: 'bash',
-};
+// Stache code blocks, keyed in lowercase. A `Map`, so inherited names such as
+// `constructor` are not found.
+const LANGUAGE_TYPE_ALIASES = new Map(
+  Object.entries({
+    adoc: 'asciidoc',
+    atom: 'xml',
+    bat: 'dos',
+    batch: 'dos',
+    'c#': 'csharp',
+    cmd: 'dos',
+    cs: 'csharp',
+    https: 'http',
+    ino: 'arduino',
+    js: 'javascript',
+    jsonl: 'json',
+    markup: 'html',
+    mathml: 'xml',
+    md: 'markdown',
+    none: 'plaintext',
+    note: 'plaintext',
+    notepad: 'plaintext',
+    plain: 'plaintext',
+    plsql: 'sql',
+    ps: 'powershell',
+    ps1: 'powershell',
+    pwsh: 'powershell',
+    py: 'python',
+    rss: 'xml',
+    scss: 'css',
+    sh: 'bash',
+    shell: 'bash',
+    ssml: 'xml',
+    svg: 'xml',
+    text: 'plaintext',
+    ts: 'typescript',
+    txt: 'plaintext',
+    xml1: 'xml',
+    yml: 'yaml',
+    zsh: 'bash',
+  }),
+);
 
 // Stache's inputs had no boolean transform, so a bare attribute was `''`
 // (false) and `"false"` was true. `SkyCodeBlock` reads both the other way.
@@ -156,10 +159,10 @@ function setLanguageType(
   recorder: UpdateRecorder,
   offset: number,
   element: ElementWithLocation,
-  value: string,
   languageType: string,
+  quote: string,
 ): void {
-  const attribute = `languageType="${languageType}"`;
+  const attribute = `languageType=${quote}${languageType}${quote}`;
   const location = element.sourceCodeLocation.attrs?.['languagetype'];
 
   if (location === undefined) {
@@ -167,7 +170,7 @@ function setLanguageType(
       offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
       ` ${attribute}`,
     );
-  } else if (value !== languageType) {
+  } else if (getAttributeValue(element, 'languageType') !== languageType) {
     replaceAttribute(recorder, offset, location, attribute);
   }
 }
@@ -181,6 +184,7 @@ function convertLanguageType(
   offset: number,
   element: ElementWithLocation,
   where: string,
+  quote: string,
 ): string | undefined {
   const value = getAttributeValue(element, 'languageType')?.trim() ?? '';
 
@@ -194,14 +198,14 @@ function convertLanguageType(
   const key = value.toLowerCase();
   const languageType = LANGUAGE_TYPES.includes(key)
     ? key
-    : LANGUAGE_TYPE_ALIASES[key];
+    : LANGUAGE_TYPE_ALIASES.get(key);
 
   setLanguageType(
     recorder,
     offset,
     element,
-    value,
     languageType ?? FALLBACK_LANGUAGE,
+    quote,
   );
 
   if (languageType) {
@@ -218,6 +222,7 @@ function addMarginClass(
   recorder: UpdateRecorder,
   offset: number,
   element: ElementWithLocation,
+  quote: string,
 ): void {
   const value = getAttributeValue(element, 'class');
 
@@ -225,14 +230,14 @@ function addMarginClass(
     // Inserted at the same place as a missing `languageType`, after it.
     recorder.insertLeft(
       offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
-      ` class="${MARGIN_CLASS}"`,
+      ` class=${quote}${MARGIN_CLASS}${quote}`,
     );
   } else if (!value.split(/\s+/).includes(MARGIN_CLASS)) {
     replaceAttribute(
       recorder,
       offset,
       element.sourceCodeLocation.attrs['class'],
-      `class="${`${value.trim()} ${MARGIN_CLASS}`.trim()}"`,
+      `class=${quote}${`${value.trim()} ${MARGIN_CLASS}`.trim()}${quote}`,
     );
   }
 }
@@ -248,6 +253,8 @@ function convertCodeBlocks(
   offset: number,
   filePath: string,
 ): string[] {
+  // An inline template in a double-quoted string can't contain double quotes.
+  const quote = content[offset - 1] === '"' ? "'" : '"';
   const warnings: string[] = [];
 
   for (const element of getElementsByTagName(TAG, parseTemplate(template))) {
@@ -262,9 +269,10 @@ function convertCodeBlocks(
       offset,
       element,
       `"${filePath}:${line}"`,
+      quote,
     );
 
-    addMarginClass(recorder, offset, element);
+    addMarginClass(recorder, offset, element, quote);
 
     if (warning) {
       warnings.push(warning);
@@ -311,6 +319,7 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
     const templateFiles: string[] = [];
     const filesToConvert: string[] = [];
     const unconvertibleFiles: string[] = [];
+    const skyuxFiles: string[] = [];
 
     visitProjectFiles(tree, projectPath, (filePath) => {
       if (!isTypescriptFile(filePath) && !filePath.endsWith('.html')) {
@@ -325,11 +334,18 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
 
       // A wildcard re-export doesn't name `SkyCodeBlockModule`, so look for
       // the package.
-      if (filePath.endsWith('.html') || !content.includes(STACHE_PACKAGE)) {
+      if (
+        filePath.endsWith('.html') ||
+        (!content.includes(STACHE_PACKAGE) && !content.includes(SKYUX_PACKAGE))
+      ) {
         return;
       }
 
       const source = parseSourceFile(tree, filePath);
+
+      if (isImportedFromPackage(source, SKYUX_CLASS_NAME, SKYUX_PACKAGE)) {
+        skyuxFiles.push(filePath);
+      }
 
       if (hasUnconvertibleUsage(source, STACHE_PACKAGE, [STACHE_CLASS_NAME])) {
         unconvertibleFiles.push(filePath);
@@ -352,6 +368,21 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
     }
 
     if (unconvertibleFiles.length > 0 || filesToConvert.length === 0) {
+      return;
+    }
+
+    // `SkyCodeBlock` reads a bare boolean attribute as true, so converting its
+    // code blocks as Stache's would change them, and the two can't be told
+    // apart in a template.
+    for (const filePath of skyuxFiles) {
+      logOnce(
+        context,
+        'warn',
+        `"${filePath}" already uses "${SKYUX_CLASS_NAME}" from "${SKYUX_PACKAGE}", and this schematic can't tell its code blocks from Stache's, so no files were changed. Convert the remaining Stache code blocks manually.`,
+      );
+    }
+
+    if (skyuxFiles.length > 0) {
       return;
     }
 

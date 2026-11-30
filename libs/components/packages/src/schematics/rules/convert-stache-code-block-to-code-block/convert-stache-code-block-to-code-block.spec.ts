@@ -307,6 +307,7 @@ describe('Convert Stache code block to code block', () => {
       ['yml', 'yaml'],
       ['Notepad', 'plaintext'],
       [' https ', 'http'],
+      [' json ', 'json'],
     ])(
       'should convert "%s" to "%s"',
       async (stacheLanguageType, languageType) => {
@@ -351,17 +352,42 @@ describe('Convert Stache code block to code block', () => {
       );
     });
 
-    it('should set an unsupported languageType to plaintext and warn', async () => {
-      const result = await convertTemplate(
-        '<sky-code-block languageType="git" [code]="code" />',
-      );
+    it.each(['git', 'constructor'])(
+      'should set the unsupported languageType "%s" to plaintext and warn',
+      async (stacheLanguageType) => {
+        const result = await convertTemplate(
+          `<sky-code-block languageType="${stacheLanguageType}" [code]="code" />`,
+        );
 
-      expect(result).toEqual(
-        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="plaintext" [code]="code" />',
+        expect(result).toEqual(
+          '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="plaintext" [code]="code" />',
+        );
+        expect(warnings).toEqual([
+          `"/src/app/foo.component.html:1" sets "languageType" to "${stacheLanguageType}", which "SkyCodeBlock" doesn't support, so it was set to "plaintext". Set it to the closest supported language: ${SUPPORTED_LANGUAGES}.`,
+        ]);
+      },
+    );
+
+    it('should use single quotes in a double-quoted inline template', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: "<sky-code-block languageType='js' class='example' [code]='code' />",
+          })
+          export class FooComponent {}
+        `,
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        `template: "<sky-code-block languageType='javascript' class='example sky-theme-margin-bottom-xl' [code]='code' />",`,
       );
-      expect(warnings).toEqual([
-        `"/src/app/foo.component.html:1" sets "languageType" to "git", which "SkyCodeBlock" doesn't support, so it was set to "plaintext". Set it to the closest supported language: ${SUPPORTED_LANGUAGES}.`,
-      ]);
     });
 
     it('should warn about a bound languageType and leave it alone', async () => {
@@ -509,6 +535,43 @@ describe('Convert Stache code block to code block', () => {
           `"${filePath}" uses "SkyCodeBlockModule" from "${STACHE_PACKAGE}" through an alias, a namespace import or a re-export, which this schematic does not convert, so no files were changed. Import it by name instead, then run this schematic again.`,
       ),
     );
+  });
+
+  it('should warn and change nothing when the project already uses SkyCodeBlock', async () => {
+    const tree = await setup({
+      'src/app/foo.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+        @Component({
+          selector: 'app-foo',
+          imports: [SkyCodeBlockModule],
+          template: '<sky-code-block hideHeader>foo</sky-code-block>',
+        })
+        export class FooComponent {}
+      `,
+      'src/app/bar.component.ts': stripIndents`
+        import { Component } from '@angular/core';
+        import { SkyCodeBlock } from '@skyux/code';
+
+        @Component({
+          selector: 'app-bar',
+          imports: [SkyCodeBlock],
+          template: '<sky-code-block languageType="json" hideHeader>foo</sky-code-block>',
+        })
+        export class BarComponent {}
+      `,
+    });
+    const fooContent = tree.readText('src/app/foo.component.ts');
+    const barContent = tree.readText('src/app/bar.component.ts');
+
+    const result = await convert(tree);
+
+    expect(result.readText('src/app/foo.component.ts')).toEqual(fooContent);
+    expect(result.readText('src/app/bar.component.ts')).toEqual(barContent);
+    expect(warnings).toEqual([
+      `"/src/app/bar.component.ts" already uses "SkyCodeBlock" from "@skyux/code", and this schematic can't tell its code blocks from Stache's, so no files were changed. Convert the remaining Stache code blocks manually.`,
+    ]);
   });
 
   it('should keep an existing @skyux/code version', async () => {
