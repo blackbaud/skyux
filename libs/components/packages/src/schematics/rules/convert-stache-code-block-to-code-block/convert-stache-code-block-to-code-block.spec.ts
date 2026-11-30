@@ -336,7 +336,7 @@ describe('Convert Stache code block to code block', () => {
 
       expect(result).toEqual(stripIndent`
         <h2>Install</h2>
-        <sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl">npm install</sky-code-block>
+        <sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="codeBlock"></sky-code-block>
         <sky-code-block class="sky-theme-margin-bottom-xl"
           fileName="app.ts"
           languageType="plaintext"
@@ -487,6 +487,154 @@ describe('Convert Stache code block to code block', () => {
       <sky-code-block languageType="json" class="example sky-theme-margin-bottom-xl" [code]="d" />
       <sky-code-block languageType="json" class='{{ compact ? "compact" : "normal" }} sky-theme-margin-bottom-xl' [code]="e" />
     `);
+  });
+
+  describe('code', () => {
+    it('should move content from an external template to properties of its component', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            templateUrl: './foo.component.html',
+          })
+          export class FooComponent {
+            protected readonly codeBlock = 'existing';
+          }
+        `,
+        // Not a tagged template, which would keep the backslash escapes.
+        'src/app/foo.component.html': [
+          '<sky-code-block languageType="html" ngPreserveWhitespaces>',
+          '  &lt;sky-box&gt;',
+          '    `tick` ${value} C:\\path',
+          '  &lt;/sky-box&gt;',
+          '</sky-code-block>',
+          '<sky-code-block languageType="json">[1, 2]</sky-code-block>',
+        ].join('\n'),
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.html')).toEqual(
+        [
+          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock2" languageType="html"></sky-code-block>',
+          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock3" languageType="json"></sky-code-block>',
+        ].join('\n'),
+      );
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        [
+          'export class FooComponent {',
+          '  protected readonly codeBlock2 = `',
+          '  <sky-box>',
+          '    \\`tick\\` \\${value} C:\\\\path',
+          '  </sky-box>',
+          '`;',
+          '',
+          '  protected readonly codeBlock3 = `[1, 2]`;',
+          '',
+          "protected readonly codeBlock = 'existing';",
+        ].join('\n'),
+      );
+      expect(warnings).toEqual([]);
+    });
+
+    it('should move content from an inline template to a property of its component', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: '<sky-code-block languageType="bash">npm install</sky-code-block>',
+          })
+          export class FooComponent {}
+        `,
+      });
+
+      const result = await convert(tree);
+
+      const content = result.readText('src/app/foo.component.ts');
+
+      expect(content).toContain(
+        `template: '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="bash"></sky-code-block>',`,
+      );
+      expect(content).toContain(
+        'export class FooComponent {\n  protected readonly codeBlock = `npm install`;\n}',
+      );
+    });
+
+    it('should remove content that code took precedence over', async () => {
+      await expect(
+        convertTemplate(
+          '<sky-code-block languageType="json" [code]="a" ngPreserveWhitespaces>ignored</sky-code-block>',
+        ),
+      ).resolves.toEqual(
+        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="a"></sky-code-block>',
+      );
+      expect(warnings).toEqual([]);
+    });
+
+    it('should warn about content with bindings or elements and leave it alone', async () => {
+      const result = await convertTemplate(stripIndent`
+        <sky-code-block languageType="json">{{ value }}</sky-code-block>
+        <sky-code-block languageType="json"><b>bold</b></sky-code-block>
+      `);
+
+      expect(result).toEqual(stripIndent`
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json">{{ value }}</sky-code-block>
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json"><b>bold</b></sky-code-block>
+      `);
+      expect(warnings).toEqual(
+        [1, 2].map(
+          (line) =>
+            `"/src/app/foo.component.html:${line}" has content with bindings or elements, which this schematic can't move to the "code" input that "SkyCodeBlock" requires. Move the code to a property and bind it to "code" manually.`,
+        ),
+      );
+    });
+
+    it('should set code to an empty string for a code block with no code', async () => {
+      const result = await convertTemplate(stripIndent`
+        <sky-code-block languageType="json"></sky-code-block>
+        <sky-code-block languageType="json" />
+      `);
+
+      expect(result).toEqual(stripIndent`
+        <sky-code-block class="sky-theme-margin-bottom-xl" code="" languageType="json"></sky-code-block>
+        <sky-code-block class="sky-theme-margin-bottom-xl" code="" languageType="json" />
+      `);
+      expect(warnings).toEqual(
+        [1, 2].map(
+          (line) =>
+            `"/src/app/foo.component.html:${line}" has no code, which "SkyCodeBlock" requires, so "code" was set to "". Set its code or remove it.`,
+        ),
+      );
+    });
+
+    it('should warn about content in a template that no single component uses', async () => {
+      const tree = await setup({
+        'src/app/foo.ts': stripIndents`
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          export const IMPORTS = [SkyCodeBlockModule];
+        `,
+        'src/app/orphan.html':
+          '<sky-code-block languageType="json">[1, 2]</sky-code-block>',
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/orphan.html')).toEqual(
+        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json">[1, 2]</sky-code-block>',
+      );
+      expect(warnings).toEqual([
+        `"/src/app/orphan.html:1" has content to move to the "code" input that "SkyCodeBlock" requires, but no single component uses this template. Move the code to a property and bind it to "code" manually.`,
+      ]);
+    });
   });
 
   it('should keep how Stache read hideCopyToClipboard and hideHeader', async () => {
@@ -666,9 +814,12 @@ describe('Convert Stache code block to code block', () => {
     const twice = await convert(once);
 
     expect(onceTemplate).toEqual(
-      '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" hideHeader>foo</sky-code-block>',
+      '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="codeBlock" hideHeader></sky-code-block>',
     );
     expect(twice.readText('src/app/foo.component.html')).toEqual(onceTemplate);
+    expect(twice.readText('src/app/foo.component.ts')).toEqual(
+      once.readText('src/app/foo.component.ts'),
+    );
     expect(twice.readText('package.json')).toEqual(oncePackageJson);
   });
 
