@@ -12,7 +12,7 @@ import { SkyCodeBlockHarness } from './code-block-harness';
       data-sky-id="test-code-block"
       [code]="code()"
       [fileName]="fileName()"
-      [hideCopyToClipboard]="hideCopyToClipboard()"
+      [copyButtonHidden]="copyButtonHidden()"
       [languageType]="languageType()"
     />
     <sky-code-block
@@ -25,7 +25,7 @@ import { SkyCodeBlockHarness } from './code-block-harness';
 class TestComponent {
   public readonly code = signal('const a = 1;');
   public readonly fileName = signal<string | undefined>('app.ts');
-  public readonly hideCopyToClipboard = signal(false);
+  public readonly copyButtonHidden = signal(false);
   public readonly languageType = signal<SkyCodeBlockLanguageType>('typescript');
 }
 
@@ -74,12 +74,9 @@ describe('Code block harness', () => {
 
     await expectAsync(harness.getLanguageName()).toBeResolvedTo('TypeScript');
 
-    // An unsupported value (only possible without type checking) has no label.
-    fixture.componentInstance.languageType.set(
-      'xml1' as SkyCodeBlockLanguageType,
-    );
+    fixture.componentInstance.languageType.set('plaintext');
 
-    await expectAsync(harness.getLanguageName()).toBeResolvedTo(undefined);
+    await expectAsync(harness.getLanguageName()).toBeResolvedTo('Plain text');
   });
 
   it('should click the copy button', async () => {
@@ -97,7 +94,7 @@ describe('Code block harness', () => {
   it('should throw when clicking a hidden copy button', async () => {
     const { fixture, harness } = await setupTest();
 
-    fixture.componentInstance.hideCopyToClipboard.set(true);
+    fixture.componentInstance.copyButtonHidden.set(true);
 
     await expectAsync(harness.clickCopyButton()).toBeRejectedWithError(
       'The code cannot be copied because the copy button is hidden.',

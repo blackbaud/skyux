@@ -1,5 +1,5 @@
 // cspell:ignore asciidoc gherkin
-import type { HLJSApi, Language } from 'highlight.js';
+import type { HLJSApi, LanguageFn } from 'highlight.js';
 import hljs from 'highlight.js/lib/core';
 import arduino from 'highlight.js/lib/languages/arduino';
 import asciidoc from 'highlight.js/lib/languages/asciidoc';
@@ -26,7 +26,7 @@ import { SkyCodeBlockLanguageType } from './code-block-language-type';
 
 // The languages found in existing Stache code blocks across Blackbaud's GitHub
 // and Azure DevOps repositories.
-const LANGUAGES = {
+const LANGUAGES: Record<SkyCodeBlockLanguageType, LanguageFn> = {
   arduino,
   asciidoc,
   bash,
@@ -34,6 +34,7 @@ const LANGUAGES = {
   css,
   dos,
   gherkin,
+  html: xml,
   http,
   java,
   javascript,
@@ -49,13 +50,7 @@ const LANGUAGES = {
   yaml,
 };
 
-// Unsupported values (only possible without type checking) aren't highlighted.
-const FALLBACK_LANGUAGE = 'plaintext';
-
 let highlighter: HLJSApi | undefined;
-
-// Maps aliases (for example, `bat`) to their language type.
-const languageNames = new Map<Language, SkyCodeBlockLanguageType>();
 
 // A separate instance keeps these registrations from affecting other
 // highlight.js users in the app.
@@ -65,38 +60,15 @@ function getHighlighter(): HLJSApi {
 
     for (const [name, grammar] of Object.entries(LANGUAGES)) {
       highlighter.registerLanguage(name, grammar);
-      languageNames.set(
-        highlighter.getLanguage(name) as Language,
-        name as SkyCodeBlockLanguageType,
-      );
     }
   }
 
   return highlighter;
 }
 
-/**
- * Highlights code and resolves untyped values, such as highlight.js aliases, to
- * a supported language type. Unsupported values are shown as plain text.
- */
 export function highlightCodeBlock(
   code: string,
-  languageType: string | undefined,
-): { html: string; languageType: SkyCodeBlockLanguageType | undefined } {
-  const highlighter = getHighlighter();
-  const key = languageType?.toLowerCase() ?? '';
-  const language = key ? highlighter.getLanguage(key) : undefined;
-
-  if (!language) {
-    return {
-      html: highlighter.highlight(code, { language: FALLBACK_LANGUAGE }).value,
-      languageType: undefined,
-    };
-  }
-
-  return {
-    html: highlighter.highlight(code, { language: key }).value,
-    // `html` is its own language type even though it's an xml alias.
-    languageType: key === 'html' ? 'html' : languageNames.get(language),
-  };
+  languageType: SkyCodeBlockLanguageType,
+): string {
+  return getHighlighter().highlight(code, { language: languageType }).value;
 }

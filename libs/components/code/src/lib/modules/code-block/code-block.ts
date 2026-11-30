@@ -5,7 +5,6 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { SkyAppWindowRef, SkyLiveAnnouncerService } from '@skyux/core';
 import { SkyButton } from '@skyux/forms';
@@ -102,24 +101,24 @@ export class SkyCodeBlock {
   public readonly code = input.required<string>();
 
   /**
+   * Whether the button that copies the code is hidden.
+   * @default false
+   */
+  public readonly copyButtonHidden = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
    * The name of the file that contains the code, displayed in the header.
    */
   public readonly fileName = input<string>();
 
   /**
-   * Whether to hide the button that copies the code.
+   * Whether the header, which displays the file name, the language name, and
+   * the button that copies the code, is hidden.
    * @default false
    */
-  public readonly hideCopyToClipboard = input(false, {
-    transform: booleanAttribute,
-  });
-
-  /**
-   * Whether to hide the header, which displays the file name, the language
-   * name, and the button that copies the code.
-   * @default false
-   */
-  public readonly hideHeader = input(false, { transform: booleanAttribute });
+  public readonly headerHidden = input(false, { transform: booleanAttribute });
 
   /**
    * The language of the code, which determines its syntax highlighting and the
@@ -129,40 +128,14 @@ export class SkyCodeBlock {
 
   protected readonly source = computed(() => normalizeCode(this.code()));
 
-  protected readonly highlighted = computed(() => {
-    const { html, languageType } = highlightCodeBlock(
-      this.source(),
-      this.languageType(),
-    );
-
-    return {
-      // highlight.js escapes the code before wrapping tokens in spans.
-      html: this.#sanitizer.bypassSecurityTrustHtml(html),
-      languageType,
-    };
-  });
-
-  readonly #plainTextLabel = toSignal(
-    this.#resources.getString('skyux_code_block_plain_text'),
+  // highlight.js escapes the code before wrapping tokens in spans.
+  protected readonly highlighted = computed(() =>
+    this.#sanitizer.bypassSecurityTrustHtml(
+      highlightCodeBlock(this.source(), this.languageType()),
+    ),
   );
 
-  protected readonly languageName = computed(() => {
-    const languageType = this.highlighted().languageType;
-
-    if (languageType === 'plaintext') {
-      return this.#plainTextLabel();
-    }
-
-    return languageType && LANGUAGE_NAMES[languageType];
-  });
-
-  protected readonly showHeader = computed(
-    () =>
-      !this.hideHeader() &&
-      (!!this.fileName() ||
-        !!this.languageName() ||
-        !this.hideCopyToClipboard()),
-  );
+  protected readonly languageNames = LANGUAGE_NAMES;
 
   protected async copyCode(): Promise<void> {
     let resourceKey = 'skyux_code_block_copy_success';

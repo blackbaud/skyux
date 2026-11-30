@@ -11,8 +11,8 @@ import { SkyCodeBlockLanguageType } from '../code-block-language-type';
       data-sky-id="code-block"
       [code]="code()"
       [fileName]="fileName()"
-      [hideCopyToClipboard]="hideCopyToClipboard()"
-      [hideHeader]="hideHeader()"
+      [copyButtonHidden]="copyButtonHidden()"
+      [headerHidden]="headerHidden()"
       [languageType]="languageType()"
     />
   `,
@@ -20,7 +20,7 @@ import { SkyCodeBlockLanguageType } from '../code-block-language-type';
 export class CodeBlockFixture {
   public readonly code = signal('');
   public readonly fileName = signal<string | undefined>(undefined);
-  public readonly hideCopyToClipboard = signal(false);
-  public readonly hideHeader = signal(false);
+  public readonly copyButtonHidden = signal(false);
+  public readonly headerHidden = signal(false);
   public readonly languageType = signal<SkyCodeBlockLanguageType>('xml');
 }

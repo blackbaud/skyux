@@ -5,9 +5,6 @@ import { SkyLiveAnnouncerService } from '@skyux/core';
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { CodeBlockFixture } from './fixtures/code-block-fixture';
 
-// Only possible without type checking.
-const UNSUPPORTED_LANGUAGE = 'xml1' as SkyCodeBlockLanguageType;
-
 describe('Code block component', () => {
   let fixture: ComponentFixture<CodeBlockFixture>;
 
@@ -15,8 +12,8 @@ describe('Code block component', () => {
     inputs: Partial<{
       code: string;
       fileName: string;
-      hideCopyToClipboard: boolean;
-      hideHeader: boolean;
+      copyButtonHidden: boolean;
+      headerHidden: boolean;
       languageType: SkyCodeBlockLanguageType;
     }>,
   ): Promise<void> {
@@ -159,18 +156,11 @@ describe('Code block component', () => {
     expect(getSeparator()).toHaveText('-');
   });
 
-  it('should only separate the file name and language name when both are shown', async () => {
-    await render({
-      code: 'a',
-      fileName: 'app.ts',
-      languageType: UNSUPPORTED_LANGUAGE,
-    });
+  it('should only show the separator with a file name', async () => {
+    await render({ code: 'a', languageType: 'typescript' });
 
     expect(getSeparator()).toBeNull();
-
-    await render({ fileName: undefined, languageType: 'typescript' });
-
-    expect(getSeparator()).toBeNull();
+    expect(getLanguageName()).toHaveText('TypeScript');
   });
 
   it('should style the header like Stache in the default theme', async () => {
@@ -261,30 +251,17 @@ describe('Code block component', () => {
     }
   });
 
-  it('should not show a language name for an unsupported languageType', async () => {
-    await render({ code: 'a', languageType: UNSUPPORTED_LANGUAGE });
-
-    expect(getLanguageName()).toBeNull();
-  });
-
-  it('should hide the header when hideHeader is true', async () => {
-    await render({ code: 'a', fileName: 'app.ts', hideHeader: true });
+  it('should hide the header when headerHidden is true', async () => {
+    await render({ code: 'a', fileName: 'app.ts', headerHidden: true });
 
     expect(getHeader()).toBeNull();
   });
 
-  it('should hide the header when there is no file name, no language name and the copy button is hidden', async () => {
-    await render({
-      code: 'a',
-      hideCopyToClipboard: true,
-      languageType: UNSUPPORTED_LANGUAGE,
-    });
-
-    expect(getHeader()).toBeNull();
-
-    await render({ fileName: 'app.ts' });
+  it('should show the language name when the copy button is hidden', async () => {
+    await render({ code: 'a', copyButtonHidden: true, languageType: 'json' });
 
     expect(getHeader()).toExist();
+    expect(getLanguageName()).toHaveText('JSON');
   });
 
   it('should copy the normalized code', async () => {
@@ -371,7 +348,7 @@ describe('Code block component', () => {
     });
 
     it('should be accessible without a header', async () => {
-      await render({ code: longCode, hideHeader: true });
+      await render({ code: longCode, headerHidden: true });
 
       await expectAsync(fixture.nativeElement).toBeAccessible();
     });
@@ -380,7 +357,7 @@ describe('Code block component', () => {
       await render({
         code: longCode,
         fileName: 'message.ts',
-        hideCopyToClipboard: true,
+        copyButtonHidden: true,
       });
 
       expect(getHeader()).toExist();
