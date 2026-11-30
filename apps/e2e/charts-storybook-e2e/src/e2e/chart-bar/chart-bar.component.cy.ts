@@ -52,7 +52,7 @@ describe('ChartBar', () => {
           .should('be.visible')
           .click();
         cy.get('.sky-dropdown-item button').should('be.visible').click();
-        cy.get('sky-modal').should('be.visible');
+        cy.get('.sky-modal').should('be.visible');
 
         cy.skyVisualTest(`chart-bar-data-table-${theme}`, {
           capture: 'viewport',
