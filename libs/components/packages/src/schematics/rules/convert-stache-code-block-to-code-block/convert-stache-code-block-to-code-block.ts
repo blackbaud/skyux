@@ -108,9 +108,13 @@ const LANGUAGE_TYPE_ALIASES = new Map(
   }),
 );
 
-// Stache's inputs had no boolean transform, so a bare attribute was `''`
-// (false) and `"false"` was true. `SkyCodeBlock` reads both the other way.
-const BOOLEAN_INPUTS = ['hideCopyToClipboard', 'hideHeader'];
+// Stache's boolean inputs and their `SkyCodeBlock` names. Stache's had no
+// boolean transform, so a bare attribute was `''` (false) and `"false"` was
+// true. `SkyCodeBlock` reads both the other way.
+const BOOLEAN_INPUTS = [
+  ['hideCopyToClipboard', 'copyButtonHidden'],
+  ['hideHeader', 'headerHidden'],
+];
 
 // Through a named import, an alias, a namespace import or a re-export.
 function usesSkyCodeBlock(source: ts.SourceFile): boolean {
@@ -157,16 +161,36 @@ function convertBooleanInputs(
   offset: number,
   element: ElementWithLocation,
 ): void {
-  for (const name of BOOLEAN_INPUTS) {
-    const value = getAttributeValue(element, name);
-    const location = element.sourceCodeLocation.attrs?.[name.toLowerCase()];
+  const attrs = element.sourceCodeLocation.attrs ?? {};
+
+  for (const [stacheName, name] of BOOLEAN_INPUTS) {
+    const value = getAttributeValue(element, stacheName);
+    const location = attrs[stacheName.toLowerCase()];
+    const binding = attrs[`[${stacheName.toLowerCase()}]`];
 
     if (value === '') {
       removeAttribute(recorder, template, offset, location);
     } else if (value?.trim() === 'false') {
       replaceAttribute(recorder, offset, location, name);
+    } else if (location) {
+      // Other values and bindings read the same way, so only the name changes.
+      replaceName(recorder, offset + location.startOffset, stacheName, name);
+    }
+
+    if (binding) {
+      replaceName(recorder, offset + binding.startOffset + 1, stacheName, name);
     }
   }
+}
+
+function replaceName(
+  recorder: UpdateRecorder,
+  position: number,
+  oldName: string,
+  name: string,
+): void {
+  recorder.remove(position, oldName.length);
+  recorder.insertLeft(position, name);
 }
 
 // parse5 lowercases attribute names.
@@ -708,9 +732,9 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
       return;
     }
 
-    // `SkyCodeBlock` reads a bare boolean attribute as true, so converting its
-    // code blocks as Stache's would change them, and the two can't be told
-    // apart in a template.
+    // The two can't be told apart in a template, and edits meant for
+    // Stache's code blocks, such as the margin class, would change
+    // `SkyCodeBlock`'s.
     for (const filePath of skyuxFiles) {
       logOnce(
         context,

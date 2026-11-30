@@ -637,7 +637,7 @@ describe('Convert Stache code block to code block', () => {
     });
   });
 
-  it('should keep how Stache read hideCopyToClipboard and hideHeader', async () => {
+  it('should keep how Stache read hideCopyToClipboard and hideHeader under their new names', async () => {
     const result = await convertTemplate(stripIndent`
       <sky-code-block languageType="json" hideCopyToClipboard [code]="a" />
       <sky-code-block languageType="json" hideHeader="" [code]="b" />
@@ -655,11 +655,11 @@ describe('Convert Stache code block to code block', () => {
       <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="b" />
       <sky-code-block class="sky-theme-margin-bottom-xl"
         languageType="json"
-        hideCopyToClipboard
-        hideHeader="true"
+        copyButtonHidden
+        headerHidden="true"
         [code]="c"
       />
-      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [hideHeader]="hidden" [code]="d" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [headerHidden]="hidden" [code]="d" />
     `);
   });
 
@@ -750,7 +750,7 @@ describe('Convert Stache code block to code block', () => {
           @Component({
             selector: 'app-bar',
             imports: [${reference}],
-            template: '<sky-code-block languageType="json" hideHeader>foo</sky-code-block>',
+            template: '<sky-code-block languageType="json" headerHidden>foo</sky-code-block>',
           })
           export class BarComponent {}
         `,
@@ -814,7 +814,7 @@ describe('Convert Stache code block to code block', () => {
     const twice = await convert(once);
 
     expect(onceTemplate).toEqual(
-      '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="codeBlock" hideHeader></sky-code-block>',
+      '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="codeBlock" headerHidden></sky-code-block>',
     );
     expect(twice.readText('src/app/foo.component.html')).toEqual(onceTemplate);
     expect(twice.readText('src/app/foo.component.ts')).toEqual(
