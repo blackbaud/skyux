@@ -5,11 +5,9 @@ import {
 } from 'chart.js';
 
 import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
-import {
-  getDisplayCategories,
-  type SkyChartCategoryAxis,
-} from '../chart-axis/chart-axis-category-utils';
+import { getDisplayCategories } from '../chart-axis/chart-axis-category-utils';
 import { SkyChartAxisValue } from '../chart-axis/chart-axis-value';
+import { type SkyChartAxisCategoryVariant } from '../chart-axis/chart-category-axis-token';
 import type { SkyChartTable } from '../chart-table/chart-table';
 import { type SkyChartThemeStyles } from '../shared/chart-theme-styles';
 
@@ -120,7 +118,7 @@ export interface SkyChartCartesianSeries {
 export interface SkyChartCartesianData<
   TSeries extends SkyChartCartesianSeries,
 > {
-  categoryAxis: SkyChartCategoryAxis;
+  categoryAxis: SkyChartAxisCategoryVariant;
   valueAxis: SkyChartAxisValue;
   series: readonly TSeries[];
 }
@@ -130,7 +128,7 @@ export interface SkyChartCartesianData<
  * `undefined` when a required axis or series is missing.
  */
 export function resolveCartesianData<TSeries extends SkyChartCartesianSeries>(
-  categoryAxis: SkyChartCategoryAxis | undefined,
+  categoryAxis: SkyChartAxisCategoryVariant | undefined,
   valueAxis: SkyChartAxisValue | undefined,
   series: readonly TSeries[],
 ): SkyChartCartesianData<TSeries> | undefined {
@@ -152,7 +150,7 @@ export function resolveCartesianData<TSeries extends SkyChartCartesianSeries>(
  * render as empty cells, mirroring the gaps in the plot.
  */
 export function buildCartesianTable(
-  categoryAxis: SkyChartCategoryAxis,
+  categoryAxis: SkyChartAxisCategoryVariant,
   series: readonly SkyChartCartesianSeries[],
   formatValue: (value: number) => string,
   { locale }: SkyChartDateAdapterOptions,
@@ -261,7 +259,7 @@ function keepDecadeLogTicks(axis: { ticks: { value: number }[] }): void {
  * single bar per category.
  */
 export function buildCartesianScales(options: {
-  categoryAxis: SkyChartCategoryAxis;
+  categoryAxis: SkyChartAxisCategoryVariant;
   valueAxis: SkyChartAxisValue;
   isHorizontal: boolean;
   isStacked?: boolean;

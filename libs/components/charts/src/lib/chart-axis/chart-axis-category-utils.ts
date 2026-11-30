@@ -1,15 +1,8 @@
 import { formatTimeCategory } from '../chart-js/chart-js-date-adapter';
 import { parseTimeCategory } from '../shared/time-category-parser';
 
-import { type SkyChartAxisCategory } from './chart-axis-category';
 import { SkyChartAxisCategoryTime } from './chart-axis-category-time';
-
-/**
- * Either kind of category axis a cartesian plot accepts.
- * @internal
- */
-export type SkyChartCategoryAxis =
-  SkyChartAxisCategory | SkyChartAxisCategoryTime;
+import { type SkyChartAxisCategoryVariant } from './chart-category-axis-token';
 
 /**
  * Explains why a time axis can't be plotted, if it can't.
@@ -43,7 +36,7 @@ export function getTimeAxisError(
  * @internal
  */
 export function getChartLabels(
-  categoryAxis: SkyChartCategoryAxis,
+  categoryAxis: SkyChartAxisCategoryVariant,
 ): readonly (string | number)[] {
   const categories = categoryAxis.categories();
 
@@ -57,7 +50,7 @@ export function getChartLabels(
  * @internal
  */
 export function getDisplayCategories(
-  categoryAxis: SkyChartCategoryAxis,
+  categoryAxis: SkyChartAxisCategoryVariant,
   locale: string,
 ): readonly (string | number)[] {
   if (!(categoryAxis instanceof SkyChartAxisCategoryTime)) {
