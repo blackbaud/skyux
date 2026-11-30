@@ -312,10 +312,24 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'ChartsChartLineTimeScaleExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ ChartsChartLineTimeScaleExample: c }) => c,
+      ),
+  },
+  {
     path: 'ChartsChartLineValueFormatExample',
     loadComponent: () =>
       import('@skyux/code-examples').then(
         ({ ChartsChartLineValueFormatExample: c }) => c,
+      ),
+  },
+  {
+    path: 'CodeCodeBlockFileNameExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ CodeCodeBlockFileNameExample: c }) => c,
       ),
   },
   {

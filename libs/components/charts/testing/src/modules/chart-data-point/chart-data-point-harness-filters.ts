@@ -6,7 +6,9 @@ import { BaseHarnessFilters } from '@angular/cdk/testing';
  */
 export interface SkyChartDataPointHarnessFilters extends BaseHarnessFilters {
   /**
-   * Only find instances whose category matches the given value.
+   * Only find instances whose category matches the given value. On a time
+   * axis, match the formatted date as the data table shows it, such as
+   * `"Jan 17, 2026"`.
    */
   category?: string | RegExp;
 

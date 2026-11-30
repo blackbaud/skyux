@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [15.15.0](https://github.com/blackbaud/skyux/compare/15.14.2...15.15.0) (2026-11-30)
+
+### Features
+
+* **components/charts:** add a time axis for line charts ([#4974](https://github.com/blackbaud/skyux/issues/4974)) ([bd327ff](https://github.com/blackbaud/skyux/commit/bd327ff809a5fc063d4048f3754aa60f5aa8278c))
+* **components/charts:** add an emphasized input to line chart series ([#4983](https://github.com/blackbaud/skyux/issues/4983)) ([4fa9835](https://github.com/blackbaud/skyux/commit/4fa9835b86b2f0f1872daeda2ac1548a0edd89bf))
+* **components/code:** add code block component ([#4973](https://github.com/blackbaud/skyux/issues/4973)) ([ef8bc8d](https://github.com/blackbaud/skyux/commit/ef8bc8d74f2c0ed92f66ca83e7b2f25f4d1ac032))
+
 ## [15.14.2](https://github.com/blackbaud/skyux/compare/15.14.1...15.14.2) (2026-11-20)
 
 ### Bug Fixes
