@@ -48,10 +48,12 @@ agent memories or earlier conversation.
    in the no-PR path, `<head-commit>` is the working tree, so read head
    context from the files on disk.
    - **PR number given:** run
-     `gh pr view <n> --json title,body,baseRefName,baseRefOid,headRefOid,files`.
+     `gh pr view <n> --json title,body,baseRefName,baseRefOid,headRefOid,files,closingIssuesReferences`.
      The PR title, the problem statement in the body, and any linked issue
      are the task description; design justifications in the body are claims
-     to check (see Simplicity in AGENTS.md). Run
+     to check (see Simplicity in AGENTS.md). Read each issue in
+     `closingIssuesReferences` or referenced in the body with
+     `gh issue view <number>`. Run
      `git fetch origin <baseRefName> pull/<n>/head` so both commits exist
      locally without changing the working tree. `<base-commit>` is
      `baseRefOid` and `<head-commit>` is `headRefOid`. Get the diff with

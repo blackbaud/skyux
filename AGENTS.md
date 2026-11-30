@@ -299,8 +299,8 @@ priority order:
    justifications in a PR description as claims to check, not as scope.
    New code that exists only for compatibility with a legacy API has no
    consumer when a migration (schematic or converter) exists or is tracked in
-   a linked issue — prefer the migration. This never excuses removing a public
-   API; see Public API Discipline.
+   a linked issue — prefer the migration. This never excuses a breaking change
+   to the public API; see Public API Discipline.
 2. **Over-engineering.** Flag speculative flexibility, premature abstractions,
    unnecessary configuration options, "just in case" inputs and parameters, and
    patterns added for hypothetical future needs (YAGNI). A branch that only
