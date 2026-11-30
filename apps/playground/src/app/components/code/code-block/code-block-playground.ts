@@ -56,6 +56,12 @@ export default class CodeBlockPlayground {
     }
   `;
 
+  protected readonly htmlCode = `
+    <sky-box headingText="Box">
+      <sky-box-content>Content</sky-box-content>
+    </sky-box>
+  `;
+
   protected readonly jsonCode = `{
   "name": "my-app",
   "private": true,

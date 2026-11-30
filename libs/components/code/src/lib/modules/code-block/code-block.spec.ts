@@ -1,28 +1,9 @@
-import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLiveAnnouncerService } from '@skyux/core';
 
-import { SkyCodeBlock } from './code-block';
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { CodeBlockFixture } from './fixtures/code-block-fixture';
-
-// Renders its text through its own binding.
-@Component({
-  selector: 'sky-code-block-snippet-test',
-  template: '{{ snippet() }}',
-})
-class SnippetTest {
-  protected readonly snippet = signal('const a = 1;');
-}
-
-@Component({
-  imports: [SkyCodeBlock, SnippetTest],
-  template: `<sky-code-block languageType="typescript"
-    ><sky-code-block-snippet-test
-  /></sky-code-block>`,
-})
-class ProjectedComponentTest {}
 
 // Only possible without type checking.
 const UNSUPPORTED_LANGUAGE = 'xml1' as SkyCodeBlockLanguageType;
@@ -37,7 +18,6 @@ describe('Code block component', () => {
       hideCopyToClipboard: boolean;
       hideHeader: boolean;
       languageType: SkyCodeBlockLanguageType;
-      projected: string;
     }>,
   ): Promise<void> {
     setInputs(inputs);
@@ -46,9 +26,6 @@ describe('Code block component', () => {
 
   async function stabilize(): Promise<void> {
     fixture.autoDetectChanges();
-    await fixture.whenStable();
-    // Lets the mutation observer re-read projected text and render again.
-    await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
   }
 
@@ -86,20 +63,6 @@ describe('Code block component', () => {
     await render({ code: 'const a = 1;', languageType: 'typescript' });
 
     expect(getCode().querySelector('.hljs-keyword')).toHaveText('const');
-  });
-
-  it('should use projected content when code is not set', async () => {
-    await render({ projected: '<p>Hi</p>' });
-
-    expect(getCode().textContent).toBe('<p>Hi</p>');
-    expect(getCode().querySelector('.hljs-tag')).toExist();
-  });
-
-  it('should display projected content on the first render', () => {
-    fixture.componentInstance.projected.set('<p>Hi</p>');
-    fixture.detectChanges();
-
-    expect(getCode().textContent).toBe('<p>Hi</p>');
   });
 
   it('should normalize whitespace', async () => {
@@ -157,17 +120,6 @@ describe('Code block component', () => {
     expect(getCode().textContent).toBe('');
   });
 
-  it('should show text rendered by a projected component', async () => {
-    const projectedFixture = TestBed.createComponent(ProjectedComponentTest);
-
-    projectedFixture.autoDetectChanges();
-    await projectedFixture.whenStable();
-
-    expect(
-      projectedFixture.nativeElement.querySelector('pre code').textContent,
-    ).toBe('const a = 1;');
-  });
-
   it('should keep tabs and trailing spaces within the code', async () => {
     await render({ code: '\n    a:\n    \tb  \n' });
 
@@ -178,25 +130,6 @@ describe('Code block component', () => {
     await render({ code: '\n    first()\n  second()\n' });
 
     expect(getCode().textContent).toBe('  first()\nsecond()');
-  });
-
-  it('should update when projected content changes', async () => {
-    const writeTextSpy = spyOn(
-      navigator.clipboard,
-      'writeText',
-    ).and.resolveTo();
-
-    await render({ projected: 'a' });
-    await render({ projected: 'b' });
-
-    expect(getCode().textContent).toBe('b');
-
-    fixture.nativeElement
-      .querySelector('.sky-code-block-copy-button button')
-      .click();
-    await stabilize();
-
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('b');
   });
 
   it('should render markup in code as text', async () => {
@@ -364,7 +297,7 @@ describe('Code block component', () => {
       'announce',
     );
 
-    await render({ projected: '\n    <p>Hi</p>\n  ' });
+    await render({ code: '\n    <p>Hi</p>\n  ' });
 
     fixture.nativeElement
       .querySelector('.sky-code-block-copy-button button')

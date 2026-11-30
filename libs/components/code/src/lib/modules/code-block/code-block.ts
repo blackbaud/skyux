@@ -1,21 +1,13 @@
 import {
-  AfterViewInit,
   Component,
-  DestroyRef,
-  ElementRef,
   booleanAttribute,
   computed,
   inject,
   input,
-  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
-import {
-  SkyAppWindowRef,
-  SkyLiveAnnouncerService,
-  SkyMutationObserverService,
-} from '@skyux/core';
+import { SkyAppWindowRef, SkyLiveAnnouncerService } from '@skyux/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyLibResourcesService } from '@skyux/i18n';
 
@@ -96,11 +88,8 @@ function normalizeCode(code: string): string {
   styleUrl: './code-block.scss',
   imports: [SkyButton, SkyCodeBlockOutput, SkyCodeResourcesModule],
 })
-export class SkyCodeBlock implements AfterViewInit {
-  readonly #destroyRef = inject(DestroyRef);
-  readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+export class SkyCodeBlock {
   readonly #liveAnnouncer = inject(SkyLiveAnnouncerService);
-  readonly #mutationObserver = inject(SkyMutationObserverService);
   readonly #resources = inject(SkyLibResourcesService);
   readonly #sanitizer = inject(DomSanitizer);
   readonly #windowRef = inject(SkyAppWindowRef);
@@ -108,10 +97,9 @@ export class SkyCodeBlock implements AfterViewInit {
   /**
    * The code to display. Bind this input to a property in your component when
    * the code spans multiple lines or contains characters that Angular templates
-   * treat specially. When not set or empty, the text content of the component
-   * is displayed instead.
+   * treat specially.
    */
-  public readonly code = input<string>();
+  public readonly code = input.required<string>();
 
   /**
    * The name of the file that contains the code, displayed in the header.
@@ -139,9 +127,7 @@ export class SkyCodeBlock implements AfterViewInit {
    */
   public readonly languageType = input.required<SkyCodeBlockLanguageType>();
 
-  protected readonly source = computed(() =>
-    normalizeCode(this.code() || this.#projectedCode()),
-  );
+  protected readonly source = computed(() => normalizeCode(this.code()));
 
   protected readonly highlighted = computed(() => {
     const { html, languageType } = highlightCodeBlock(
@@ -177,29 +163,6 @@ export class SkyCodeBlock implements AfterViewInit {
         !!this.languageName() ||
         !this.hideCopyToClipboard()),
   );
-
-  readonly #projectedCode = signal('');
-
-  public ngAfterViewInit(): void {
-    // The projected nodes stay hidden behind a highlighted copy of their text,
-    // so the copy is refreshed whenever the text changes.
-    const input = this.#elementRef.nativeElement.querySelector(
-      ':scope > .sky-code-block-input',
-    ) as HTMLElement;
-    const readProjectedCode = (): void =>
-      this.#projectedCode.set(input.textContent);
-
-    readProjectedCode();
-
-    const observer = this.#mutationObserver.create(readProjectedCode);
-
-    observer.observe(input, {
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
-    this.#destroyRef.onDestroy(() => observer.disconnect());
-  }
 
   protected async copyCode(): Promise<void> {
     let resourceKey = 'skyux_code_block_copy_success';
