@@ -39,6 +39,17 @@ describe('Line chart with a time axis example', () => {
     await expectAsync(lineHarness.isChartRendered()).toBeResolvedTo(true);
   });
 
+  it('should find a data point by its formatted date', async () => {
+    const { harness } = await setupTest();
+
+    const lineHarness = await harness.queryHarness(SkyChartLineHarness);
+    const dataPoint = await lineHarness.getDataPoint({
+      category: 'Apr 11, 2026',
+    });
+
+    await expectAsync(dataPoint.getCategory()).toBeResolvedTo('Apr 11, 2026');
+  });
+
   it('should show each event date in full in the data table', async () => {
     const { harness } = await setupTest();
 
