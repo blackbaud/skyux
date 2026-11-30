@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: 'Workflow for reviewing a change in this Nx monorepo against the team''s review criteria — the same criteria CodeRabbit enforces on pull requests. Use when asked to "review my changes", "review this PR", "review PR #123", "pre-review before I push", or "check my branch". Reviews the current branch against its base, or a GitHub pull request when given a number. Covers collecting the diff, loading AGENTS.md and the scoped .github/instructions files, running the blocking pre-merge checks defined in .coderabbit.yaml, the judgment pass, and a fixed report format. Read-only: reports findings, does not edit code or post comments.'
+description: 'Workflow for reviewing a change in this Nx monorepo against the team''s review criteria — the same criteria CodeRabbit enforces on pull requests. Use when asked to "review my changes", "review this PR", "review PR #123", "pre-review before I push", or "check my branch". Reviews the current branch against its base, or a GitHub pull request when given a number. Covers collecting the diff, loading AGENTS.md and the scoped .github/instructions files, running the blocking pre-merge checks defined in .coderabbit.yaml, a design pass, the judgment pass, and a fixed report format. Read-only: reports findings, does not edit code or post comments.'
 argument-hint: '[pr-number] (omit to review the current branch)'
 ---
 
@@ -49,7 +49,9 @@ agent memories or earlier conversation.
    context from the files on disk.
    - **PR number given:** run
      `gh pr view <n> --json title,body,baseRefName,baseRefOid,headRefOid,files`.
-     The PR title and body are the task description. Run
+     The PR title, the problem statement in the body, and any linked issue
+     are the task description; design justifications in the body are claims
+     to check (see Simplicity in AGENTS.md). Run
      `git fetch origin <baseRefName> pull/<n>/head` so both commits exist
      locally without changing the working tree. `<base-commit>` is
      `baseRefOid` and `<head-commit>` is `headRefOid`. Get the diff with
@@ -88,13 +90,12 @@ agent memories or earlier conversation.
      PR title or description must contain to pass.
 
 4. **Do the design pass.** Before reading line by line, list each capability
-   the change adds (an input, a fallback, a supported content source, a
-   component, a behavior), roughly how many lines of source, specs, and styles
-   it costs, and the simplest version that satisfies the task. Search the repo
-   for existing code that solves the same problem — for example, other
-   imports of the same dependency — and read it for comparison. Carry what you
-   find into the next step as Simplicity, Over-engineering, or Duplication
-   findings.
+   the change adds (an input, a fallback, a component, a behavior) with its
+   rough cost in lines of source, specs, and styles, and search the repo for
+   existing code that solves the same problem. Record the list in the
+   report's Design pass section. Apply the Simplicity and Duplication
+   criteria in AGENTS.md to what you find, and carry the results into the
+   next step as findings.
 
 5. **Do the judgment pass.** Review the diff against the "While writing code"
    defaults and the loaded instruction files, reporting violations in the
@@ -117,6 +118,10 @@ Write "None." under any section with nothing to report.
 ## Review: <PR #n title | branch name> → <base>
 
 Rules applied: AGENTS.md, <each loaded instructions file>
+
+### Design pass
+
+- <capability> — ~<n> lines — simplest version: <one line>
 
 ### Blocking checks
 
@@ -148,6 +153,7 @@ every finding: direct, specific, a concrete fix, and no open-ended questions.
 
 ## Definition of Done
 
+- Every capability the change adds has a Design pass line.
 - Every `custom_checks` entry in `.coderabbit.yaml` has a PASS/FAIL row.
 - Every finding cites a `file:line` in the diff and a concrete fix.
 - The report uses the format above and lists the rule files applied.
