@@ -1,11 +1,15 @@
 import {
   afterRenderEffect,
+  type ComponentMirror,
   computed,
   contentChild,
+  contentChildren,
   Directive,
   inject,
+  reflectComponentType,
   Signal,
   signal,
+  type Type,
 } from '@angular/core';
 import { outputFromObservable, toSignal } from '@angular/core/rxjs-interop';
 import { SkyLogService } from '@skyux/core';
@@ -13,7 +17,13 @@ import { SkyAppLocaleProvider } from '@skyux/i18n';
 import { SkyThemeService } from '@skyux/theme';
 import { EMPTY, map, Subject } from 'rxjs';
 
+import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
+import { getTimeAxisError } from '../chart-axis/chart-axis-category-utils';
 import { SkyChartAxisValue } from '../chart-axis/chart-axis-value';
+import {
+  SKY_CHART_CATEGORY_AXIS,
+  type SkyChartAxisCategoryVariant,
+} from '../chart-axis/chart-category-axis-token';
 import { type SkyChartJsDataPointIndex } from '../chart-js-plugins/chart-js-data-point-index';
 import {
   buildCartesianTable,
@@ -31,9 +41,10 @@ import { SkyChartPlot } from './chart-plot';
 /**
  * Base class for cartesian plot components (for example, `sky-chart-bar` and
  * `sky-chart-line`): plots that render one or more series against a category
- * axis and a value axis. Owns the value axis content query, the theme change
- * signal, the accessible table and summary, and the series/category
- * length-mismatch warning. Subclasses supply the series content query, the
+ * axis and a value axis. Owns the axis content queries, the category axis
+ * configuration error, the theme change signal, the accessible table and
+ * summary, and the series/category length-mismatch warning. Subclasses declare
+ * the category axes they support and supply the series content query, the
  * series selector, the summary resource key, and their own Chart.js config.
  * @internal
  */
@@ -57,6 +68,52 @@ export abstract class SkyChartCartesianPlot<
     this.#themeSettings();
 
     return this.getThemeStyles();
+  });
+
+  protected readonly categoryAxes = contentChildren(SKY_CHART_CATEGORY_AXIS, {
+    descendants: true,
+  });
+
+  protected readonly categoryAxis = computed(
+    (): SkyChartAxisCategoryVariant | undefined => this.categoryAxes()[0],
+  );
+
+  /**
+   * The category axis components the plot can render. Any other category axis
+   * logs an error, and the plot renders nothing.
+   */
+  protected abstract readonly supportedCategoryAxes: readonly Type<SkyChartAxisCategoryVariant>[];
+
+  /**
+   * Why the category axis can't be plotted, if it can't.
+   */
+  protected readonly categoryAxisError = computed(() => {
+    const categoryAxes = this.categoryAxes();
+
+    if (categoryAxes.length === 0) {
+      return undefined;
+    }
+
+    const plot = tagOf(this.constructor as Type<unknown>);
+
+    if (categoryAxes.length > 1) {
+      return `The ${plot} can have only one category axis.`;
+    }
+
+    const [categoryAxis] = categoryAxes;
+
+    if (
+      !this.supportedCategoryAxes.some((axis) => categoryAxis instanceof axis)
+    ) {
+      const axis = tagOf(categoryAxis.constructor as Type<unknown>);
+      const supported = this.supportedCategoryAxes.map(tagOf).join(' or ');
+
+      return `The ${plot} does not support ${axis}. Use ${supported} instead.`;
+    }
+
+    return categoryAxis instanceof SkyChartAxisCategoryTime
+      ? getTimeAxisError(categoryAxis)
+      : undefined;
   });
 
   protected readonly valueAxis = contentChild(SkyChartAxisValue);
@@ -121,6 +178,14 @@ export abstract class SkyChartCartesianPlot<
     super();
 
     const logger = inject(SkyLogService);
+
+    afterRenderEffect(() => {
+      const error = this.categoryAxisError();
+
+      if (error) {
+        logger.error(error);
+      }
+    });
 
     // Values align to categories by index, so a length mismatch silently
     // misaligns or drops data. Warn about the one alignment mistake that is
@@ -231,4 +296,12 @@ export abstract class SkyChartCartesianPlot<
       args: [data.series.length, data.categoryAxis.categories().length],
     };
   }
+}
+
+function tagOf(component: Type<unknown>): string {
+  const { selector } = reflectComponentType(
+    component,
+  ) as ComponentMirror<unknown>;
+
+  return `<${selector}>`;
 }
