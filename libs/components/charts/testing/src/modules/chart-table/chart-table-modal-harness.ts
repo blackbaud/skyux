@@ -36,7 +36,8 @@ export class SkyChartTableModalHarness extends ComponentHarness {
   }
 
   /**
-   * Gets the categories, shown as the table's row headers.
+   * Gets the categories, shown as the table's row headers. On a time axis,
+   * each category is the formatted date, such as `"Jan 17, 2026"`.
    */
   public async getCategories(): Promise<string[]> {
     const rowHeaders = await this.#getRowHeaders();

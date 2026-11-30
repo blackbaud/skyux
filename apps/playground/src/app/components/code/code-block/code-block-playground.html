@@ -1,0 +1,51 @@
+<sky-page layout="blocks">
+  <sky-page-content>
+    <sky-box class="sky-margin-stacked-xl" headingText="File name and language">
+      <sky-box-content>
+        <sky-code-block
+          fileName="app.component.ts"
+          languageType="typescript"
+          [code]="typescriptCode"
+        />
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box class="sky-margin-stacked-xl" headingText="All syntax colors">
+      <sky-box-content>
+        <sky-code-block
+          fileName="greeting.component.ts"
+          languageType="typescript"
+          [code]="allColorsCode"
+        />
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box class="sky-margin-stacked-xl" headingText="Language only">
+      <sky-box-content>
+        <sky-code-block languageType="json" [code]="jsonCode" />
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box class="sky-margin-stacked-xl" headingText="HTML">
+      <sky-box-content>
+        <sky-code-block languageType="html" [code]="htmlCode" />
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box class="sky-margin-stacked-xl" headingText="Hidden header">
+      <sky-box-content>
+        <sky-code-block
+          headerHidden
+          languageType="bash"
+          code="npm install @skyux/code"
+        />
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box headingText="Long line">
+      <sky-box-content>
+        <sky-code-block languageType="javascript" [code]="longCode" />
+      </sky-box-content>
+    </sky-box>
+  </sky-page-content>
+</sky-page>
