@@ -377,7 +377,7 @@ describe('Convert Stache code block to code block', () => {
           @Component({
             selector: 'app-foo',
             imports: [SkyCodeBlockModule],
-            template: "<sky-code-block languageType='js' class='example' [code]='code' />",
+            template: "<sky-code-block languageType='js' class='example a&quot;b' [code]='code' />",
           })
           export class FooComponent {}
         `,
@@ -386,7 +386,7 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        `template: "<sky-code-block languageType='javascript' class='example sky-theme-margin-bottom-xl' [code]='code' />",`,
+        `template: "<sky-code-block languageType='javascript' class='example a&quot;b sky-theme-margin-bottom-xl' [code]='code' />",`,
       );
     });
 
