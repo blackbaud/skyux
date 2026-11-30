@@ -5,6 +5,7 @@ import {
   Tree,
   UpdateRecorder,
 } from '@angular-devkit/schematics';
+import ts from 'typescript';
 
 import {
   removeUnusedPackageDependency,
@@ -108,6 +109,14 @@ const LANGUAGE_TYPE_ALIASES = new Map(
 // Stache's inputs had no boolean transform, so a bare attribute was `''`
 // (false) and `"false"` was true. `SkyCodeBlock` reads both the other way.
 const BOOLEAN_INPUTS = ['hideCopyToClipboard', 'hideHeader'];
+
+// Through a named import, an alias, a namespace import or a re-export.
+function usesSkyCodeBlock(source: ts.SourceFile): boolean {
+  return (
+    isImportedFromPackage(source, SKYUX_CLASS_NAME, SKYUX_PACKAGE) ||
+    hasUnconvertibleUsage(source, SKYUX_PACKAGE, [SKYUX_CLASS_NAME])
+  );
+}
 
 function isTypescriptFile(filePath: string): boolean {
   return filePath.endsWith('.ts') && !filePath.endsWith('.d.ts');
@@ -241,19 +250,29 @@ function addMarginClass(
   }
 
   const location = element.sourceCodeLocation.attrs['class'];
-  const closingQuote = template[location.endOffset - 1];
+  const end = offset + location.endOffset;
 
-  // Inside the existing quotes, the value (which may hold an interpolation
-  // with the other kind of quote) is kept as written.
-  if (value !== '' && (closingQuote === '"' || closingQuote === "'")) {
-    recorder.insertLeft(offset + location.endOffset - 1, ` ${MARGIN_CLASS}`);
-  } else {
+  if (value === '') {
     replaceAttribute(
       recorder,
       offset,
       location,
-      `class=${quote}${`${value} ${MARGIN_CLASS}`.trim()}${quote}`,
+      `class=${quote}${MARGIN_CLASS}${quote}`,
     );
+    return;
+  }
+
+  // The value is kept as written, since parse5 decodes it, and it may hold an
+  // interpolation with the other kind of quote or an encoded quote.
+  const closingQuote = template[location.endOffset - 1];
+
+  if (closingQuote === '"' || closingQuote === "'") {
+    recorder.insertLeft(end - 1, ` ${MARGIN_CLASS}`);
+  } else {
+    const valueStart = template.indexOf('=', location.startOffset) + 1 + offset;
+
+    recorder.insertLeft(valueStart, quote);
+    recorder.insertLeft(end, ` ${MARGIN_CLASS}${quote}`);
   }
 }
 
@@ -358,7 +377,7 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
 
       const source = parseSourceFile(tree, filePath);
 
-      if (isImportedFromPackage(source, SKYUX_CLASS_NAME, SKYUX_PACKAGE)) {
+      if (usesSkyCodeBlock(source)) {
         skyuxFiles.push(filePath);
       }
 

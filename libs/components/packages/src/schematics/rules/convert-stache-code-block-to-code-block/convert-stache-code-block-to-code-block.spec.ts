@@ -377,7 +377,7 @@ describe('Convert Stache code block to code block', () => {
           @Component({
             selector: 'app-foo',
             imports: [SkyCodeBlockModule],
-            template: "<sky-code-block languageType='js' class='example a&quot;b' [code]='code' />",
+            template: "<sky-code-block languageType='js' class='example a&quot;b' [code]='code' /><sky-code-block languageType='json' class=a&quot;b [code]='code' />",
           })
           export class FooComponent {}
         `,
@@ -386,7 +386,7 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        `template: "<sky-code-block languageType='javascript' class='example a&quot;b sky-theme-margin-bottom-xl' [code]='code' />",`,
+        `template: "<sky-code-block languageType='javascript' class='example a&quot;b sky-theme-margin-bottom-xl' [code]='code' /><sky-code-block languageType='json' class='a&quot;b sky-theme-margin-bottom-xl' [code]='code' />",`,
       );
     });
 
@@ -541,42 +541,59 @@ describe('Convert Stache code block to code block', () => {
     );
   });
 
-  it('should warn and change nothing when the project already uses SkyCodeBlock', async () => {
-    const tree = await setup({
-      'src/app/foo.component.ts': stripIndents`
-        import { Component } from '@angular/core';
-        import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+  it.each([
+    [
+      'a named',
+      'named',
+      `import { SkyCodeBlock } from '@skyux/code';`,
+      'SkyCodeBlock',
+    ],
+    [
+      'a namespace',
+      'namespace',
+      `import * as skyCode from '@skyux/code';`,
+      'skyCode.SkyCodeBlock',
+    ],
+  ])(
+    'should warn and change nothing when the project already uses SkyCodeBlock through %s import',
+    async (_description, folder, importStatement, reference) => {
+      const barPath = `src/app/${folder}/bar.component.ts`;
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
 
-        @Component({
-          selector: 'app-foo',
-          imports: [SkyCodeBlockModule],
-          template: '<sky-code-block hideHeader>foo</sky-code-block>',
-        })
-        export class FooComponent {}
-      `,
-      'src/app/bar.component.ts': stripIndents`
-        import { Component } from '@angular/core';
-        import { SkyCodeBlock } from '@skyux/code';
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: '<sky-code-block hideHeader>foo</sky-code-block>',
+          })
+          export class FooComponent {}
+        `,
+        [barPath]: stripIndents`
+          import { Component } from '@angular/core';
+          ${importStatement}
 
-        @Component({
-          selector: 'app-bar',
-          imports: [SkyCodeBlock],
-          template: '<sky-code-block languageType="json" hideHeader>foo</sky-code-block>',
-        })
-        export class BarComponent {}
-      `,
-    });
-    const fooContent = tree.readText('src/app/foo.component.ts');
-    const barContent = tree.readText('src/app/bar.component.ts');
+          @Component({
+            selector: 'app-bar',
+            imports: [${reference}],
+            template: '<sky-code-block languageType="json" hideHeader>foo</sky-code-block>',
+          })
+          export class BarComponent {}
+        `,
+      });
+      const fooContent = tree.readText('src/app/foo.component.ts');
+      const barContent = tree.readText(barPath);
 
-    const result = await convert(tree);
+      const result = await convert(tree);
 
-    expect(result.readText('src/app/foo.component.ts')).toEqual(fooContent);
-    expect(result.readText('src/app/bar.component.ts')).toEqual(barContent);
-    expect(warnings).toEqual([
-      `"/src/app/bar.component.ts" already uses "SkyCodeBlock" from "@skyux/code", and this schematic can't tell its code blocks from Stache's, so no files were changed. Convert the remaining Stache code blocks manually.`,
-    ]);
-  });
+      expect(result.readText('src/app/foo.component.ts')).toEqual(fooContent);
+      expect(result.readText(barPath)).toEqual(barContent);
+      expect(warnings).toEqual([
+        `"/${barPath}" already uses "SkyCodeBlock" from "@skyux/code", and this schematic can't tell its code blocks from Stache's, so no files were changed. Convert the remaining Stache code blocks manually.`,
+      ]);
+    },
+  );
 
   it('should keep an existing @skyux/code version', async () => {
     const tree = await setup(
