@@ -220,6 +220,7 @@ function convertLanguageType(
 
 function addMarginClass(
   recorder: UpdateRecorder,
+  template: string,
   offset: number,
   element: ElementWithLocation,
   quote: string,
@@ -232,12 +233,26 @@ function addMarginClass(
       offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
       ` class=${quote}${MARGIN_CLASS}${quote}`,
     );
-  } else if (!value.split(/\s+/).includes(MARGIN_CLASS)) {
+    return;
+  }
+
+  if (value.split(/\s+/).includes(MARGIN_CLASS)) {
+    return;
+  }
+
+  const location = element.sourceCodeLocation.attrs['class'];
+  const closingQuote = template[location.endOffset - 1];
+
+  // Inside the existing quotes, the value (which may hold an interpolation
+  // with the other kind of quote) is kept as written.
+  if (value !== '' && (closingQuote === '"' || closingQuote === "'")) {
+    recorder.insertLeft(offset + location.endOffset - 1, ` ${MARGIN_CLASS}`);
+  } else {
     replaceAttribute(
       recorder,
       offset,
-      element.sourceCodeLocation.attrs['class'],
-      `class=${quote}${`${value.trim()} ${MARGIN_CLASS}`.trim()}${quote}`,
+      location,
+      `class=${quote}${`${value} ${MARGIN_CLASS}`.trim()}${quote}`,
     );
   }
 }
@@ -272,7 +287,7 @@ function convertCodeBlocks(
       quote,
     );
 
-    addMarginClass(recorder, offset, element, quote);
+    addMarginClass(recorder, template, offset, element, quote);
 
     if (warning) {
       warnings.push(warning);

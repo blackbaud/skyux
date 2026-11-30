@@ -447,6 +447,8 @@ describe('Convert Stache code block to code block', () => {
         class="sky-theme-margin-bottom-xl example"
         [code]="c"
       />
+      <sky-code-block languageType="json" class=example [code]="d" />
+      <sky-code-block languageType="json" class='{{ compact ? "compact" : "normal" }}' [code]="e" />
     `);
 
     expect(result).toEqual(stripIndent`
@@ -457,6 +459,8 @@ describe('Convert Stache code block to code block', () => {
         class="sky-theme-margin-bottom-xl example"
         [code]="c"
       />
+      <sky-code-block languageType="json" class="example sky-theme-margin-bottom-xl" [code]="d" />
+      <sky-code-block languageType="json" class='{{ compact ? "compact" : "normal" }} sky-theme-margin-bottom-xl' [code]="e" />
     `);
   });
 
