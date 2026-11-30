@@ -87,16 +87,26 @@ agent memories or earlier conversation.
      cannot pass on that evidence. Report it as FAIL and say exactly what the
      PR title or description must contain to pass.
 
-4. **Do the judgment pass.** Review the diff against the "While writing code"
+4. **Do the design pass.** Before reading line by line, list each capability
+   the change adds (an input, a fallback, a supported content source, a
+   component, a behavior), roughly how many lines of source, specs, and styles
+   it costs, and the simplest version that satisfies the task. Search the repo
+   for existing code that solves the same problem — for example, other
+   imports of the same dependency — and read it for comparison. Carry what you
+   find into the next step as Simplicity, Over-engineering, or Duplication
+   findings.
+
+5. **Do the judgment pass.** Review the diff against the "While writing code"
    defaults and the loaded instruction files, reporting violations in the
    priority order under "While reviewing code" in AGENTS.md. Review removed
    lines as well as added ones: a deletion can drop a guard, cleanup, or test.
    Cite a deletion finding at the nearest surviving line, or the old line
    number if none survives. Read surrounding code for context, but do not
-   review code the change doesn't touch. Skip anything lint, format, type
-   checking, or CI already enforces.
+   report findings on code the change doesn't touch — existing code is for
+   comparison only. Skip anything lint, format, type checking, or CI already
+   enforces.
 
-5. **Write the report** in the format below and stop.
+6. **Write the report** in the format below and stop.
 
 ## Report Format
 
