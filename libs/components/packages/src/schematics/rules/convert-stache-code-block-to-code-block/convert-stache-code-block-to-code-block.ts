@@ -328,10 +328,21 @@ function convertTemplates(
     : getInlineTemplates(parseSourceFile(tree, filePath));
 
   for (const { start, end } of templates) {
+    const template = content.slice(start, end);
+
+    // Edits are made to the raw source, so an escape sequence in an inline
+    // template would end up inside them.
+    if (filePath.endsWith('.ts') && template.includes('\\')) {
+      context.logger.warn(
+        `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert. Update its "<${TAG}>" elements for "${SKYUX_CLASS_NAME}" manually.`,
+      );
+      continue;
+    }
+
     for (const warning of convertCodeBlocks(
       recorder,
       content,
-      content.slice(start, end),
+      template,
       start,
       filePath,
     )) {

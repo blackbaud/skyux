@@ -368,6 +368,31 @@ describe('Convert Stache code block to code block', () => {
       },
     );
 
+    it('should warn about an inline template with an escape sequence and leave it alone', async () => {
+      // Interpolated, since `stripIndents` keeps a literal's raw backslashes.
+      const template = `template: "<sky-code-block class=\\"example\\" [code]='code' />",`;
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            ${template}
+          })
+          export class FooComponent {}
+        `,
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.ts')).toContain(template);
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.ts" has an inline template with an escape sequence, which this schematic can't convert. Update its "<sky-code-block>" elements for "SkyCodeBlock" manually.`,
+      ]);
+    });
+
     it('should use single quotes in a double-quoted inline template', async () => {
       const tree = await setup({
         'src/app/foo.component.ts': stripIndents`
