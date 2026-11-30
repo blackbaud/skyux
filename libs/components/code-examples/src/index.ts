@@ -47,6 +47,7 @@ export { ChartsChartPieAsyncExample } from './lib/modules/charts/chart-pie/async
 export { ChartsChartPieBasicExample } from './lib/modules/charts/chart-pie/basic/example';
 export { ChartsChartPieDataPointClickExample } from './lib/modules/charts/chart-pie/data-point-click/example';
 export { ChartsChartPieDonutExample } from './lib/modules/charts/chart-pie/donut/example';
+export { CodeCodeBlockFileNameExample } from './lib/modules/code/code-block/file-name/example';
 export { CodeInlineTextExample } from './lib/modules/code/code/inline-text/example';
 export { ColorpickerBasicExampleComponent } from './lib/modules/colorpicker/colorpicker/basic/example.component';
 export { ColorpickerHelpKeyExampleComponent } from './lib/modules/colorpicker/colorpicker/help-key/example.component';
