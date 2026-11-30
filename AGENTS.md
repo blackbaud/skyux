@@ -297,12 +297,15 @@ priority order:
    accounts for a large share of the change's code, specs, or styles, flag it
    unless the task requires it, and show the version without it. Treat the
    justifications in a PR description as claims to check, not as scope.
-   Compatibility with a legacy API is not a consumer when a migration
-   (schematic or converter) exists or is planned — prefer the migration.
+   New code that exists only for compatibility with a legacy API has no
+   consumer when a migration (schematic or converter) exists or is planned —
+   prefer the migration. This never excuses removing a public API; see Public
+   API Discipline.
 2. **Over-engineering.** Flag speculative flexibility, premature abstractions,
    unnecessary configuration options, "just in case" inputs and parameters, and
    patterns added for hypothetical future needs (YAGNI). A branch that only
-   handles input the type system rules out is speculative.
+   handles input the type system rules out is speculative, unless that input
+   crosses an untrusted runtime boundary (parsed JSON, HTTP responses, storage).
 3. **Readability.** Code should read top-to-bottom like prose. Flag clever
    one-liners, deeply nested logic, cryptic names, and anything needing a
    comment to explain _what_ it does.
