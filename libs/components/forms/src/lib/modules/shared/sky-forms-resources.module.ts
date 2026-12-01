@@ -19,6 +19,14 @@ const RESOURCES: Record<string, SkyLibResources> = {
     skyux_character_count_over_limit: {
       message: 'You are over the character limit.',
     },
+    skyux_copy_to_clipboard_button_failure: {
+      message: 'Copy to clipboard failed.',
+    },
+    skyux_copy_to_clipboard_button_failure_hint: {
+      message: 'Try copying the text manually.',
+    },
+    skyux_copy_to_clipboard_button_label: { message: 'Copy to clipboard' },
+    skyux_copy_to_clipboard_button_success: { message: 'Copied to clipboard' },
     skyux_form_error_character_count: {
       message: 'Limit {0} to {1} characters.',
     },

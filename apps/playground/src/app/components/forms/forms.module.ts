@@ -10,6 +10,16 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'copy-to-clipboard-button',
+    loadComponent: () =>
+      import('./copy-to-clipboard-button/copy-to-clipboard-button-playground'),
+    data: {
+      name: 'Copy to clipboard button',
+      icon: 'clipboard-multiple',
+      library: 'forms',
+    },
+  },
+  {
     path: 'input-box',
     loadChildren: () =>
       import('./input-box/input-box.module').then((m) => m.InputBoxModule),

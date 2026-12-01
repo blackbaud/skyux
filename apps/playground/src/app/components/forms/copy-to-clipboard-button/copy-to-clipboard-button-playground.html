@@ -1,0 +1,37 @@
+<sky-page layout="blocks">
+  <sky-page-content>
+    <sky-box class="sky-margin-stacked-xl" headingText="Beside text">
+      <sky-box-content>
+        <p>
+          {{ url }}
+          <sky-copy-to-clipboard-button labelText="Copy URL" [copyText]="url" />
+        </p>
+        <p>
+          <sky-code>{{ clientId }}</sky-code>
+          <sky-copy-to-clipboard-button
+            labelText="Copy client ID"
+            [copyText]="clientId"
+          />
+        </p>
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box headingText="Failure">
+      <sky-box-content>
+        <p>
+          <button
+            class="sky-btn sky-btn-default"
+            type="button"
+            (click)="failNextCopies()"
+          >
+            Make copies fail
+          </button>
+        </p>
+        <p>
+          Default label
+          <sky-copy-to-clipboard-button copyText="Default label" />
+        </p>
+      </sky-box-content>
+    </sky-box>
+  </sky-page-content>
+</sky-page>

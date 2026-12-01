@@ -1,0 +1,232 @@
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  flush,
+  tick,
+} from '@angular/core/testing';
+import { expect, expectAsync } from '@skyux-sdk/testing';
+import { SkyLiveAnnouncerService, provideNoopSkyAnimations } from '@skyux/core';
+
+import { CopyToClipboardButtonFixtureComponent } from './fixtures/copy-to-clipboard-button.component.fixture';
+
+describe('Copy to clipboard button', () => {
+  let fixture: ComponentFixture<CopyToClipboardButtonFixtureComponent>;
+  let announceSpy: jasmine.Spy;
+
+  function getButton(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector(
+      'sky-copy-to-clipboard-button button',
+    );
+  }
+
+  function getButtonHost(): HTMLElement {
+    return fixture.nativeElement.querySelector(
+      'sky-copy-to-clipboard-button sky-button',
+    );
+  }
+
+  function getAccessibleLabel(): string | null | undefined {
+    const labelId = getButton().getAttribute('aria-labelledby');
+
+    return labelId && document.getElementById(labelId)?.textContent;
+  }
+
+  function getPopover(): HTMLElement | null {
+    return document.querySelector('.sky-popover-container');
+  }
+
+  function getPopoverText(): string[] {
+    return Array.from(
+      getPopover()?.querySelectorAll('.sky-popover-body p') ?? [],
+    ).map((p) => p.textContent?.trim() ?? '');
+  }
+
+  function detectChangesFakeAsync(): void {
+    fixture.detectChanges();
+    // 16ms is the fakeAsync time for requestAnimationFrame, simulating 60fps.
+    tick(16);
+    fixture.detectChanges();
+    tick(16);
+  }
+
+  function clickButton(): void {
+    getButton().click();
+    detectChangesFakeAsync();
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideNoopSkyAnimations()],
+    });
+
+    announceSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'announce');
+    fixture = TestBed.createComponent(CopyToClipboardButtonFixtureComponent);
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('should use a default accessible label', () => {
+    fixture.detectChanges();
+
+    expect(getAccessibleLabel()).toBe('Copy to clipboard');
+  });
+
+  it('should use the label text as the accessible label', () => {
+    fixture.componentInstance.labelText.set('Copy URL');
+    fixture.detectChanges();
+
+    expect(getAccessibleLabel()).toBe('Copy URL');
+  });
+
+  it('should not attach the popover before text is copied', () => {
+    fixture.detectChanges();
+
+    expect(getButtonHost().hasAttribute('aria-expanded')).toBeFalse();
+    expect(getButtonHost().hasAttribute('aria-controls')).toBeFalse();
+  });
+
+  it('should copy the text and show a success message', fakeAsync(() => {
+    const writeTextSpy = spyOn(
+      navigator.clipboard,
+      'writeText',
+    ).and.resolveTo();
+    fixture.detectChanges();
+
+    clickButton();
+
+    expect(writeTextSpy).toHaveBeenCalledOnceWith('https://app.blackbaud.com');
+    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
+    expect(getPopover()).toHaveCssClass('sky-popover-info');
+    expect(getPopoverText()).toEqual(['Copied to clipboard']);
+    expect(getButtonHost().getAttribute('aria-expanded')).toBe('true');
+  }));
+
+  it('should close the success message after 3 seconds', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    fixture.detectChanges();
+
+    clickButton();
+    tick(3000);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toBeNull();
+    expect(getButtonHost().hasAttribute('aria-expanded')).toBeFalse();
+  }));
+
+  it('should show a failure message that stays open', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.rejectWith(
+      new DOMException('Denied', 'NotAllowedError'),
+    );
+    fixture.detectChanges();
+
+    clickButton();
+    tick(3000);
+    detectChangesFakeAsync();
+
+    expect(announceSpy).toHaveBeenCalledOnceWith(
+      'Copy to clipboard failed. Try copying the text manually.',
+    );
+    expect(getPopover()).toHaveCssClass('sky-popover-danger');
+    expect(getPopoverText()).toEqual([
+      'Copy to clipboard failed.',
+      'Try copying the text manually.',
+    ]);
+
+    getButton().dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+    );
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toBeNull();
+  }));
+
+  it('should copy again when clicked while the message is showing', fakeAsync(() => {
+    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
+      () =>
+        writeTextSpy.calls.count() === 1
+          ? Promise.resolve()
+          : Promise.reject(new DOMException('Denied', 'NotAllowedError')),
+    );
+    fixture.detectChanges();
+
+    clickButton();
+    fixture.componentInstance.copyText.set('cb273b14');
+    fixture.detectChanges();
+    clickButton();
+    detectChangesFakeAsync();
+
+    expect(writeTextSpy.calls.allArgs()).toEqual([
+      ['https://app.blackbaud.com'],
+      ['cb273b14'],
+    ]);
+    expect(announceSpy).toHaveBeenCalledTimes(2);
+    expect(getPopover()).toHaveCssClass('sky-popover-danger');
+    expect(getPopoverText()).toEqual([
+      'Copy to clipboard failed.',
+      'Try copying the text manually.',
+    ]);
+
+    flush();
+  }));
+
+  it('should stop the close timer when destroyed', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    fixture.detectChanges();
+
+    clickButton();
+    fixture.destroy();
+
+    expect(() => tick(3000)).not.toThrow();
+  }));
+
+  describe('a11y', () => {
+    it('should be accessible before text is copied', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await expectAsync(fixture.nativeElement).toBeAccessible();
+    });
+
+    it('should be accessible while a message is showing', async () => {
+      spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      getButton().click();
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(getPopover()).toExist();
+      // The popover renders outside the fixture, so check the whole page.
+      // The page-level landmark rule doesn't apply to an isolated test page.
+      await expectAsync(document.body).toBeAccessible({
+        rules: { region: { enabled: false } },
+      });
+    });
+
+    it('should be accessible after a message closes', async () => {
+      spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      getButton().click();
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      getButton().dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
+      );
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(getPopover()).toBeNull();
+      // The popover renders outside the fixture, so check the whole page.
+      // The page-level landmark rule doesn't apply to an isolated test page.
+      await expectAsync(document.body).toBeAccessible({
+        rules: { region: { enabled: false } },
+      });
+    });
+  });
+});

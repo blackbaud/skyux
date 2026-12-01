@@ -525,6 +525,21 @@ describe('Popover directive', () => {
 
       expect(popover).toBeNull();
     }));
+
+    it('should remove the aria-controls attribute when the popover is removed', fakeAsync(() => {
+      detectChangesFakeAsync();
+
+      const button = getCallerElement();
+
+      expect(button?.getAttribute('aria-controls')).toEqual(
+        button?.nextElementSibling?.id ?? null,
+      );
+
+      fixture.componentInstance.skyPopover.set(undefined);
+      detectChangesFakeAsync();
+
+      expect(button?.hasAttribute('aria-controls')).toBeFalse();
+    }));
   });
 
   describe('keyboard interactions', function () {
