@@ -80,9 +80,15 @@ those into new stories.
    capture per named story you added.
 
    For complex rendering, consider `skyVisualTest` (from
-   `@skyux-sdk/cypress-commands`, already loaded by the e2e app) instead:
-   - **Animated or late-settling content** (e.g. charts) — wait with
-     `cy.skyReady` and pass `disableTimersAndAnimations: true`.
+   `@skyux-sdk/cypress-commands`, already loaded by the e2e app) instead. It
+   sends screenshots to Percy only when the e2e app's `cypress.config.ts`
+   registers `sendCypressScreenshotsToPercy` in `setupNodeEvents`; newly
+   generated apps already do, but check an existing app and add it if missing.
+   - **Animated or late-settling content** (e.g. charts) — `cy.skyReady` and
+     `disableTimersAndAnimations: true` only confirm the wrapper is visible and
+     stop animations; they do not ensure the content inside it has rendered.
+     Pass a content-specific selector to `cy.skyReady`'s third argument
+     (`additionalVisibleEls`) so the capture waits for it to be visible.
    - **Portaled overlays** — a component that renders outside the wrapper
      (such as a modal `sky-modal`, flyout, or dropdown) is missed by a
      wrapper-scoped capture. Assert the overlay is visible, then capture the
@@ -98,7 +104,7 @@ those into new stories.
            cy.visit(
              `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
            );
-           cy.skyReady('app-<name>');
+           cy.skyReady('app-<name>', [], ['<content-selector>']);
            cy.get('app-<name>').skyVisualTest(`<name>-${theme}`, {
              overwrite: true,
              disableTimersAndAnimations: true,
@@ -133,5 +139,8 @@ those into new stories.
 - The Cypress spec captures each named story in every theme
   (`forEachTheme`), and portaled overlays such as a modal (`sky-modal`) are
   captured at the viewport rather than scoped to the wrapper.
+- Any spec using `skyVisualTest` runs in an e2e app whose `cypress.config.ts`
+  registers `sendCypressScreenshotsToPercy`, and waits for a content-specific
+  element to be visible before capture.
 - `npx nx build <library>-storybook` compiles, lint is clean, and changed
   files are formatted.
