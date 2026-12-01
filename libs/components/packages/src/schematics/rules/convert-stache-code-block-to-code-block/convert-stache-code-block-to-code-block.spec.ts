@@ -613,20 +613,22 @@ describe('Convert Stache code block to code block', () => {
       expect(warnings).toEqual([]);
     });
 
-    it('should warn about content next to a bound code, which Stache showed when code was empty', async () => {
-      const template =
-        '<sky-code-block languageType="json" [code]="a">fallback</sky-code-block>';
+    it.each(['[code]="a"', 'code="{{ a }}"'])(
+      'should warn about content next to %s, which Stache showed when code was empty',
+      async (code) => {
+        const template = `<sky-code-block languageType="json" ${code}>fallback</sky-code-block>`;
 
-      await expect(convertTemplate(template)).resolves.toEqual(
-        template.replace(
-          '<sky-code-block',
-          '<sky-code-block class="sky-theme-margin-bottom-xl"',
-        ),
-      );
-      expect(warnings).toEqual([
-        `"/src/app/foo.component.html:1" binds "code" and has content, which Stache showed when "code" was empty. "SkyCodeBlock" ignores content, so move it into the bound value if it's still needed, then remove it.`,
-      ]);
-    });
+        await expect(convertTemplate(template)).resolves.toEqual(
+          template.replace(
+            '<sky-code-block',
+            '<sky-code-block class="sky-theme-margin-bottom-xl"',
+          ),
+        );
+        expect(warnings).toEqual([
+          `"/src/app/foo.component.html:1" binds "code" and has content, which Stache showed when "code" was empty. "SkyCodeBlock" ignores content, so move it into the bound value if it's still needed, then remove it.`,
+        ]);
+      },
+    );
 
     it('should move content next to an empty static code, which Stache showed instead', async () => {
       const tree = await setup({
@@ -661,7 +663,7 @@ describe('Convert Stache code block to code block', () => {
       ]);
     });
 
-    it('should not name a property after a constructor parameter or a template variable', async () => {
+    it('should not name a property after a quoted member, a constructor parameter or a template variable', async () => {
       const tree = await setup({
         'src/app/foo.component.ts': stripIndents`
           import { Component } from '@angular/core';
@@ -673,6 +675,8 @@ describe('Convert Stache code block to code block', () => {
             templateUrl: './foo.component.html',
           })
           export class FooComponent {
+            protected readonly 'codeBlock3' = 'existing';
+
             constructor(private codeBlock2: unknown) {}
           }
         `,
@@ -683,10 +687,10 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.html')).toContain(
-        '[code]="codeBlock3"',
+        '[code]="codeBlock4"',
       );
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        'protected readonly codeBlock3 = `npm i`;',
+        'protected readonly codeBlock4 = `npm i`;',
       );
     });
 

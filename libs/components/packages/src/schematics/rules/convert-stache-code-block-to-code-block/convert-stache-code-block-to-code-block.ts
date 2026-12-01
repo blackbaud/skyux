@@ -374,7 +374,9 @@ function convertContent(
     endTag && !template.slice(0, startTag.endOffset).endsWith('/>')
       ? template.slice(startTag.endOffset, endTag.startOffset)
       : '';
-  const isCodeBound = getAttributeValue(element, '[code]') !== undefined;
+  const isCodeBound =
+    getAttributeValue(element, '[code]') !== undefined ||
+    !!getAttributeValue(element, 'code')?.includes('{{');
 
   // Stache showed the content whenever `code` was empty, which a bound value
   // might be, so the author decides whether it's still needed.
@@ -464,7 +466,8 @@ function createPropertyAdder(
     owner.members.flatMap((member) =>
       ts.isConstructorDeclaration(member)
         ? member.parameters.map((parameter) => parameter.name.getText())
-        : [member.name?.getText()],
+        : // A quoted name such as `'codeBlock'` is still `codeBlock`.
+          [member.name?.getText().replace(/^(['"])(.*)\1$/, '$2')],
     ),
   );
   const isTaken = (name: string): boolean =>
