@@ -15,7 +15,10 @@ export default class CopyToClipboardButtonPlayground {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      delete (navigator.clipboard as Partial<Clipboard>).writeText;
+      // The clipboard is unavailable outside secure contexts.
+      if (navigator.clipboard) {
+        delete (navigator.clipboard as Partial<Clipboard>).writeText;
+      }
     });
   }
 
