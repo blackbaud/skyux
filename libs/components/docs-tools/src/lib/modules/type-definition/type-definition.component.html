@@ -46,26 +46,23 @@
   }
   @if (def.codeExample) {
     <h3>Example</h3>
-    <sky-docs-code-snippet
-      bordered
+    <sky-code-block
       class="sky-margin-stacked-lg"
-      hideToolbar
+      headerHidden
       [code]="def.codeExample"
-      [language]="def.codeExampleLanguage ?? 'html'"
+      [languageType]="languageTypes[def.codeExampleLanguage ?? 'html']"
     />
   }
   @switch (def.kind) {
     @case ('function') {
-      <sky-docs-code-snippet bordered hideToolbar stacked>
-        <code
-          [innerHTML]="
-            def
-              | skyDocsFunctionSignature
-              | skyDocsCodeHighlight: 'typescript'
-              | skyTypeAnchorLinks: { ignore: [def.name] }
-          "
-        ></code>
-      </sky-docs-code-snippet>
+      <sky-code-block
+        class="sky-margin-stacked-lg"
+        headerHidden
+        languageType="typescript"
+        skyDocsTypeAnchorLinks
+        [code]="def | skyDocsFunctionSignature"
+        [skyDocsTypeAnchorLinksIgnore]="[def.name]"
+      />
       @let parametersValue = parameters();
       @if (parametersValue && parametersValue.length > 0) {
         <h3>Parameters</h3>
@@ -92,33 +89,29 @@
       }
     }
     @case ('type-alias') {
-      <sky-docs-code-snippet bordered hideToolbar stacked>
-        <code
-          [innerHTML]="
-            def
-              | skyDocsTypeAliasSignature
-              | skyDocsCodeHighlight: 'typescript'
-              | skyTypeAnchorLinks: { ignore: [def.name] }
-          "
-        ></code>
-      </sky-docs-code-snippet>
+      <sky-code-block
+        class="sky-margin-stacked-lg"
+        headerHidden
+        languageType="typescript"
+        skyDocsTypeAnchorLinks
+        [code]="def | skyDocsTypeAliasSignature"
+        [skyDocsTypeAnchorLinksIgnore]="[def.name]"
+      />
     }
     @default {
       @if (def.kind === 'interface') {
-        <sky-docs-code-snippet
-          bordered
-          hideToolbar
-          language="ts"
-          stacked
+        <sky-code-block
+          class="sky-margin-stacked-lg"
+          headerHidden
+          languageType="typescript"
           [code]="def | skyDocsInterfaceSignature"
         />
       }
       @if (def.kind === 'enumeration') {
-        <sky-docs-code-snippet
-          bordered
-          hideToolbar
-          language="ts"
-          stacked
+        <sky-code-block
+          class="sky-margin-stacked-lg"
+          headerHidden
+          languageType="typescript"
           [code]="def | skyDocsEnumerationSignature"
         />
       }
@@ -232,12 +225,13 @@
             }
             @if (property.codeExample) {
               <h5>Example</h5>
-              <sky-docs-code-snippet
-                bordered
+              <sky-code-block
                 class="sky-margin-stacked-lg"
-                hideToolbar
+                headerHidden
                 [code]="property.codeExample"
-                [language]="property.codeExampleLanguage ?? 'html'"
+                [languageType]="
+                  languageTypes[property.codeExampleLanguage ?? 'html']
+                "
               />
             }
           </sky-docs-type-definition-box>
