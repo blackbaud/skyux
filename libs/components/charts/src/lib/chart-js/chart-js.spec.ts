@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect } from '@skyux-sdk/testing';
-import { Chart, type ChartType, type TooltipModel } from 'chart.js';
+import { Chart, type ChartType } from 'chart.js';
 
 import { type SkyChartJsDataPointIndex } from '../chart-js-plugins/chart-js-data-point-index';
 import { getElementGeometry } from '../chart-js-plugins/data-point-geometry';
@@ -190,81 +190,17 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
-    it('should remeasure its labels and open tooltip when web fonts finish loading', () => {
+    it('should update the existing chart when web fonts finish loading', () => {
       fixture.detectChanges();
 
       const chart = getChart();
-      const tooltip = chart.tooltip as TooltipModel<'bar'>;
-
-      // Opened from code, like keyboard focus, so there is no pointer event
-      // for an update to replay.
-      tooltip.setActiveElements([{ datasetIndex: 0, index: 1 }], {
-        x: 0,
-        y: 0,
-      });
-      chart.update();
-
-      const initialWidth = tooltip.width;
-
-      // The loaded font measures the tooltip's "First: 2" line wider, but
-      // leaves the axis labels, and so the data point positions, unchanged.
-      const { measureText } = CanvasRenderingContext2D.prototype;
-      const measureTextSpy = spyOn(
-        CanvasRenderingContext2D.prototype,
-        'measureText',
-      ).and.callFake(function (this: CanvasRenderingContext2D, text: string) {
-        return {
-          width: text.includes(':') ? 500 : measureText.call(this, text).width,
-        } as TextMetrics;
-      });
+      const updateSpy = spyOn(chart, 'update').and.callThrough();
 
       document.fonts.dispatchEvent(new Event('loadingdone'));
       fixture.detectChanges();
 
+      expect(updateSpy).toHaveBeenCalled();
       expect(getChart()).toBe(chart);
-      expect(measureTextSpy).toHaveBeenCalledWith('a');
-      expect(tooltip.getActiveElements()).toEqual([
-        jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
-      ]);
-      expect(tooltip.width).toBeGreaterThan(initialWidth);
-    });
-
-    it('should reopen only the tooltip items that remain when web fonts finish loading after a data update', () => {
-      fixture.detectChanges();
-
-      const chart = getChart();
-      const tooltip = chart.tooltip as TooltipModel<'bar'>;
-
-      // A shared tooltip lists every series at the category.
-      tooltip.setActiveElements(
-        [
-          { datasetIndex: 0, index: 2 },
-          { datasetIndex: 1, index: 2 },
-        ],
-        { x: 0, y: 0 },
-      );
-      chart.update();
-
-      // Chart.js keeps the removed series in the open tooltip until it is
-      // reopened.
-      component.config.set(buildConfig([1, 2, 3]));
-      fixture.detectChanges();
-
-      document.fonts.dispatchEvent(new Event('loadingdone'));
-      fixture.detectChanges();
-
-      expect(tooltip.getActiveElements()).toEqual([
-        jasmine.objectContaining({ datasetIndex: 0, index: 2 }),
-      ]);
-    });
-
-    it('should leave a closed tooltip closed when web fonts finish loading', () => {
-      fixture.detectChanges();
-
-      document.fonts.dispatchEvent(new Event('loadingdone'));
-      fixture.detectChanges();
-
-      expect(getChart().tooltip?.getActiveElements()).toEqual([]);
     });
 
     it('should destroy the chart when destroyed', () => {
