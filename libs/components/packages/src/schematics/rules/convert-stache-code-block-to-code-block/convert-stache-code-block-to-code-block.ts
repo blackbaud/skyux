@@ -117,8 +117,39 @@ const BOOLEAN_INPUTS = [
 ];
 
 /**
+ * Renames a Stache boolean input, keeping how Stache read its static value.
+ */
+function renameBooleanInput(
+  recorder: UpdateRecorder,
+  template: string,
+  offset: number,
+  element: ElementWithLocation,
+  [stacheName, name]: string[],
+): void {
+  const attrs = element.sourceCodeLocation.attrs ?? {};
+  const value = getAttributeValue(element, stacheName);
+  const location = attrs[stacheName.toLowerCase()];
+  const binding = attrs[`[${stacheName.toLowerCase()}]`];
+
+  if (value === '') {
+    removeAttribute(recorder, template, offset, element, stacheName);
+  } else if (value?.trim() === 'false') {
+    replaceAttribute(recorder, offset, element, stacheName, name);
+  } else if (location) {
+    // Other values and bindings read the same way, so only the name changes.
+    recorder.remove(offset + location.startOffset, stacheName.length);
+    recorder.insertLeft(offset + location.startOffset, name);
+  }
+
+  if (binding) {
+    recorder.remove(offset + binding.startOffset + 1, stacheName.length);
+    recorder.insertLeft(offset + binding.startOffset + 1, name);
+  }
+}
+
+/**
  * Renames Stache's boolean inputs, keeping how Stache read them. Returns
- * warnings for interpolated values, which it leaves alone.
+ * warnings for interpolated values and bound text, which it leaves alone.
  */
 function convertBooleanInputs(
   recorder: UpdateRecorder,
@@ -127,33 +158,24 @@ function convertBooleanInputs(
   element: ElementWithLocation,
   where: string,
 ): string[] {
-  const attrs = element.sourceCodeLocation.attrs ?? {};
   const warnings: string[] = [];
 
   for (const [stacheName, name] of BOOLEAN_INPUTS) {
-    const value = getAttributeValue(element, stacheName);
-    const location = attrs[stacheName.toLowerCase()];
-    const binding = attrs[`[${stacheName.toLowerCase()}]`];
+    const isBoundText = /^\s*(['"]).*\1\s*$/.test(
+      getAttributeValue(element, `[${stacheName}]`) ?? '',
+    );
 
-    // Stache read any interpolated string as true, even "false", so renaming
-    // it would change it.
-    if (value?.includes('{{')) {
+    // Stache read any text as true, even "false", so renaming an interpolated
+    // value or bound text would change it.
+    if (getAttributeValue(element, stacheName)?.includes('{{') || isBoundText) {
       warnings.push(
-        `${where} interpolates "${stacheName}", which Stache read as true for any text, even "false". Replace it with a "[${name}]" binding to a boolean.`,
+        `${where} sets "${stacheName}" to text, which Stache read as true even when it was "false". Replace it with a "[${name}]" binding to a boolean.`,
       );
-    } else if (value === '') {
-      removeAttribute(recorder, template, offset, element, stacheName);
-    } else if (value?.trim() === 'false') {
-      replaceAttribute(recorder, offset, element, stacheName, name);
-    } else if (location) {
-      // Other values and bindings read the same way, so only the name changes.
-      recorder.remove(offset + location.startOffset, stacheName.length);
-      recorder.insertLeft(offset + location.startOffset, name);
-    }
-
-    if (binding) {
-      recorder.remove(offset + binding.startOffset + 1, stacheName.length);
-      recorder.insertLeft(offset + binding.startOffset + 1, name);
+    } else {
+      renameBooleanInput(recorder, template, offset, element, [
+        stacheName,
+        name,
+      ]);
     }
   }
 

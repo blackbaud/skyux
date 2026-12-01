@@ -779,20 +779,35 @@ describe('Convert Stache code block to code block', () => {
     });
   });
 
-  it('should warn about an interpolated boolean input and leave it alone', async () => {
-    const template =
-      '<sky-code-block languageType="json" hideHeader="{{ hidden }}" [code]="a" />';
+  it.each([
+    [
+      'an interpolated',
+      'hideHeader="{{ hidden }}"',
+      'hideHeader',
+      'headerHidden',
+    ],
+    [
+      'bound text in a',
+      `[hideCopyToClipboard]="'false'"`,
+      'hideCopyToClipboard',
+      'copyButtonHidden',
+    ],
+  ])(
+    'should warn about %s boolean input and leave it alone',
+    async (_description, attribute, stacheName, name) => {
+      const template = `<sky-code-block languageType="json" ${attribute} [code]="a" />`;
 
-    await expect(convertTemplate(template)).resolves.toEqual(
-      template.replace(
-        '<sky-code-block',
-        '<sky-code-block class="sky-theme-margin-bottom-xl"',
-      ),
-    );
-    expect(warnings).toEqual([
-      `"/src/app/foo.component.html:1" interpolates "hideHeader", which Stache read as true for any text, even "false". Replace it with a "[headerHidden]" binding to a boolean.`,
-    ]);
-  });
+      await expect(convertTemplate(template)).resolves.toEqual(
+        template.replace(
+          '<sky-code-block',
+          '<sky-code-block class="sky-theme-margin-bottom-xl"',
+        ),
+      );
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.html:1" sets "${stacheName}" to text, which Stache read as true even when it was "false". Replace it with a "[${name}]" binding to a boolean.`,
+      ]);
+    },
+  );
 
   it('should keep how Stache read hideCopyToClipboard and hideHeader under their new names', async () => {
     const result = await convertTemplate(stripIndent`
