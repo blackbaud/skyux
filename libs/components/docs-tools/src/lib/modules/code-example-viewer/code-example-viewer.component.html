@@ -65,9 +65,9 @@
           [active]="obj.key === primaryFile()"
           [tabHeading]="obj.key"
         >
-          <sky-docs-code-snippet
+          <sky-code-block
             [code]="obj.value"
-            [language]="getCodeLanguage(obj.key)"
+            [languageType]="getLanguageType(obj.key)"
           />
         </sky-vertical-tab>
       }
