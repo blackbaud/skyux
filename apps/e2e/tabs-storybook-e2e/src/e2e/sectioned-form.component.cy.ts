@@ -12,14 +12,12 @@ describe('sectioned form', () => {
       ['small', 'medium'].forEach((size) => {
         it(`should show in ${size} modal`, () => {
           cy.skyReady('app-sectioned-form')
-            .end()
             .get(`#open-${size}-modal-button button`)
             .click();
 
           cy.get(`#show-tabs-button button`)
             .should('exist')
             .should('be.visible')
-            .end()
             .window()
             .screenshot(`sectioned-form-${size}-${theme}-section`);
           cy.window().percySnapshot(`sectioned-form-${size}-${theme}-section`, {
@@ -37,7 +35,6 @@ describe('sectioned form', () => {
       it(`should show in large modal`, () => {
         const size = 'large';
         cy.skyReady('app-sectioned-form')
-          .end()
           .get(`#open-${size}-modal-button button`)
           .click();
 

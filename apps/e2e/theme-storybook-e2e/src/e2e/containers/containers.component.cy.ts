@@ -9,7 +9,6 @@ describe('containers', () => {
           `/iframe.html?globals=theme:${theme}&id=containerscomponent--containers`,
         );
         cy.skyReady('app-containers')
-          .end()
           .get('app-containers')
           .screenshot(`containerscomponent-containers--containers-${theme}`);
         cy.percySnapshot(

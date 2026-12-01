@@ -112,7 +112,6 @@ describe('action-bars-storybook - summary action bar', () => {
                     .get('.sky-summary-action-bar')
                     .should('exist')
                     .should('be.visible')
-                    .end()
 
                     .get('sky-summary-action-bar-secondary-actions button')
                     .should('exist')

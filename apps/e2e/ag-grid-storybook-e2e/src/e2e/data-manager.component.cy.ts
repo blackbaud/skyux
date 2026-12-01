@@ -34,7 +34,6 @@ describe(`ag-grid-storybook data manager`, () => {
 
             it(`should render ag-grid with data manager, ${label} layout${compact ? ', compact' : ''}`, () => {
               cy.skyReady('app-data-manager', ['#ready'])
-                .end()
                 .get('#storybook-root')
                 .should('exist')
                 .should('be.visible');
@@ -70,7 +69,7 @@ describe(`ag-grid-storybook data manager`, () => {
             `/iframe.html?globals=theme:${theme}&id=datamanagercomponent-datamanager--data-manager-normal${compact ? '-compact' : ''}`,
           );
 
-          cy.skyReady('app-data-manager', ['#ready', '#storybook-root']).end();
+          cy.skyReady('app-data-manager', ['#ready', '#storybook-root']);
 
           // Necessary to wait for the grid to render.
           // eslint-disable-next-line cypress/no-unnecessary-waiting

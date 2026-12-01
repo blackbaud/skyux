@@ -34,9 +34,13 @@ Do NOT use this skill for:
 
 ## Procedure
 
-Work top to bottom. **Always mirror an existing sibling story** in the same
-storybook app (or the closest analog) for exact style; do not invent new
-patterns.
+Work top to bottom. Mirror an existing sibling story in the same storybook app
+(or the closest analog) for demo data and scenario style, but take the file
+shape from the generator and
+[visual-testing.instructions.md](../../instructions/visual-testing.instructions.md).
+Many existing stories still use an NgModule wrapper, a `moduleMetadata`
+decorator, and a `render: (args) => ({ props: args })` function; do not copy
+those into new stories.
 
 1. **Confirm the storybook app exists.** Look for
    `apps/e2e/<library>-storybook/`. If it does not exist, create it first:
@@ -46,17 +50,14 @@ patterns.
    ```
 
    This creates `apps/e2e/<library>-storybook` (tag `component-e2e`) and
-   `apps/e2e/<library>-storybook-e2e`. The app intentionally uses the
-   **webpack** builder (`@angular-devkit/build-angular:browser`) — that is the
-   source of truth; do **not** migrate it to `@angular/build:application`. The
-   generator already emits the SKY-standard `eslint.config.js` for both apps
+   `apps/e2e/<library>-storybook-e2e`. The generator already emits the SKY-standard `eslint.config.js` for both apps
    and the `eslint-disable` comment in `.storybook/manager.ts`, so no eslint
    reconciliation is needed. You only need to revert the unrelated churn it
    makes: it re-orders `tags` in many other `project.json` files and edits
    `.prettierignore`. Keep only the two new `<library>-storybook*` projects.
 
 2. **Generate the story scaffold.** Run the `story` generator, which creates
-   the wrapper component, its module, and the `*.stories.ts` file under
+   the standalone wrapper component and the `*.stories.ts` file under
    `apps/e2e/<library>-storybook/src/app/<name>/`:
 
    ```bash
@@ -64,27 +65,34 @@ patterns.
    ```
 
 3. **Fill in the wrapper and stories.** Edit the generated wrapper component
-   (`app-<name>`) to embed the real SKY UX component and supply demo data,
+   (`app-<name>`) to import the real SKY UX component(s) and supply demo data,
    then author the named stories per
    [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md).
    Add a distinct story or args permutation for each meaningful visual state
    (default, key inputs, selected/disabled/error/empty/loading) the snapshot
    should capture. Do not add assertions or interaction logic.
 
-4. **Capture snapshots with `skyVisualTest`.** The `story` generator also
-   creates a Cypress spec at
-   `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`.
-   Capture each snapshot with `skyVisualTest` (not `cy.screenshot` +
-   `cy.percySnapshot`), iterating themes with `E2eVariations.forEachTheme`,
-   waiting for the component with `cy.skyReady`, and passing
-   `disableTimersAndAnimations: true` for components that animate on render
-   (e.g. charts). Scope the capture based on where the content renders:
-   - **Inline components** — scope to the wrapper element:
-     `cy.get('app-<name>').skyVisualTest(...)`.
-   - **Portaled overlays** — a component that renders into an overlay outside
-     the wrapper (such as a modal `sky-modal`, flyout, or dropdown) is missed
-     by a wrapper-scoped capture. Assert the overlay is visible, then capture
-     the viewport instead: `cy.skyVisualTest(name, { capture: 'viewport' })`.
+4. **Capture snapshots.** The `story` generator also creates a Cypress spec at
+   `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`
+   that visits the story in each theme (`E2eVariations.forEachTheme`) and
+   captures it with `cy.screenshot` + `cy.percySnapshot`. Keep that pattern
+   for components that render inline and settle immediately; add a visit and
+   capture per named story you added.
+
+   For complex rendering, consider `skyVisualTest` (from
+   `@skyux-sdk/cypress-commands`, already loaded by the e2e app) instead. It
+   sends screenshots to Percy only when the e2e app's `cypress.config.ts`
+   registers `sendCypressScreenshotsToPercy` in `setupNodeEvents`; newly
+   generated apps already do, but check an existing app and add it if missing.
+   - **Animated or late-settling content** (e.g. charts) — `cy.skyReady` and
+     `disableTimersAndAnimations: true` only confirm the wrapper is visible and
+     stop animations; they do not ensure the content inside it has rendered.
+     Pass a content-specific selector to `cy.skyReady`'s third argument
+     (`additionalVisibleEls`) so the capture waits for it to be visible.
+   - **Portaled overlays** — a component that renders outside the wrapper
+     (such as a modal `sky-modal`, flyout, or dropdown) is missed by a
+     wrapper-scoped capture. Assert the overlay is visible, then capture the
+     viewport: `cy.skyVisualTest(name, { capture: 'viewport' })`.
 
    ```typescript
    import { E2eVariations } from '@skyux-sdk/e2e-schematics';
@@ -96,7 +104,7 @@ patterns.
            cy.visit(
              `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
            );
-           cy.skyReady('app-<name>').end();
+           cy.skyReady('app-<name>', [], ['<content-selector>']);
            cy.get('app-<name>').skyVisualTest(`<name>-${theme}`, {
              overwrite: true,
              disableTimersAndAnimations: true,
@@ -122,14 +130,17 @@ patterns.
 
 ## Definition of Done
 
-- A wrapper component, its module, and a `*.stories.ts` exist under
-  `apps/e2e/<library>-storybook/src/app/<name>/` and mirror a sibling story.
+- A standalone wrapper component and a `*.stories.ts` exist under
+  `apps/e2e/<library>-storybook/src/app/<name>/`, with no NgModule.
 - The story's `Meta` has a stable `id`, a `Components/<DisplayName>` title, and
-  a `moduleMetadata` decorator; each meaningful visual state is captured as a
-  named story or args permutation, with no assertion/interaction logic.
-- The generated Cypress spec captures each snapshot with `skyVisualTest`
-  (iterated over `forEachTheme`), not `cy.screenshot` + `cy.percySnapshot`:
-  inline content is scoped to the wrapper element, while portaled overlays
-  such as a modal (`sky-modal`) use `capture: 'viewport'`.
+  the wrapper `component`, with no `moduleMetadata` decorator; each meaningful
+  visual state is captured as a `StoryObj` named story or args permutation,
+  with no assertion/interaction logic.
+- The Cypress spec captures each named story in every theme
+  (`forEachTheme`), and portaled overlays such as a modal (`sky-modal`) are
+  captured at the viewport rather than scoped to the wrapper.
+- Any spec using `skyVisualTest` runs in an e2e app whose `cypress.config.ts`
+  registers `sendCypressScreenshotsToPercy`, and waits for a content-specific
+  element to be visible before capture.
 - `npx nx build <library>-storybook` compiles, lint is clean, and changed
   files are formatted.

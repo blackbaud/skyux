@@ -20,7 +20,7 @@ describe('flyout-storybook', () => {
             `/iframe.html?globals=theme:${theme}&id=flyoutcomponent-flyout--flyout-${style}`,
           );
 
-          cy.skyReady('app-flyout').end();
+          cy.skyReady('app-flyout');
           cy.get('.sky-flyout .sky-flyout-content')
             .should('exist')
             .should('be.visible')

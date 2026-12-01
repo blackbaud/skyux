@@ -11,7 +11,6 @@ describe('theme-storybook', () => {
       });
       it('should render the component', () => {
         cy.skyReady('app-borders')
-          .end()
           .document()
           .screenshot(`borderscomponent-borders--borders-${theme}`);
         cy.document().percySnapshot(
