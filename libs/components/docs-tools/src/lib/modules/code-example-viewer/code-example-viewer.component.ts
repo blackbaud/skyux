@@ -15,10 +15,7 @@ import { SkyIconModule } from '@skyux/icon';
 import { SkyBoxModule } from '@skyux/layout';
 import { SkyVerticalTabsetModule } from '@skyux/tabs';
 
-import {
-  CODE_BLOCK_LANGUAGE_TYPES,
-  assertCodeHighlightLanguage,
-} from '../code-highlight/code-highlight-language';
+import { getCodeBlockLanguageType } from '../shared/code-block-language-types';
 import { SkyDocsToolsResourcesModule } from '../shared/sky-docs-tools-resources.module';
 
 import { SKY_DOCS_CODE_EXAMPLE_ROUTE } from './code-example-route';
@@ -66,9 +63,9 @@ export class SkyDocsCodeExampleViewerComponent {
   });
 
   protected getLanguageType(fileName: string): SkyCodeBlockLanguageType {
-    const extension = fileName.split('.').pop();
-    assertCodeHighlightLanguage(extension);
-    return CODE_BLOCK_LANGUAGE_TYPES[extension];
+    return getCodeBlockLanguageType(
+      fileName.slice(fileName.lastIndexOf('.') + 1),
+    );
   }
 
   protected launchStackBlitz(): void {

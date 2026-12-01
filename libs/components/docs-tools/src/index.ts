@@ -5,12 +5,6 @@ export { SkyDocsClipboardService } from './lib/modules/clipboard/clipboard.servi
 export { SKY_DOCS_CODE_EXAMPLE_ROUTE } from './lib/modules/code-example-viewer/code-example-route';
 export { SkyDocsCodeExampleViewerModule } from './lib/modules/code-example-viewer/code-example-viewer.module';
 export { SkyDocsStackBlitzLaunchConfig } from './lib/modules/code-example-viewer/stackblitz-launch-config';
-export {
-  SKY_DOCS_CODE_HIGHLIGHT_LANGUAGES,
-  SkyDocsCodeHighlightLanguage,
-} from './lib/modules/code-highlight/code-highlight-language';
-export { SkyDocsCodeHighlightPipe } from './lib/modules/code-highlight/code-highlight.pipe';
-export { SkyDocsCodeHighlightService } from './lib/modules/code-highlight/code-highlight.service';
 export { SkyDocsHeadingAnchorHeadingLevel } from './lib/modules/heading-anchor/heading-anchor-heading-level';
 export { SkyDocsHeadingAnchorHeadingTextFormat } from './lib/modules/heading-anchor/heading-anchor-heading-text-format';
 export { SkyDocsHeadingAnchorModule } from './lib/modules/heading-anchor/heading-anchor.module';

@@ -20,8 +20,8 @@ import {
 } from '@skyux/manifest';
 
 import { SkyDocsCategoryTagModule } from '../category-tag/category-tag.module';
-import { CODE_BLOCK_LANGUAGE_TYPES } from '../code-highlight/code-highlight-language';
 import { SkyDocsHeadingAnchorModule } from '../heading-anchor/heading-anchor.module';
+import { CODE_BLOCK_LANGUAGE_TYPES } from '../shared/code-block-language-types';
 
 import { SkyDocsTypeDefinitionBoxComponent } from './box.component';
 import { SkyDocsDeprecationReasonComponent } from './deprecation-reason.component';
