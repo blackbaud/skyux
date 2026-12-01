@@ -45,10 +45,12 @@ export class SkyPopoverSRPointerService implements OnDestroy {
     if (this.#srPointerEl) {
       this.#srPointerEl.remove();
       this.#srPointerEl = undefined;
-      this.#renderer.removeAttribute(
-        this.#hostEl?.nativeElement,
-        'aria-controls',
-      );
+
+      const hostEl = this.#hostEl?.nativeElement;
+
+      if (hostEl?.getAttribute('aria-controls') === this.#srPointerId) {
+        this.#renderer.removeAttribute(hostEl, 'aria-controls');
+      }
     }
   }
 
