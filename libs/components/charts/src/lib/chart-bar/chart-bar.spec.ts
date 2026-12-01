@@ -968,21 +968,6 @@ describe('Chart bar component', () => {
     destroyed = true;
   });
 
-  it('should redraw the chart when web fonts finish loading', async () => {
-    fixture.detectChanges();
-
-    const chart = Chart.getChart(
-      fixture.nativeElement.querySelector('canvas'),
-    ) as Chart;
-    const updateSpy = spyOn(chart, 'update').and.callThrough();
-
-    document.fonts.dispatchEvent(new Event('loadingdone'));
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(updateSpy).toHaveBeenCalled();
-  });
-
   describe('a11y', () => {
     it('should be accessible with a single series', async () => {
       await fixture.whenStable();

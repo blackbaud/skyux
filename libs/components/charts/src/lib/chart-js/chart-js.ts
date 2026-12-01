@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  DOCUMENT,
   ElementRef,
   inject,
   input,
@@ -10,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   BarController,
   BarElement,
@@ -25,6 +27,7 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js';
+import { fromEvent } from 'rxjs';
 
 import { type SkyChartDataPointSeries } from '../chart-data-points/chart-data-point-series';
 import { SkyChartDataPoints } from '../chart-data-points/chart-data-points';
@@ -113,7 +116,15 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       ),
   });
 
+  // Chart.js caches label widths by font name, so a chart drawn before the
+  // theme's web font loaded keeps fallback-font text and spacing until it is
+  // rebuilt with fresh scales.
+  readonly #fontsLoaded = toSignal(
+    fromEvent(inject(DOCUMENT).fonts, 'loadingdone'),
+  );
+
   #chart: Chart<TType> | undefined;
+  #chartFontsLoaded: Event | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -128,11 +139,15 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       // when it changes.
       this.#tableSvc.table();
 
-      if (this.#chart) {
+      const fontsLoaded = this.#fontsLoaded();
+
+      if (this.#chart && fontsLoaded === this.#chartFontsLoaded) {
         this.#chart.data = config.data;
         this.#chart.options = config.options;
         this.#chart.update();
       } else {
+        this.#chart?.destroy();
+        this.#chartFontsLoaded = fontsLoaded;
         this.#chart = new Chart<TType>(this.chartRef().nativeElement, {
           ...config,
           // The plugin handles any chart type; Chart.js's plugin type is

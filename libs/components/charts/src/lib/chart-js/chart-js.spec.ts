@@ -190,6 +190,22 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
+    it('should rebuild the chart and remeasure its labels when web fonts finish loading', () => {
+      fixture.detectChanges();
+
+      const chart = getChart();
+      const measureTextSpy = spyOn(
+        CanvasRenderingContext2D.prototype,
+        'measureText',
+      ).and.callThrough();
+
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      fixture.detectChanges();
+
+      expect(getChart()).not.toBe(chart);
+      expect(measureTextSpy).toHaveBeenCalledWith('a');
+    });
+
     it('should destroy the chart when destroyed', () => {
       fixture.detectChanges();
 
