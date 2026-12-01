@@ -32,13 +32,9 @@ describe('copy-to-clipboard-button', () => {
         cy.window().then((win) =>
           cy.stub(win.navigator.clipboard, 'writeText').resolves(),
         );
-        cy.skyReady('app-copy-to-clipboard-button');
-        // The success message closes itself after 3 seconds. Freeze the clock
-        // and advance it only far enough to open the message, so it stays open
-        // for both captures.
-        cy.clock();
-        cy.get('[data-sky-id="copy-client-id"] button').click();
-        cy.tick(500);
+        cy.skyReady('app-copy-to-clipboard-button')
+          .get('[data-sky-id="copy-client-id"] button')
+          .click();
         cy.get('.sky-popover-container.sky-popover-visible').should(
           'be.visible',
         );
