@@ -11,7 +11,6 @@ import { SkyCopyToClipboardButton } from '@skyux/forms';
   imports: [SkyCode, SkyCopyToClipboardButton],
 })
 export class FormsCopyToClipboardButtonBesideValuesExample {
-  protected readonly authorizationUrl =
-    'https://app.blackbaud.com/oauth/authorize';
-  protected readonly clientId = 'cb273b14-cfa8-4420-b9aa-4952c4ce030a';
+  protected readonly eventUrl = 'https://www.example.com/events/annual-gala';
+  protected readonly confirmationCode = 'GALA-2026-0412';
 }

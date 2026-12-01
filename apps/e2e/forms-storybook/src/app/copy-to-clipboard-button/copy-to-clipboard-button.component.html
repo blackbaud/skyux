@@ -1,20 +1,20 @@
 <div id="screenshot-wrapper" class="copy-to-clipboard-button-wrapper">
   <p>
-    <span>{{ authorizationUrl }}</span>
+    <span>{{ eventUrl }}</span>
     <sky-copy-to-clipboard-button
       class="sky-theme-margin-left-xs"
-      data-sky-id="copy-authorization-url"
-      labelText="Copy authorization URL"
-      [copyText]="authorizationUrl"
+      data-sky-id="copy-event-link"
+      labelText="Copy event link"
+      [copyText]="eventUrl"
     />
   </p>
   <p>
-    <sky-code>{{ clientId }}</sky-code>
+    <sky-code>{{ confirmationCode }}</sky-code>
     <sky-copy-to-clipboard-button
       class="sky-theme-margin-left-xs"
-      data-sky-id="copy-client-id"
-      labelText="Copy client ID"
-      [copyText]="clientId"
+      data-sky-id="copy-confirmation-code"
+      labelText="Copy confirmation code"
+      [copyText]="confirmationCode"
     />
   </p>
 </div>

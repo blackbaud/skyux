@@ -100,7 +100,9 @@ describe('Copy to clipboard button', () => {
 
     clickButton();
 
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('https://app.blackbaud.com');
+    expect(writeTextSpy).toHaveBeenCalledOnceWith(
+      'https://www.example.com/events/annual-gala',
+    );
     expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
     expect(getPopover()).toHaveCssClass('sky-popover-info');
     expect(getPopoverText()).toEqual(['Copied to clipboard']);
@@ -156,14 +158,14 @@ describe('Copy to clipboard button', () => {
     fixture.detectChanges();
 
     clickButton();
-    fixture.componentInstance.copyText.set('cb273b14');
+    fixture.componentInstance.copyText.set('GALA-2026-0412');
     fixture.detectChanges();
     clickButton();
     detectChangesFakeAsync();
 
     expect(writeTextSpy.calls.allArgs()).toEqual([
-      ['https://app.blackbaud.com'],
-      ['cb273b14'],
+      ['https://www.example.com/events/annual-gala'],
+      ['GALA-2026-0412'],
     ]);
     expect(announceSpy).toHaveBeenCalledTimes(2);
     expect(getPopover()).toHaveCssClass('sky-popover-danger');

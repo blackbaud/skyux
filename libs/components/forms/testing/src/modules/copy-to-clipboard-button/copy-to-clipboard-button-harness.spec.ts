@@ -10,12 +10,12 @@ import { SkyCopyToClipboardButtonHarness } from './copy-to-clipboard-button-harn
   imports: [SkyCopyToClipboardButton],
   template: `
     <sky-copy-to-clipboard-button
-      copyText="https://app.blackbaud.com"
+      copyText="https://www.example.com/events/annual-gala"
       data-sky-id="test-copy-button"
       labelText="Copy URL"
     />
     <sky-copy-to-clipboard-button
-      copyText="cb273b14"
+      copyText="GALA-2026-0412"
       data-sky-id="other-copy-button"
     />
   `,
@@ -65,7 +65,9 @@ describe('Copy to clipboard button harness', () => {
 
     await harness.click();
 
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('https://app.blackbaud.com');
+    expect(writeTextSpy).toHaveBeenCalledOnceWith(
+      'https://www.example.com/events/annual-gala',
+    );
     await expectAsync(harness.getResultMessage()).toBeResolvedTo(
       'Copied to clipboard',
     );

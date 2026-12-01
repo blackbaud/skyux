@@ -10,8 +10,8 @@ import { SkyPageModule } from '@skyux/pages';
   templateUrl: './copy-to-clipboard-button-playground.html',
 })
 export default class CopyToClipboardButtonPlayground {
-  protected readonly url = 'https://app.blackbaud.com/oauth/authorize';
-  protected readonly clientId = 'cb273b14-cfa8-4420-b9aa-4952c4ce030a';
+  protected readonly url = 'https://www.example.com/events/annual-gala';
+  protected readonly confirmationCode = 'GALA-2026-0412';
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {

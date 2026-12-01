@@ -33,7 +33,7 @@ describe('copy-to-clipboard-button', () => {
           cy.stub(win.navigator.clipboard, 'writeText').resolves(),
         );
         cy.skyReady('app-copy-to-clipboard-button')
-          .get('[data-sky-id="copy-client-id"] button')
+          .get('[data-sky-id="copy-confirmation-code"] button')
           .click();
         cy.get('.sky-popover-container.sky-popover-visible').should(
           'be.visible',
@@ -55,7 +55,7 @@ describe('copy-to-clipboard-button', () => {
             .rejects(new Error('Denied')),
         );
         cy.skyReady('app-copy-to-clipboard-button')
-          .get('[data-sky-id="copy-client-id"] button')
+          .get('[data-sky-id="copy-confirmation-code"] button')
           .click();
         cy.get('.sky-popover-container.sky-popover-visible').should(
           'be.visible',

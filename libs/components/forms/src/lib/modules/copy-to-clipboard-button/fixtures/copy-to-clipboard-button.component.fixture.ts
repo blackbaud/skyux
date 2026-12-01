@@ -13,6 +13,8 @@ import { SkyCopyToClipboardButton } from '../copy-to-clipboard-button';
   imports: [SkyCopyToClipboardButton],
 })
 export class CopyToClipboardButtonFixtureComponent {
-  public readonly copyText = signal('https://app.blackbaud.com');
+  public readonly copyText = signal(
+    'https://www.example.com/events/annual-gala',
+  );
   public readonly labelText = signal<string | undefined>(undefined);
 }

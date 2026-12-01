@@ -25,29 +25,29 @@ describe('Copy to clipboard buttons beside values example', () => {
     return { copyButtonHarness };
   }
 
-  it('should copy the authorization URL', async () => {
-    const { copyButtonHarness } = await setupTest('copy-authorization-url');
+  it('should copy the event link', async () => {
+    const { copyButtonHarness } = await setupTest('copy-event-link');
     const writeTextSpy = spyOn(
       navigator.clipboard,
       'writeText',
     ).and.resolveTo();
 
     await expectAsync(copyButtonHarness.getLabelText()).toBeResolvedTo(
-      'Copy authorization URL',
+      'Copy event link',
     );
 
     await copyButtonHarness.click();
 
     expect(writeTextSpy).toHaveBeenCalledOnceWith(
-      'https://app.blackbaud.com/oauth/authorize',
+      'https://www.example.com/events/annual-gala',
     );
     await expectAsync(copyButtonHarness.getResultMessage()).toBeResolvedTo(
       'Copied to clipboard',
     );
   });
 
-  it('should tell the user to copy the client ID manually when copying fails', async () => {
-    const { copyButtonHarness } = await setupTest('copy-client-id');
+  it('should tell the user to copy the confirmation code manually when copying fails', async () => {
+    const { copyButtonHarness } = await setupTest('copy-confirmation-code');
     spyOn(navigator.clipboard, 'writeText').and.rejectWith(
       new DOMException('Denied', 'NotAllowedError'),
     );
