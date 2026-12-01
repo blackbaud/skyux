@@ -20,7 +20,8 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { SkyButton } from '../button/button';
 import { SkyFormsResourcesModule } from '../shared/sky-forms-resources.module';
 
-const SUCCESS_POPOVER_DURATION = 3000;
+// TODO: Replace with a design token when one is available.
+const SUCCESS_POPOVER_DURATION = 6000;
 
 /**
  * Displays a button that copies text to the clipboard and shows whether the

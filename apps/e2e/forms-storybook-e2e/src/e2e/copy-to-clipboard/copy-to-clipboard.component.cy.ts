@@ -38,7 +38,7 @@ describe('copy-to-clipboard', () => {
         cy.get('.sky-popover-container.sky-popover-visible').should(
           'be.visible',
         );
-        // The success message closes itself after 3 seconds, so take the Percy
+        // The success message closes itself after 6 seconds, so take the Percy
         // snapshot before the slower local screenshot.
         cy.percySnapshot(`copy-to-clipboard-success-${theme}`, {
           widths: [PAGE_WIDTH],

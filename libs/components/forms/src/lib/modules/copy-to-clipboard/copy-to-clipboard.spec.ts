@@ -107,12 +107,17 @@ describe('Copy to clipboard', () => {
     expect(getButtonHost().getAttribute('aria-expanded')).toBe('true');
   }));
 
-  it('should close the success message after 3 seconds', fakeAsync(() => {
+  it('should close the success message after 6 seconds', fakeAsync(() => {
     spyOn(navigator.clipboard, 'writeText').and.resolveTo();
     fixture.detectChanges();
 
     clickButton();
-    tick(3000);
+    tick(5900);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toExist();
+
+    tick(100);
     detectChangesFakeAsync();
 
     expect(getPopover()).toBeNull();
@@ -126,7 +131,7 @@ describe('Copy to clipboard', () => {
     fixture.detectChanges();
 
     clickButton();
-    tick(3000);
+    tick(6000);
     detectChangesFakeAsync();
 
     expect(announceSpy).toHaveBeenCalledOnceWith(
@@ -182,7 +187,7 @@ describe('Copy to clipboard', () => {
     clickButton();
     fixture.destroy();
 
-    expect(() => tick(3000)).not.toThrow();
+    expect(() => tick(6000)).not.toThrow();
   }));
 
   it('should keep a failure open when an earlier copy in the same burst succeeded', fakeAsync(() => {
@@ -197,7 +202,7 @@ describe('Copy to clipboard', () => {
     getButton().click();
     getButton().click();
     detectChangesFakeAsync();
-    tick(3000);
+    tick(6000);
     detectChangesFakeAsync();
 
     expect(getPopover()).toHaveCssClass('sky-popover-danger');
@@ -217,7 +222,7 @@ describe('Copy to clipboard', () => {
           : new Promise((_, reject) =>
               setTimeout(
                 () => reject(new DOMException('Denied', 'NotAllowedError')),
-                2990,
+                5990,
               ),
             ),
     );
@@ -229,7 +234,7 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
     // The failure arrives, and the success timer comes due before the
     // next render.
-    tick(3000);
+    tick(6000);
     detectChangesFakeAsync();
 
     expect(getPopover()).toHaveCssClass('sky-popover-danger');
