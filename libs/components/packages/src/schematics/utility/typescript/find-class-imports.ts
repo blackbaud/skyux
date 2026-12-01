@@ -3,43 +3,30 @@ import { Tree } from '@angular-devkit/schematics';
 import { visitProjectFiles } from '../visit-project-files';
 
 import { hasUnconvertibleUsage } from './has-unconvertible-usage';
-import { isTypescriptFile } from './is-typescript-file';
+import { isTypescriptSourceFile } from './is-typescript-source-file';
 import { isImportedFromPackage, parseSourceFile } from './ng-ast';
 
 /**
- * Finds the project's templates that contain `<tagName`, and sorts its
- * TypeScript files that import one of `classNames` from `packageName` into
- * those a migration can convert and those that reach a class through an
- * alias, a namespace import or a re-export (see `hasUnconvertibleUsage`).
+ * Sorts the project's TypeScript files that import one of `classNames` from
+ * `packageName` into those a migration can convert and those that reach a
+ * class through an alias, a namespace import or a re-export (see
+ * `hasUnconvertibleUsage`).
  */
-export function findModuleUsage(
+export function findClassImports(
   tree: Tree,
   projectPath: string,
   packageName: string,
   classNames: string[],
-  tagName: string,
-): {
-  templateFiles: string[];
-  filesToConvert: string[];
-  unconvertibleFiles: string[];
-} {
-  const templateFiles: string[] = [];
+): { filesToConvert: string[]; unconvertibleFiles: string[] } {
   const filesToConvert: string[] = [];
   const unconvertibleFiles: string[] = [];
 
   visitProjectFiles(tree, projectPath, (filePath) => {
-    if (!isTypescriptFile(filePath) && !filePath.endsWith('.html')) {
-      return;
-    }
-
-    const content = tree.readText(filePath);
-
-    if (content.includes(`<${tagName}`)) {
-      templateFiles.push(filePath);
-    }
-
     // A wildcard re-export doesn't name a class, so look for the package.
-    if (filePath.endsWith('.html') || !content.includes(packageName)) {
+    if (
+      !isTypescriptSourceFile(filePath) ||
+      !tree.readText(filePath).includes(packageName)
+    ) {
       return;
     }
 
@@ -56,5 +43,5 @@ export function findModuleUsage(
     }
   });
 
-  return { templateFiles, filesToConvert, unconvertibleFiles };
+  return { filesToConvert, unconvertibleFiles };
 }

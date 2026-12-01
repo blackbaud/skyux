@@ -15,8 +15,9 @@ import {
   parseTemplate,
   replaceName,
 } from '../../utility/template';
-import { findModuleUsage } from '../../utility/typescript/find-module-usage';
+import { findClassImports } from '../../utility/typescript/find-class-imports';
 import { isModuleUsedByFile } from '../../utility/typescript/is-module-used-by-file';
+import { isTypescriptSourceFile } from '../../utility/typescript/is-typescript-source-file';
 import {
   getLocalImportName,
   isImportedFromPackage,
@@ -179,14 +180,23 @@ function renameTemplateTags(tree: Tree, filePath: string): void {
  */
 export function convertStacheBlockquoteToBlockquote(projectPath: string): Rule {
   return async (tree, context) => {
-    const { templateFiles, filesToConvert, unconvertibleFiles } =
-      findModuleUsage(
-        tree,
-        projectPath,
-        STACHE_PACKAGE,
-        STACHE_CLASS_NAMES,
-        STACHE_TAG,
-      );
+    const templateFiles: string[] = [];
+
+    visitProjectFiles(tree, projectPath, (filePath) => {
+      if (
+        (isTypescriptSourceFile(filePath) || filePath.endsWith('.html')) &&
+        tree.readText(filePath).includes(`<${STACHE_TAG}`)
+      ) {
+        templateFiles.push(filePath);
+      }
+    });
+
+    const { filesToConvert, unconvertibleFiles } = findClassImports(
+      tree,
+      projectPath,
+      STACHE_PACKAGE,
+      STACHE_CLASS_NAMES,
+    );
 
     // A project that never renders a Stache blockquote has nothing to
     // convert, so a project that only lists `StacheModule` is left alone.

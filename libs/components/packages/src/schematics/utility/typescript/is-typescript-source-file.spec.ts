@@ -1,6 +1,6 @@
-import { isTypescriptFile } from './is-typescript-file';
+import { isTypescriptSourceFile } from './is-typescript-source-file';
 
-describe('is-typescript-file', () => {
+describe('is-typescript-source-file', () => {
   it.each([
     ['app.component.ts', true],
     ['app.component.spec.ts', true],
@@ -8,6 +8,6 @@ describe('is-typescript-file', () => {
     ['app.component.html', false],
     ['script.js', false],
   ])('should return the right result for %s', (filePath, expected) => {
-    expect(isTypescriptFile(filePath)).toBe(expected);
+    expect(isTypescriptSourceFile(filePath)).toBe(expected);
   });
 });

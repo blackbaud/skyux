@@ -14,7 +14,7 @@ import ts from 'typescript';
 import { VERSION as SKYUX_VERSION } from '../../../version';
 import { isPackageUsed } from '../../utility/dependencies';
 import { combineImports } from '../../utility/typescript/combine-imports';
-import { isTypescriptFile } from '../../utility/typescript/is-typescript-file';
+import { isTypescriptSourceFile } from '../../utility/typescript/is-typescript-source-file';
 import { parseSourceFile } from '../../utility/typescript/ng-ast';
 import { removeImport } from '../../utility/typescript/remove-import';
 import { swapImportedClass } from '../../utility/typescript/swap-imported-class';
@@ -90,7 +90,7 @@ async function visitFilesImportingSdkTesting(
   for (const project of workspace.projects.values()) {
     visitProjectFiles(tree, project.root, (filePath) => {
       if (
-        isTypescriptFile(filePath) &&
+        isTypescriptSourceFile(filePath) &&
         tree.readText(filePath).includes(DEPRECATED_PACKAGE)
       ) {
         callback(filePath);

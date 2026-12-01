@@ -5,7 +5,7 @@ import {
   swapPackageDependency,
 } from '../../utility/dependencies';
 import { logOnce } from '../../utility/log-once';
-import { findModuleUsage } from '../../utility/typescript/find-module-usage';
+import { findClassImports } from '../../utility/typescript/find-class-imports';
 import { isModuleUsedByFile } from '../../utility/typescript/is-module-used-by-file';
 import { parseSourceFile } from '../../utility/typescript/ng-ast';
 import { removeClassReference } from '../../utility/typescript/remove-class-reference';
@@ -58,12 +58,11 @@ export function convertStacheCodeToCode(projectPath: string): Rule {
 
   return chain([
     (tree, context): void => {
-      const { filesToConvert, unconvertibleFiles } = findModuleUsage(
+      const { filesToConvert, unconvertibleFiles } = findClassImports(
         tree,
         projectPath,
         STACHE_PACKAGE,
         [STACHE_CLASS_NAME],
-        SKYUX_TAG,
       );
 
       // Converting the rest of such a file could leave a component with both

@@ -4,7 +4,7 @@ import { getWorkspace } from '@schematics/angular/utility/workspace';
 
 import { isPackageUsed } from '../../../utility/dependencies';
 import { combineImports } from '../../../utility/typescript/combine-imports';
-import { isTypescriptFile } from '../../../utility/typescript/is-typescript-file';
+import { isTypescriptSourceFile } from '../../../utility/typescript/is-typescript-source-file';
 import { parseSourceFile } from '../../../utility/typescript/ng-ast';
 import {
   SwapImportedClassOptions,
@@ -67,7 +67,7 @@ export default function (): Rule {
 
     for (const project of workspace.projects.values()) {
       visitProjectFiles(tree, project.root, (filePath) => {
-        if (isTypescriptFile(filePath)) {
+        if (isTypescriptSourceFile(filePath)) {
           migrateFile(tree, filePath);
         }
       });

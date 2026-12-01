@@ -11,7 +11,7 @@ import { getWorkspace } from '@schematics/angular/utility/workspace';
 import { isPackageUsed } from '../../../utility/dependencies';
 import { logOnce } from '../../../utility/log-once';
 import { getElementsByTagName, parseTemplate } from '../../../utility/template';
-import { isTypescriptFile } from '../../../utility/typescript/is-typescript-file';
+import { isTypescriptSourceFile } from '../../../utility/typescript/is-typescript-source-file';
 import {
   getInlineTemplates,
   getLocalImportName,
@@ -70,7 +70,7 @@ function projectUsesSelectField(
       return;
     }
 
-    if (isTypescriptFile(filePath)) {
+    if (isTypescriptSourceFile(filePath)) {
       const content = tree.readText(filePath);
       if (!content.includes(`<${SELECTOR}`)) {
         return;
@@ -97,7 +97,7 @@ function removeModuleReferences(
   context: SchematicContext,
 ): void {
   visitOwnProjectFiles(tree, projectRoot, nestedProjectRoots, (filePath) => {
-    if (!isTypescriptFile(filePath)) {
+    if (!isTypescriptSourceFile(filePath)) {
       return;
     }
 

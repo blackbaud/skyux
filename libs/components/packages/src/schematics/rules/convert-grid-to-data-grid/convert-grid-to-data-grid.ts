@@ -666,11 +666,15 @@ function convertTypescriptTemplates(
   const source = parseSourceFile(tree, filePath);
   const inline = emptyResult();
   const recorder = tree.beginUpdate(filePath);
-  forEachTemplate(tree, filePath, (template, offset, quote) =>
-    addResults(
-      inline,
-      convertTemplate(recorder, template, context, offset, quote),
-    ),
+  forEachTemplate(
+    tree,
+    filePath,
+    (template, offset, quote) =>
+      addResults(
+        inline,
+        convertTemplate(recorder, template, context, offset, quote),
+      ),
+    source,
   );
   tree.commitUpdate(recorder);
   const templateUrls = getTemplatePaths(source, filePath);

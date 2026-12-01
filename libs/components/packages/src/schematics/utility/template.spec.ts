@@ -1,5 +1,7 @@
 import { Tree, UpdateRecorder } from '@angular-devkit/schematics';
 
+import ts from 'typescript';
+
 import {
   ElementWithLocation,
   forEachTemplate,
@@ -264,6 +266,34 @@ describe('template', () => {
       expect(getTemplates('/test.ts', `export const a = '<a></a>';`)).toEqual(
         [],
       );
+    });
+
+    it('should use an already parsed source instead of parsing the file again', () => {
+      const content = [
+        `import { Component } from '@angular/core';`,
+        `@Component({ selector: 'app-a', template: '<a></a>' })`,
+        `export class AComponent {}`,
+      ].join('\n');
+      const tree = Tree.empty();
+      tree.create('/test.ts', content);
+      const source = ts.createSourceFile(
+        '/test.ts',
+        content,
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const readText = jest.spyOn(tree, 'readText');
+      const templates: string[] = [];
+
+      forEachTemplate(
+        tree,
+        '/test.ts',
+        (template) => templates.push(template),
+        source,
+      );
+
+      expect(templates).toEqual(['<a></a>']);
+      expect(readText).not.toHaveBeenCalled();
     });
   });
 

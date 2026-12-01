@@ -159,8 +159,11 @@ function convertTypescriptFile(
 ): void {
   const source = parseSourceFile(tree, filePath);
   const recorder = tree.beginUpdate(filePath);
-  forEachTemplate(tree, filePath, (template, offset) =>
-    convertTemplate(recorder, context, template, offset),
+  forEachTemplate(
+    tree,
+    filePath,
+    (template, offset) => convertTemplate(recorder, context, template, offset),
+    source,
   );
   if (
     isImportedFromPackage(source, 'SkyDefinitionListModule', '@skyux/layout')
