@@ -602,15 +602,117 @@ describe('Convert Stache code block to code block', () => {
       expect(warnings).toEqual([]);
     });
 
-    it('should remove content that code took precedence over', async () => {
+    it('should remove content that a static code took precedence over', async () => {
       await expect(
         convertTemplate(
-          '<sky-code-block languageType="json" [code]="a" ngPreserveWhitespaces>ignored</sky-code-block>',
+          '<sky-code-block languageType="json" code="[1]" ngPreserveWhitespaces>ignored</sky-code-block>',
         ),
       ).resolves.toEqual(
-        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="a"></sky-code-block>',
+        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" code="[1]"></sky-code-block>',
       );
       expect(warnings).toEqual([]);
+    });
+
+    it('should warn about content next to a bound code, which Stache showed when code was empty', async () => {
+      const template =
+        '<sky-code-block languageType="json" [code]="a">fallback</sky-code-block>';
+
+      await expect(convertTemplate(template)).resolves.toEqual(
+        template.replace(
+          '<sky-code-block',
+          '<sky-code-block class="sky-theme-margin-bottom-xl"',
+        ),
+      );
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.html:1" binds "code" and has content, which Stache showed when "code" was empty. "SkyCodeBlock" ignores content, so move it into the bound value if it's still needed, then remove it.`,
+      ]);
+    });
+
+    it('should move content next to an empty static code, which Stache showed instead', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            templateUrl: './foo.component.html',
+          })
+          export class FooComponent {}
+        `,
+        'src/app/foo.component.html': stripIndent`
+          <sky-code-block languageType="json" code="">[1]</sky-code-block>
+          <sky-code-block languageType="json" code=""></sky-code-block>
+        `,
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.html')).toEqual(stripIndent`
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="codeBlock"></sky-code-block>
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" code=""></sky-code-block>
+      `);
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        'protected readonly codeBlock = `[1]`;',
+      );
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.html:2" has no code, which "SkyCodeBlock" requires, so "code" was set to "". Set its code or remove it.`,
+      ]);
+    });
+
+    it('should not name a property after a constructor parameter or a template variable', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            templateUrl: './foo.component.html',
+          })
+          export class FooComponent {
+            constructor(private codeBlock2: unknown) {}
+          }
+        `,
+        'src/app/foo.component.html':
+          '@for (codeBlock of items; track codeBlock) {<sky-code-block languageType="bash">npm i</sky-code-block>}',
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.html')).toContain(
+        '[code]="codeBlock3"',
+      );
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        'protected readonly codeBlock3 = `npm i`;',
+      );
+    });
+
+    it('should use the line endings of the component file', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': [
+          "import { Component } from '@angular/core';",
+          `import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';`,
+          '',
+          '@Component({',
+          "  selector: 'app-foo',",
+          '  imports: [SkyCodeBlockModule],',
+          "  templateUrl: './foo.component.html',",
+          '})',
+          'export class FooComponent {}',
+          '',
+        ].join('\r\n'),
+        'src/app/foo.component.html':
+          '<sky-code-block languageType="bash">npm i\r\nnpm test</sky-code-block>',
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        'export class FooComponent {\r\n  protected readonly codeBlock = `npm i\r\nnpm test`;\r\n}',
+      );
     });
 
     it('should warn about content with bindings or elements and leave it alone', async () => {
@@ -671,6 +773,21 @@ describe('Convert Stache code block to code block', () => {
         `"/src/app/orphan.html:1" has content to move to the "code" input that "SkyCodeBlock" requires, but no single component uses this template. Move the code to a property and bind it to "code" manually.`,
       ]);
     });
+  });
+
+  it('should warn about an interpolated boolean input and leave it alone', async () => {
+    const template =
+      '<sky-code-block languageType="json" hideHeader="{{ hidden }}" [code]="a" />';
+
+    await expect(convertTemplate(template)).resolves.toEqual(
+      template.replace(
+        '<sky-code-block',
+        '<sky-code-block class="sky-theme-margin-bottom-xl"',
+      ),
+    );
+    expect(warnings).toEqual([
+      `"/src/app/foo.component.html:1" interpolates "hideHeader", which Stache read as true for any text, even "false". Replace it with a "[headerHidden]" binding to a boolean.`,
+    ]);
   });
 
   it('should keep how Stache read hideCopyToClipboard and hideHeader under their new names', async () => {

@@ -7,6 +7,7 @@ import {
   UpdateRecorder,
 } from '@angular-devkit/schematics';
 import { findNodes } from '@schematics/angular/utility/ast-utils';
+import { getEOL } from '@schematics/angular/utility/eol';
 import ts from 'typescript';
 
 import {
@@ -115,46 +116,48 @@ const BOOLEAN_INPUTS = [
   ['hideHeader', 'headerHidden'],
 ];
 
-function isTypescriptFile(filePath: string): boolean {
-  return filePath.endsWith('.ts') && !filePath.endsWith('.d.ts');
-}
-
+/**
+ * Renames Stache's boolean inputs, keeping how Stache read them. Returns
+ * warnings for interpolated values, which it leaves alone.
+ */
 function convertBooleanInputs(
   recorder: UpdateRecorder,
   template: string,
   offset: number,
   element: ElementWithLocation,
-): void {
+  where: string,
+): string[] {
   const attrs = element.sourceCodeLocation.attrs ?? {};
+  const warnings: string[] = [];
 
   for (const [stacheName, name] of BOOLEAN_INPUTS) {
     const value = getAttributeValue(element, stacheName);
     const location = attrs[stacheName.toLowerCase()];
     const binding = attrs[`[${stacheName.toLowerCase()}]`];
 
-    if (value === '') {
+    // Stache read any interpolated string as true, even "false", so renaming
+    // it would change it.
+    if (value?.includes('{{')) {
+      warnings.push(
+        `${where} interpolates "${stacheName}", which Stache read as true for any text, even "false". Replace it with a "[${name}]" binding to a boolean.`,
+      );
+    } else if (value === '') {
       removeAttribute(recorder, template, offset, element, stacheName);
     } else if (value?.trim() === 'false') {
       replaceAttribute(recorder, offset, element, stacheName, name);
     } else if (location) {
       // Other values and bindings read the same way, so only the name changes.
-      replaceName(recorder, offset + location.startOffset, stacheName, name);
+      recorder.remove(offset + location.startOffset, stacheName.length);
+      recorder.insertLeft(offset + location.startOffset, name);
     }
 
     if (binding) {
-      replaceName(recorder, offset + binding.startOffset + 1, stacheName, name);
+      recorder.remove(offset + binding.startOffset + 1, stacheName.length);
+      recorder.insertLeft(offset + binding.startOffset + 1, name);
     }
   }
-}
 
-function replaceName(
-  recorder: UpdateRecorder,
-  position: number,
-  oldName: string,
-  name: string,
-): void {
-  recorder.remove(position, oldName.length);
-  recorder.insertLeft(position, name);
+  return warnings;
 }
 
 // parse5 lowercases attribute names.
@@ -278,18 +281,6 @@ function addMarginClass(
   }
 }
 
-// A self-closing tag has no content, though parse5 nests what follows it.
-function getContentText(
-  template: string,
-  element: ElementWithLocation,
-): string {
-  const { startTag, endTag } = element.sourceCodeLocation;
-
-  return endTag && !template.slice(0, startTag.endOffset).endsWith('/>')
-    ? template.slice(startTag.endOffset, endTag.startOffset)
-    : '';
-}
-
 function getText(nodes: ElementWithLocation['childNodes']): string | undefined {
   return nodes.every((node) => node.nodeName === '#text')
     ? nodes.map((node) => (node as { value: string }).value).join('')
@@ -331,8 +322,12 @@ function bindContentToCode(
   const nameEnd =
     offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1;
 
+  const hasEmptyCode = getAttributeValue(element, 'code') !== undefined;
+
   if (contentText.trim() === '') {
-    recorder.insertLeft(nameEnd, ` code=${quote}${quote}`);
+    if (!hasEmptyCode) {
+      recorder.insertLeft(nameEnd, ` code=${quote}${quote}`);
+    }
 
     return `${where} has no code, which "${SKYUX_CLASS_NAME}" requires, so "code" was set to "". Set its code or remove it.`;
   }
@@ -348,9 +343,13 @@ function bindContentToCode(
     return `${where} has content to move to the "code" input that "${SKYUX_CLASS_NAME}" requires, but no single component uses this template. Move the code to a property and bind it to "code" manually.`;
   }
 
-  const name = addProperty(code);
+  const binding = `[code]=${quote}${addProperty(code)}${quote}`;
 
-  recorder.insertLeft(nameEnd, ` [code]=${quote}${name}${quote}`);
+  if (hasEmptyCode) {
+    replaceAttribute(recorder, offset, element, 'code', binding);
+  } else {
+    recorder.insertLeft(nameEnd, ` ${binding}`);
+  }
 
   return undefined;
 }
@@ -369,12 +368,22 @@ function convertContent(
   quote: string,
   addProperty: ((code: string) => string) | undefined,
 ): string | undefined {
-  const contentText = getContentText(template, element);
-  const hasCode =
-    getAttributeValue(element, 'code') !== undefined ||
-    getAttributeValue(element, '[code]') !== undefined;
+  const { startTag, endTag } = element.sourceCodeLocation;
+  // A self-closing tag has no content, though parse5 nests what follows it.
+  const contentText =
+    endTag && !template.slice(0, startTag.endOffset).endsWith('/>')
+      ? template.slice(startTag.endOffset, endTag.startOffset)
+      : '';
+  const isCodeBound = getAttributeValue(element, '[code]') !== undefined;
 
-  if (!hasCode) {
+  // Stache showed the content whenever `code` was empty, which a bound value
+  // might be, so the author decides whether it's still needed.
+  if (isCodeBound && contentText.trim() !== '') {
+    return `${where} binds "code" and has content, which Stache showed when "code" was empty. "${SKYUX_CLASS_NAME}" ignores content, so move it into the bound value if it's still needed, then remove it.`;
+  }
+
+  // An empty static `code` also fell back to the content.
+  if (!isCodeBound && !getAttributeValue(element, 'code')) {
     const warning = bindContentToCode(
       recorder,
       offset,
@@ -390,10 +399,7 @@ function convertContent(
     }
   }
 
-  recorder.remove(
-    offset + element.sourceCodeLocation.startTag.endOffset,
-    contentText.length,
-  );
+  recorder.remove(offset + startTag.endOffset, contentText.length);
 
   removeAttribute(recorder, template, offset, element, 'ngPreserveWhitespaces');
 
@@ -422,8 +428,10 @@ function convertCodeBlocks(
       .split('\n').length;
     const where = `"${filePath}:${line}"`;
 
-    convertBooleanInputs(recorder, template, offset, element);
-    warnings.push(convertLanguageType(recorder, offset, element, where, quote));
+    warnings.push(
+      ...convertBooleanInputs(recorder, template, offset, element, where),
+      convertLanguageType(recorder, offset, element, where, quote),
+    );
     addMarginClass(recorder, template, offset, element, quote);
     warnings.push(
       convertContent(
@@ -443,24 +451,42 @@ function convertCodeBlocks(
 
 /**
  * Returns a function that names a new code property on the class and records
- * its code, skipping names the class already has.
+ * its code. It skips names the class already has, including constructor
+ * parameter properties, and names the template uses, which a template
+ * variable such as a `@for` item would shadow.
  */
 function createPropertyAdder(
   owner: ts.ClassDeclaration,
+  template: string,
   properties: string[],
 ): (code: string) => string {
-  const names = new Set(owner.members.map((member) => member.name?.getText()));
+  const names = new Set(
+    owner.members.flatMap((member) =>
+      ts.isConstructorDeclaration(member)
+        ? member.parameters.map((parameter) => parameter.name.getText())
+        : [member.name?.getText()],
+    ),
+  );
+  const isTaken = (name: string): boolean =>
+    names.has(name) || new RegExp(`\\b${name}\\b`).test(template);
+  const eol = getEOL(owner.getSourceFile().text);
 
   return (code) => {
     let name = 'codeBlock';
 
-    for (let index = 2; names.has(name); index++) {
+    for (let index = 2; isTaken(name); index++) {
       name = `codeBlock${index}`;
     }
 
     names.add(name);
+    // parse5 normalizes the code's line breaks to `\n`, and TypeScript reads
+    // either kind in a template literal as `\n`.
+    const literal = code
+      .replace(/[\\`]|\$\{/g, (match) => `\\${match}`)
+      .replace(/\n/g, eol);
+
     properties.push(
-      `\n  protected readonly ${name} = \`${code.replace(/[\\`]|\$\{/g, (match) => `\\${match}`)}\`;\n`,
+      `${eol}  protected readonly ${name} = \`${literal}\`;${eol}`,
     );
 
     return name;
@@ -495,7 +521,8 @@ function getTemplateOwners(
 
   visitProjectFiles(tree, projectPath, (filePath) => {
     if (
-      !isTypescriptFile(filePath) ||
+      !filePath.endsWith('.ts') ||
+      filePath.endsWith('.d.ts') ||
       !tree.readText(filePath).includes('templateUrl')
     ) {
       return;
@@ -537,14 +564,15 @@ function convertTemplate(
   context: SchematicContext,
 ): string {
   const properties: string[] = [];
+  const template = content.slice(start, end);
 
   for (const warning of convertCodeBlocks(
     recorder,
     content,
-    content.slice(start, end),
+    template,
     start,
     filePath,
-    owner && createPropertyAdder(owner, properties),
+    owner && createPropertyAdder(owner, template, properties),
   )) {
     context.logger.warn(warning);
   }
@@ -663,7 +691,8 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
 
     visitProjectFiles(tree, projectPath, (filePath) => {
       if (
-        (isTypescriptFile(filePath) || filePath.endsWith('.html')) &&
+        /\.(ts|html)$/.test(filePath) &&
+        !filePath.endsWith('.d.ts') &&
         tree.readText(filePath).includes(`<${TAG}`)
       ) {
         templateFiles.push(filePath);
