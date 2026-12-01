@@ -38,11 +38,13 @@ describe('copy-to-clipboard-button', () => {
         cy.get('.sky-popover-container.sky-popover-visible').should(
           'be.visible',
         );
-        cy.screenshot(`copy-to-clipboard-button-success-${theme}`, {
-          capture: 'viewport',
-        });
+        // The success message closes itself after 3 seconds, so take the Percy
+        // snapshot before the slower local screenshot.
         cy.percySnapshot(`copy-to-clipboard-button-success-${theme}`, {
           widths: [PAGE_WIDTH],
+        });
+        cy.screenshot(`copy-to-clipboard-button-success-${theme}`, {
+          capture: 'viewport',
         });
       });
 
