@@ -1,4 +1,16 @@
 import moment from 'moment';
+// Moment loads locale data on demand with a dynamic `require()`, which esbuild
+// does not bundle, so import the locales SKY UX provides translations for,
+// plus en-CA.
+import 'moment/locale/en-au';
+import 'moment/locale/en-ca';
+import 'moment/locale/en-gb';
+import 'moment/locale/en-nz';
+import 'moment/locale/es';
+import 'moment/locale/fr-ca';
+
+// Importing a locale also makes it moment's global locale, so restore the default.
+moment.locale('en');
 
 export class SkyDateFormatter {
   private static defaultLocale = 'en-US';
