@@ -75,7 +75,7 @@ export class SkyCopyToClipboardButton {
       ? new Promise<void>((resolve) => (this.#notifyPopoverClosed = resolve))
       : undefined;
 
-    const copyFailed = await this.#writeToClipboard();
+    const copyFailed = !(await this.#tryWriteToClipboard());
 
     this.#liveAnnouncer.announce(await this.#getResultMessage(copyFailed));
 
@@ -97,16 +97,16 @@ export class SkyCopyToClipboardButton {
     this.#notifyPopoverClosed = undefined;
   }
 
-  async #writeToClipboard(): Promise<boolean> {
+  async #tryWriteToClipboard(): Promise<boolean> {
     try {
       await this.#windowRef.nativeWindow.navigator.clipboard.writeText(
         this.copyText(),
       );
 
-      return false;
+      return true;
     } catch {
       // The clipboard is unavailable or access was denied.
-      return true;
+      return false;
     }
   }
 
