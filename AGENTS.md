@@ -295,8 +295,11 @@ priority order:
 1. **Simplicity.** Flag any abstraction, layer, or indirection that isn't
    earning its keep. Judge whole capabilities, not just lines: when a feature
    accounts for a large share of the change's code, specs, or styles, flag it
-   unless the task requires it, and show the version without it. Treat the
-   justifications in a PR description as claims to check, not as scope.
+   unless the task requires it, and show the version without it. Look for a
+   different contract that makes whole mechanisms unnecessary: a required
+   input instead of fallbacks and observers for when it is missing, or one
+   component instead of two. Treat the justifications in a PR description as
+   claims to check, not as scope.
    New code that exists only for compatibility with a legacy API has no
    consumer when a migration (schematic or converter) exists or is tracked in
    a linked work item — prefer the migration. This never excuses a breaking
@@ -307,7 +310,9 @@ priority order:
    handles input the type system rules out is speculative, unless that input
    crosses an untrusted runtime boundary (parsed JSON, HTTP responses, storage,
    or a member of a published barrel, which consumers can call without strict
-   type checking).
+   type checking). Flag new public inputs that are always set together or are
+   mutually exclusive, and propose the smaller set (for example, one input
+   with a union type in place of two booleans).
 3. **Readability.** Code should read top-to-bottom like prose. Flag clever
    one-liners, deeply nested logic, cryptic names, and anything needing a
    comment to explain _what_ it does.
@@ -320,7 +325,10 @@ priority order:
 5. **Right-sizing.** Push back on design patterns, base classes, or extra
    services introduced for trivial problems.
 6. **Naming.** Suggest renames when a name doesn't match behavior, leaks
-   implementation details, or uses vague words without qualification.
+   implementation details, or uses vague words without qualification. A new
+   public input or output uses the name sibling components use for the same
+   concept (for example, `labelHidden` and `headingHidden`, not
+   `hideLabel`), and an input describes state, not a command.
 7. **Scope.** Flag refactors, renames, reformatting, and "while I'm here"
    cleanups that the task did not require.
 

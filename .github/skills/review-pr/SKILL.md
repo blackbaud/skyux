@@ -49,17 +49,19 @@ agent memories or earlier conversation.
    context from the files on disk.
    - **PR number given:** run
      `gh pr view <n> --json title,body,baseRefName,baseRefOid,headRefOid,files`.
-     The PR title and the problem statement in the body are the task
-     description; design justifications in the body are claims to check (see
-     Simplicity in AGENTS.md). Run
+     The PR title and the requirements in the body (the problem statement and
+     any acceptance criteria) are the task description; the body's
+     explanations of why the change is built the way it is are claims to
+     check (see Simplicity in AGENTS.md). Run
      `git fetch origin <baseRefName> pull/<n>/head` so both commits exist
      locally without changing the working tree. `<base-commit>` is
      `baseRefOid` and `<head-commit>` is `headRefOid`. Get the diff with
      `gh pr diff <n>`, and read any other file with
      `git --no-pager show <head-commit>:<path>`.
    - **No PR number:** run `gh pr view --json title,body,baseRefName` to find
-     an open PR for the current branch. If there is none, use `main` as the
-     base and treat the branch's commit subjects
+     an open PR for the current branch. If there is one, its title and body
+     set the task description as in the PR path. If there is none, use `main`
+     as the base and treat the branch's commit subjects
      (`git --no-pager log --format=%s origin/<base>..HEAD`) as the task
      description. Run `git fetch origin <base>`; `<base-commit>` is
      `origin/<base>` and `<head-commit>` is the working tree. Get the diff with
@@ -91,11 +93,12 @@ agent memories or earlier conversation.
 
 4. **Do the design pass.** Before reading line by line, list each capability
    the change adds (an input, a fallback, a component, a behavior) with its
-   rough cost in lines of source, specs, and styles, and search the repo for
-   existing code that solves the same problem. Record the list in the
-   report's Design pass section. Apply the Simplicity and Duplication
-   criteria in AGENTS.md to what you find, and carry the results into the
-   next step as findings.
+   rough cost in lines of source, specs, and styles, and its simplest version,
+   including one that changes the contract (see Simplicity in AGENTS.md).
+   Search the repo for existing code that solves the same problem. Record the
+   list in the report's Design pass section. Apply the Simplicity and
+   Duplication criteria in AGENTS.md to what you find, and carry the results
+   into the next step as findings.
 
 5. **Do the judgment pass.** Review the diff against the "While writing code"
    defaults and the loaded instruction files, reporting violations in the
