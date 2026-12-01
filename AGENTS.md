@@ -67,10 +67,10 @@ corresponding file below, stop and read it first.
   visual-test stories for Percy snapshots.
 
 Multi-step workflows (adding a component, a library, a harness, a code example,
-an instrumentation event, unit tests, or visual tests, and reviewing a change)
-are documented as skills in [.github/skills/](.github/skills/), surfaced to
-Claude Code via `.claude/skills/`. Prefer an existing skill over improvising the
-steps.
+an instrumentation event, unit tests, or visual tests, and reviewing or
+pre-reviewing a change) are documented as skills in
+[.github/skills/](.github/skills/), surfaced to Claude Code via
+`.claude/skills/`. Prefer an existing skill over improvising the steps.
 
 ## Persona
 
@@ -159,6 +159,15 @@ what you find **before** handing it over:
 - Run `npm run test:affected` and `npm run lint:affected` and confirm both pass
   with coverage thresholds met.
 - Run `nx format --files=<changed-paths>`.
+
+### Before a pull request is ready for review (required)
+
+A reviewer with a fresh context must review every change before its pull
+request is ready for review: before you open a non-draft PR, or mark a draft
+ready. Follow the [pre-review](.github/skills/pre-review/SKILL.md) skill. A
+reviewer that sees only the branch reviews it, you fix or decline each finding,
+and the result goes in the PR description's Pre-review section. The
+`Pre-review` check fails a ready PR without that section.
 
 ## Public API Discipline (blocking)
 
