@@ -116,9 +116,8 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       ),
   });
 
-  // Chart.js caches label widths by font name, so a chart drawn before the
-  // theme's web font loaded keeps fallback-font text and spacing until it is
-  // rebuilt with fresh scales.
+  // A canvas never repaints on its own, so a chart drawn before the theme's
+  // web font loaded keeps fallback-font text until it is updated.
   readonly #fontsLoaded = toSignal(
     fromEvent(inject(DOCUMENT).fonts, 'loadingdone'),
   );
@@ -141,13 +140,23 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
 
       const fontsLoaded = this.#fontsLoaded();
 
-      if (this.#chart && fontsLoaded === this.#chartFontsLoaded) {
+      if (this.#chart) {
+        if (fontsLoaded !== this.#chartFontsLoaded) {
+          // Chart.js caches label widths by font name, which doesn't change
+          // when the web font loads, so the widths are cleared to remeasure.
+          // The chart is updated rather than rebuilt to keep any open tooltip.
+          // The cache is private; the spec fails if Chart.js renames it.
+          for (const scale of Object.values(this.#chart.scales)) {
+            (
+              scale as unknown as { _longestTextCache: object }
+            )._longestTextCache = {};
+          }
+        }
+
         this.#chart.data = config.data;
         this.#chart.options = config.options;
         this.#chart.update();
       } else {
-        this.#chart?.destroy();
-        this.#chartFontsLoaded = fontsLoaded;
         this.#chart = new Chart<TType>(this.chartRef().nativeElement, {
           ...config,
           // The plugin handles any chart type; Chart.js's plugin type is
@@ -155,6 +164,8 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
           plugins: [this.#dataPointPlugin.plugin as Plugin<TType>],
         });
       }
+
+      this.#chartFontsLoaded = fontsLoaded;
     });
   }
 

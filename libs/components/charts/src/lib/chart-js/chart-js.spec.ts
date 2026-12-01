@@ -190,10 +190,16 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
-    it('should rebuild the chart and remeasure its labels when web fonts finish loading', () => {
+    it('should remeasure its labels and keep an open tooltip when web fonts finish loading', () => {
       fixture.detectChanges();
 
       const chart = getChart();
+      chart.tooltip?.setActiveElements([{ datasetIndex: 0, index: 1 }], {
+        x: 0,
+        y: 0,
+      });
+      chart.update();
+
       const measureTextSpy = spyOn(
         CanvasRenderingContext2D.prototype,
         'measureText',
@@ -202,8 +208,11 @@ describe('Chart.js component', () => {
       document.fonts.dispatchEvent(new Event('loadingdone'));
       fixture.detectChanges();
 
-      expect(getChart()).not.toBe(chart);
+      expect(getChart()).toBe(chart);
       expect(measureTextSpy).toHaveBeenCalledWith('a');
+      expect(chart.tooltip?.getActiveElements()).toEqual([
+        jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
+      ]);
     });
 
     it('should destroy the chart when destroyed', () => {
