@@ -663,7 +663,7 @@ describe('Convert Stache code block to code block', () => {
       ]);
     });
 
-    it('should not name a property after a quoted member, a constructor parameter or a template variable', async () => {
+    it('should not name a property after a quoted or escaped member, a constructor parameter or a template variable', async () => {
       const tree = await setup({
         'src/app/foo.component.ts': stripIndents`
           import { Component } from '@angular/core';
@@ -676,6 +676,8 @@ describe('Convert Stache code block to code block', () => {
           })
           export class FooComponent {
             protected readonly 'codeBlock3' = 'existing';
+            protected readonly 'code\u0042lock4' = 'escaped';
+            protected readonly ['computed'] = 1;
 
             constructor(private codeBlock2: unknown) {}
           }
@@ -687,10 +689,10 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.html')).toContain(
-        '[code]="codeBlock4"',
+        '[code]="codeBlock5"',
       );
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        'protected readonly codeBlock4 = `npm i`;',
+        'protected readonly codeBlock5 = `npm i`;',
       );
     });
 

@@ -488,8 +488,12 @@ function createPropertyAdder(
     owner.members.flatMap((member) =>
       ts.isConstructorDeclaration(member)
         ? member.parameters.map((parameter) => parameter.name.getText())
-        : // A quoted name such as `'codeBlock'` is still `codeBlock`.
-          [member.name?.getText().replace(/^(['"])(.*)\1$/, '$2')],
+        : // A quoted or escaped name such as `'codeBlock'` is still `codeBlock`.
+          [
+            member.name && 'text' in member.name
+              ? member.name.text
+              : member.name?.getText(),
+          ],
     ),
   );
   const isTaken = (name: string): boolean =>
