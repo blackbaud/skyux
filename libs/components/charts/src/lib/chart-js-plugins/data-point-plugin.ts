@@ -295,15 +295,10 @@ export function createDataPointPlugin(callbacks: {
       ];
       const bounds = getElementGeometry(element);
 
-      // The center of a large slice's bounding box can fall outside the slice,
-      // so slices are hit-tested at their centroid.
-      const position =
-        element instanceof ArcElement
-          ? { x: bounds.x, y: bounds.y }
-          : {
-              x: bounds.left + bounds.width / 2,
-              y: bounds.top + bounds.height / 2,
-            };
+      const position = {
+        x: bounds.left + bounds.width / 2,
+        y: bounds.top + bounds.height / 2,
+      };
 
       const event = { native: null, ...position } as unknown as Event;
       const hover = focusedChart.options.hover as CoreInteractionOptions;

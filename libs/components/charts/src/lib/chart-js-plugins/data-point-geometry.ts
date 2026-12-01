@@ -41,58 +41,19 @@ export function getArcProps(arc: ArcElement): {
 }
 
 /**
- * Measures the bounding box of a pie slice, anchored at the slice's centroid,
- * which is always inside the slice (unlike the center of its bounding box).
+ * Half the size of the box that stands in for a pie slice, matching the hover
+ * radius of a line point.
  */
-function getArcGeometry(
-  arc: ArcElement,
-): ReturnType<typeof getElementGeometry> {
-  const { x, y, startAngle, endAngle, innerRadius, outerRadius } =
-    getArcProps(arc);
-
-  const xs: number[] = [];
-  const ys: number[] = [];
-
-  const addPoint = (angle: number, radius: number): void => {
-    xs.push(x + Math.cos(angle) * radius);
-    ys.push(y + Math.sin(angle) * radius);
-  };
-
-  for (const angle of [startAngle, endAngle]) {
-    addPoint(angle, innerRadius);
-    addPoint(angle, outerRadius);
-  }
-
-  // The outer edge reaches furthest at each axis direction the slice sweeps.
-  const quarterTurn = Math.PI / 2;
-
-  for (
-    let angle = Math.ceil(startAngle / quarterTurn) * quarterTurn;
-    angle < endAngle;
-    angle += quarterTurn
-  ) {
-    addPoint(angle, outerRadius);
-  }
-
-  const left = Math.min(...xs);
-  const top = Math.min(...ys);
-  const centroid = arc.tooltipPosition(true);
-
-  return {
-    left,
-    top,
-    width: Math.max(...xs) - left,
-    height: Math.max(...ys) - top,
-    x: centroid.x,
-    y: centroid.y,
-  };
-}
+const ARC_BOX_RADIUS = 5;
 
 /**
  * Measures the area a drawn data point occupies on the canvas, and its anchor
  * point: the end of a bar, the center of a line point, or the centroid of a
- * pie slice. Final property values are used so the geometry matches where an
- * animating element comes to rest.
+ * pie slice. A slice is measured as a small box around its centroid, which is
+ * always inside the slice: its bounding box would cut across neighboring
+ * slices wherever the box is drawn, such as the outline that marks focus in
+ * forced-colors mode. Final property values are used so the geometry matches
+ * where an animating element comes to rest.
  */
 export function getElementGeometry(element: ChartJsElement): {
   left: number;
@@ -103,7 +64,16 @@ export function getElementGeometry(element: ChartJsElement): {
   y: number;
 } {
   if (element instanceof ArcElement) {
-    return getArcGeometry(element);
+    const { x, y } = element.tooltipPosition(true);
+
+    return {
+      left: x - ARC_BOX_RADIUS,
+      top: y - ARC_BOX_RADIUS,
+      width: ARC_BOX_RADIUS * 2,
+      height: ARC_BOX_RADIUS * 2,
+      x,
+      y,
+    };
   }
 
   if (element instanceof BarElement) {

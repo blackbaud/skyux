@@ -1,17 +1,11 @@
 import {
-  afterRenderEffect,
   Component,
   computed,
   contentChildren,
-  inject,
   input,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { SkyLogService } from '@skyux/core';
-import { SkyAppLocaleProvider } from '@skyux/i18n';
 import { type ChartDataset, type TooltipItem } from 'chart.js';
-import { map } from 'rxjs';
 
 import { optionalNumberAttribute } from '../chart-axis/optional-number-attribute';
 import { type SkyChartJsDataPointIndex } from '../chart-js-plugins/chart-js-data-point-index';
@@ -47,13 +41,6 @@ const DONUT_CUTOUT = '65%';
   templateUrl: './chart-pie.html',
 })
 export class SkyChartPie extends SkyChartPlot<number> {
-  readonly #localeProvider = inject(SkyAppLocaleProvider);
-
-  readonly #locale = toSignal(
-    this.#localeProvider.getLocaleInfo().pipe(map((info) => info.locale)),
-    { initialValue: this.#localeProvider.defaultLocale },
-  );
-
   /**
    * The label that describes what the slices represent, shown as the
    * category header of the chart's data table.
@@ -122,36 +109,33 @@ export class SkyChartPie extends SkyChartPlot<number> {
     }));
   });
 
-  constructor() {
-    super();
+  /**
+   * The value Chart.js draws for each slice, or null for a slice it should not
+   * draw. A hidden slice keeps its index, so the remaining slices keep their
+   * colors. Chart.js draws a null slice with no size, and null values are
+   * excluded from keyboard navigation like gaps in a line. A zero-value slice
+   * is just as invisible, so it is excluded the same way. A negative value
+   * would be drawn at its absolute size, and a non-finite value would leave no
+   * room for the other slices, so neither is drawn.
+   */
+  readonly #plottedValues = computed((): (number | null)[] => {
+    const hiddenSlices = this.#hiddenSlices();
 
-    const logger = inject(SkyLogService);
+    return this.slices().map((slice) => {
+      const value = slice.value();
 
-    // Chart.js sizes a slice by its absolute value, so a negative value draws
-    // as if it were positive while the tooltip and data table show it as
-    // negative. A non-finite value cannot be proportional to the other slices,
-    // so it is not drawn.
-    afterRenderEffect(() => {
-      for (const slice of this.slices()) {
-        const value = slice.value();
-
-        if (!Number.isFinite(value) || value < 0) {
-          logger.warn(
-            `The <sky-chart-pie-slice> labeled "${slice.labelText()}" has an ` +
-              `invalid value (${value}). Pie chart slices must have finite ` +
-              'values of zero or greater.',
-          );
-        }
-      }
+      return hiddenSlices.has(slice) || !Number.isFinite(value) || value <= 0
+        ? null
+        : value;
     });
-  }
+  });
 
   readonly #formatValue = computed<(value: number) => string>(() =>
     createSkyChartValueFormatter({
       format: this.valueFormat(),
       currencyCode: this.currencyCode(),
       digits: this.digits(),
-      locale: this.#locale(),
+      locale: this.locale(),
     }),
   );
 
@@ -215,7 +199,8 @@ export class SkyChartPie extends SkyChartPlot<number> {
         this.displayMode() === 'donut'
           ? 'skyux_charts.chart.donut.accessible_summary'
           : 'skyux_charts.chart.pie.accessible_summary',
-      args: [slices.length],
+      // Only drawn slices can be reached with the keyboard.
+      args: [this.#plottedValues().filter((value) => value !== null).length],
     };
   }
 
@@ -229,22 +214,10 @@ export class SkyChartPie extends SkyChartPlot<number> {
     const themeStyles = this.themeStyles();
     const categorical = themeStyles.series.categoricalPalette;
     const formatValue = this.#formatValue();
-    const hiddenSlices = this.#hiddenSlices();
 
     const dataset: ChartDataset<'pie'> = {
       label: this.valueLabelText(),
-      // A hidden slice keeps its index, so the remaining slices keep their
-      // colors. Chart.js draws a null slice with no size, and null values are
-      // excluded from keyboard navigation like gaps in a line. A zero-value
-      // slice is just as invisible, so it is excluded the same way, as is a
-      // non-finite value, which would leave no room for the other slices.
-      data: slices.map((slice) => {
-        const value = slice.value();
-
-        return hiddenSlices.has(slice) || value === 0 || !Number.isFinite(value)
-          ? null
-          : value;
-      }) as number[],
+      data: this.#plottedValues() as number[],
       // Unlike a cartesian series, every slice gets its own categorical
       // color, cycling through the palette when there are more slices than
       // colors.

@@ -11,10 +11,7 @@ import {
   signal,
   type Type,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyLogService } from '@skyux/core';
-import { SkyAppLocaleProvider } from '@skyux/i18n';
-import { map } from 'rxjs';
 
 import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
 import { getTimeAxisError } from '../chart-axis/chart-axis-category-utils';
@@ -99,18 +96,11 @@ export abstract class SkyChartCartesianPlot<
 
   protected readonly valueAxis = contentChild(SkyChartAxisValue);
 
-  readonly #localeProvider = inject(SkyAppLocaleProvider);
-
-  readonly #locale = toSignal(
-    this.#localeProvider.getLocaleInfo().pipe(map((info) => info.locale)),
-    { initialValue: this.#localeProvider.defaultLocale },
-  );
-
   /**
    * How a time scale formats dates for the current locale.
    */
   protected readonly dateAdapterOptions = computed(
-    (): SkyChartDateAdapterOptions => ({ locale: this.#locale() }),
+    (): SkyChartDateAdapterOptions => ({ locale: this.locale() }),
   );
 
   /**

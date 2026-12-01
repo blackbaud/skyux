@@ -7,6 +7,7 @@ import {
   inject,
 } from '@angular/core';
 import { outputFromObservable, toSignal } from '@angular/core/rxjs-interop';
+import { SkyAppLocaleProvider } from '@skyux/i18n';
 import { SkyThemeService } from '@skyux/theme';
 import { EMPTY, map, Subject } from 'rxjs';
 
@@ -44,6 +45,16 @@ export abstract class SkyChartPlot<TValue> {
       map((change) => change.currentSettings),
     ) ?? EMPTY,
     { initialValue: undefined },
+  );
+
+  readonly #localeProvider = inject(SkyAppLocaleProvider);
+
+  /**
+   * The current locale, used to format the plotted values and dates.
+   */
+  protected readonly locale = toSignal(
+    this.#localeProvider.getLocaleInfo().pipe(map((info) => info.locale)),
+    { initialValue: this.#localeProvider.defaultLocale },
   );
 
   /**

@@ -239,17 +239,47 @@ describe('Chart pie component', () => {
     });
   }
 
-  it('should exclude non-finite slices from the plot', () => {
+  it('should not repeat a warning when a different slice changes', () => {
+    const warnSpy = spyOn(TestBed.inject(SkyLogService), 'warn');
     component.slices.set([
-      { label: 'North', value: Infinity },
-      { label: 'South', value: 20 },
+      { label: 'North', value: 10 },
+      { label: 'South', value: NaN },
     ]);
     fixture.detectChanges();
 
-    expect(requireChart().data.datasets[0].data).toEqual([
-      null,
-      20,
-    ] as number[]);
+    component.slices.set([
+      { label: 'North', value: 30 },
+      { label: 'South', value: NaN },
+    ]);
+    fixture.detectChanges();
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+
+  for (const value of [-20, Infinity]) {
+    it(`should exclude slices with a value of ${value} from the plot`, () => {
+      component.slices.set([
+        { label: 'North', value },
+        { label: 'South', value: 20 },
+      ]);
+      fixture.detectChanges();
+
+      expect(requireChart().data.datasets[0].data).toEqual([
+        null,
+        20,
+      ] as number[]);
+    });
+  }
+
+  it('should count only drawn slices in the accessible summary', () => {
+    component.slices.set([
+      { label: 'North', value: 0 },
+      { label: 'South', value: 20 },
+      { label: 'East', value: 30 },
+    ]);
+    fixture.detectChanges();
+
+    expect(tableSvc().summary()?.args).toEqual([2]);
   });
 
   it('should not warn when every slice value is zero or greater', () => {
