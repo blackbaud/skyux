@@ -602,6 +602,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'FormsCopyToClipboardButtonBesideValuesExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ FormsCopyToClipboardButtonBesideValuesExample: c }) => c,
+      ),
+  },
+  {
     path: 'FormsFieldGroupBasicExampleComponent',
     loadComponent: () =>
       import('@skyux/code-examples').then(

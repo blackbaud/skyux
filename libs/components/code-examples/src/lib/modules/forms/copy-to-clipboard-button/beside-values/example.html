@@ -1,0 +1,16 @@
+<p>
+  {{ authorizationUrl }}
+  <sky-copy-to-clipboard-button
+    data-sky-id="copy-authorization-url"
+    labelText="Copy authorization URL"
+    [copyText]="authorizationUrl"
+  />
+</p>
+<p>
+  <sky-code>{{ clientId }}</sky-code>
+  <sky-copy-to-clipboard-button
+    data-sky-id="copy-client-id"
+    labelText="Copy client ID"
+    [copyText]="clientId"
+  />
+</p>
