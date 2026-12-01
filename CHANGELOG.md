@@ -1,7 +1,11 @@
 # Changelog
 
 
-## [15.15.1](https://github.com/blackbaud/skyux/compare/15.15.0...15.15.1) (2026-12-01)
+## [15.16.0](https://github.com/blackbaud/skyux/compare/15.15.0...15.16.0) (2026-12-01)
+
+### Features
+
+* **components/docs-tools:** use SkyCodeBlock for code snippets ([#4993](https://github.com/blackbaud/skyux/issues/4993)) ([b3af424](https://github.com/blackbaud/skyux/commit/b3af424fdccab0b3e71f994824a8992e79e47e64))
 
 ### Bug Fixes
 
