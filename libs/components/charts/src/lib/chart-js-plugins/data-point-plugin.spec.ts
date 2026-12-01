@@ -412,6 +412,22 @@ describe('Data point plugin', () => {
           jasmine.objectContaining({ datasetIndex: 0, index: 0 }),
         ]);
       });
+
+      it('should show the tooltip for a focused slice too thin to hit-test', () => {
+        // The first slice's angles round to the same value, so its centroid
+        // sits on the edge of the second slice.
+        pieChart.data.datasets[0].data = [1e-20, 1];
+        pieChart.update();
+
+        piePlugin.setFocusedDataPoint({ datasetIndex: 0, index: 0 });
+
+        expect(pieChart.tooltip?.getActiveElements()).toEqual([
+          jasmine.objectContaining({ datasetIndex: 0, index: 0 }),
+        ]);
+        expect(pieChart.getActiveElements()).toEqual([
+          jasmine.objectContaining({ datasetIndex: 0, index: 0 }),
+        ]);
+      });
     });
 
     it('should draw rings before the tooltip so the tooltip covers them', () => {

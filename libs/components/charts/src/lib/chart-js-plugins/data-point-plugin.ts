@@ -290,16 +290,24 @@ export function createDataPointPlugin(callbacks: {
         return;
       }
 
-      const bounds = getElementGeometry(
-        focusedChart.getDatasetMeta(dataPoint.datasetIndex).data[
-          dataPoint.index
-        ],
-      );
+      const element = focusedChart.getDatasetMeta(dataPoint.datasetIndex).data[
+        dataPoint.index
+      ];
+      const bounds = getElementGeometry(element);
 
       const position = {
         x: bounds.left + bounds.width / 2,
         y: bounds.top + bounds.height / 2,
       };
+
+      // A slice's tooltip shows only that slice, and a slice whose angles round
+      // to the same value can't be hit-tested, so it is activated directly.
+      if (element instanceof ArcElement) {
+        focusedChart.setActiveElements([dataPoint]);
+        tooltip.setActiveElements([dataPoint], position);
+        focusedChart.update();
+        return;
+      }
 
       const event = { native: null, ...position } as unknown as Event;
       const hover = focusedChart.options.hover as CoreInteractionOptions;
