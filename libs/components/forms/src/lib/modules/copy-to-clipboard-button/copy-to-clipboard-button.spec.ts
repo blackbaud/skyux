@@ -37,9 +37,12 @@ describe('Copy to clipboard button', () => {
   }
 
   function getPopoverText(): string[] {
-    return Array.from(
-      getPopover()?.querySelectorAll('.sky-popover-body p') ?? [],
-    ).map((p) => p.textContent?.trim() ?? '');
+    const body = getPopover()?.querySelector('.sky-popover-body');
+    const lines = Array.from(body?.querySelectorAll('div') ?? []);
+
+    return (lines.length ? lines : [body]).map(
+      (line) => line?.textContent?.trim() ?? '',
+    );
   }
 
   function detectChangesFakeAsync(): void {

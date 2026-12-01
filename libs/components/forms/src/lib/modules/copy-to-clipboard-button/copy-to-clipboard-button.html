@@ -15,15 +15,13 @@
   (popoverClosed)="onPopoverClosed()"
 >
   @if (copyFailed()) {
-    <p>
+    <div class="sky-theme-margin-bottom-l">
       {{ 'skyux_copy_to_clipboard_button_failure' | skyLibResources }}
-    </p>
-    <p>
+    </div>
+    <div>
       {{ 'skyux_copy_to_clipboard_button_failure_hint' | skyLibResources }}
-    </p>
+    </div>
   } @else {
-    <p>
-      {{ 'skyux_copy_to_clipboard_button_success' | skyLibResources }}
-    </p>
+    {{ 'skyux_copy_to_clipboard_button_success' | skyLibResources }}
   }
 </sky-popover>
