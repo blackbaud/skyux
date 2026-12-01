@@ -10,7 +10,7 @@ describe('vertical tabs fit layout', () => {
       );
 
       it('should render the vertical tabs using fit layout', () => {
-        cy.skyReady('app-vertical-tabs-fit-layout')
+        cy.skyReady('app-vertical-tabs-fit-layout sky-page')
           .should('exist')
           .should('be.visible');
 

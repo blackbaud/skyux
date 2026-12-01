@@ -12,7 +12,6 @@ describe('character-counter', () => {
       );
       it('should render the component', () => {
         cy.skyReady('app-character-counter', ['#ready'])
-          .end()
           .get('#screenshot-character-count-input-box-invalid input')
           .focus();
         cy.get('#screenshot-character-count-input-box-invalid input').blur();

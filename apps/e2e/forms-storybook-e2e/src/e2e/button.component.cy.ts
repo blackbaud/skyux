@@ -11,7 +11,6 @@ describe('forms-storybook - button', () => {
       });
       it('should render the component', () => {
         cy.skyReady('app-buttons')
-          .end()
           .document()
           .screenshot(`buttoncomponent-button--button-${theme}`);
         cy.document().percySnapshot(`buttoncomponent-button--button-${theme}`, {
