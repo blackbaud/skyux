@@ -46,4 +46,22 @@ describe('FontLoadingService', () => {
 
     await expectAsync(firstValueFrom(readyPromise)).toBeResolvedTo(true);
   });
+
+  it('should wait for the bold font', async () => {
+    const loadedFonts: string[] = [];
+
+    (FontFaceObserver.prototype.load as jasmine.Spy).and.callFake(function (
+      this: FontFaceObserver & { family: string; weight: string },
+    ) {
+      loadedFonts.push(`${this.family} ${this.weight}`);
+      return Promise.resolve();
+    });
+
+    createSvgSprite();
+    await firstValueFrom(service.ready());
+
+    // Charts draw emphasized canvas text in bold, which a page may not use
+    // anywhere else before a screenshot.
+    expect(loadedFonts).toContain('BLKB Sans 700');
+  });
 });
