@@ -76,18 +76,22 @@ export class SkyCopyToClipboard {
       ? new Promise<void>((resolve) => (this.#notifyPopoverClosed = resolve))
       : undefined;
 
+    this.#liveAnnouncer.clear();
+
     const copyFailed = !(await this.#tryWriteToClipboard());
+    const resultMessage = await this.#getResultMessage(copyFailed);
 
-    this.#liveAnnouncer.announce(await this.#getResultMessage(copyFailed));
-
-    await previousResultClosed;
-
-    // The popover trigger toggles the popover when the click reaches it, which
-    // can happen after the copy finishes, so let the click finish first.
+    // Wait for a later task before announcing and showing the result. Screen
+    // readers only re-read a repeated message when it's cleared and set again
+    // in separate tasks, and the popover trigger toggles the popover when the
+    // click reaches it, which can happen after the copy finishes.
     await new Promise((resolve) =>
       this.#windowRef.nativeWindow.setTimeout(resolve),
     );
 
+    this.#liveAnnouncer.announce(resultMessage);
+
+    await previousResultClosed;
     this.#showResult(copyFailed);
   }
 

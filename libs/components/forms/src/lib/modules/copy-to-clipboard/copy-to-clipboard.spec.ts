@@ -3,6 +3,7 @@ import {
   TestBed,
   fakeAsync,
   flush,
+  flushMicrotasks,
   tick,
 } from '@angular/core/testing';
 import { expect, expectAsync } from '@skyux-sdk/testing';
@@ -105,6 +106,24 @@ describe('Copy to clipboard', () => {
     expect(getPopover()).toHaveCssClass('sky-popover-info');
     expect(getPopoverText()).toEqual(['Copied to clipboard']);
     expect(getButtonHost().getAttribute('aria-expanded')).toBe('true');
+  }));
+
+  it('should clear the announcement before announcing the result in a later task', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    const clearSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'clear');
+    fixture.detectChanges();
+
+    getButton().click();
+    flushMicrotasks();
+
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+    expect(announceSpy).not.toHaveBeenCalled();
+
+    tick();
+
+    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
+
+    flush();
   }));
 
   it('should close the success message after 6 seconds', fakeAsync(() => {
