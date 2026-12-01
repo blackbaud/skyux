@@ -194,7 +194,7 @@ export function getAttributeValue(
 }
 
 /**
- * Removes the attribute and the whitespace before it.
+ * Removes the attribute and the whitespace before it, if the element has it.
  */
 export function removeAttribute(
   recorder: UpdateRecorder,
@@ -203,7 +203,12 @@ export function removeAttribute(
   node: ElementWithLocation,
   attribute: string,
 ): void {
-  const location = node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+  const location: Token.Location | undefined =
+    node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+
+  if (!location) {
+    return;
+  }
 
   let start = location.startOffset;
   while (/\s/.test(content.charAt(start - 1))) {
@@ -213,6 +218,9 @@ export function removeAttribute(
   recorder.remove(offset + start, location.endOffset - start);
 }
 
+/**
+ * Replaces the attribute with `replacement`, if the element has it.
+ */
 export function replaceAttribute(
   recorder: UpdateRecorder,
   offset: number,
@@ -220,7 +228,12 @@ export function replaceAttribute(
   attribute: string,
   replacement: string,
 ): void {
-  const location = node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+  const location: Token.Location | undefined =
+    node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+
+  if (!location) {
+    return;
+  }
 
   recorder.remove(
     offset + location.startOffset,

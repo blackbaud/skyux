@@ -342,6 +342,17 @@ describe('template', () => {
     ).toBe(`<div id="a" inset></div>`);
   });
 
+  it('should leave an element without the attribute unchanged', () => {
+    const template = `<div id="a"></div>`;
+
+    expect(
+      editElement(template, 'div', (recorder, element) => {
+        removeAttribute(recorder, template, 0, element, 'fooBar');
+        replaceAttribute(recorder, 0, element, '[fooBar]', 'inset');
+      }),
+    ).toBe(template);
+  });
+
   it('should replace a name', () => {
     const template = `<old-tag></old-tag>`;
 
