@@ -28,7 +28,6 @@ export { SkyDocsTypeDefinitionModule } from './lib/modules/type-definition/type-
 export { SkyDocsCategoryTagComponent as λ4 } from './lib/modules/category-tag/category-tag.component';
 export { SkyDocsClipboardButtonDirective as λ3 } from './lib/modules/clipboard/clipboard-button.directive';
 export { SkyDocsCodeExampleViewerComponent as λ2 } from './lib/modules/code-example-viewer/code-example-viewer.component';
-export { SkyDocsCodeSnippetWrapperComponent as λ7 } from './lib/modules/code-snippet/code-snippet-wrapper.component';
 export { SkyDocsCodeSnippetComponent as λ1 } from './lib/modules/code-snippet/code-snippet.component';
 export { SkyDocsHeadingAnchorComponent as λ5 } from './lib/modules/heading-anchor/heading-anchor.component';
 export { SkyDocsShowcaseAreaDevelopmentComponent as λ9 } from './lib/modules/showcase/showcase-area-development.component';
