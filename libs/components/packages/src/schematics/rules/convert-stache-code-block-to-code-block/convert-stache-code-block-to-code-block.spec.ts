@@ -794,6 +794,12 @@ describe('Convert Stache code block to code block', () => {
       'hideCopyToClipboard',
       'copyButtonHidden',
     ],
+    [
+      'parenthesized bound text in a',
+      `[hideHeader]="('false')"`,
+      'hideHeader',
+      'headerHidden',
+    ],
   ])(
     'should warn about %s boolean input and leave it alone',
     async (_description, attribute, stacheName, name) => {
@@ -822,8 +828,10 @@ describe('Convert Stache code block to code block', () => {
         [code]="c"
       />
       <sky-code-block languageType="json" [hideHeader]="hidden" [code]="d" />
+      <sky-code-block languageType="json" [hideHeader]="'compact' === mode || mode === 'minimal'" [code]="e" />
     `);
 
+    expect(warnings).toEqual([]);
     expect(result).toEqual(stripIndent`
       <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="a" />
       <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="b" />
@@ -834,6 +842,7 @@ describe('Convert Stache code block to code block', () => {
         [code]="c"
       />
       <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [headerHidden]="hidden" [code]="d" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [headerHidden]="'compact' === mode || mode === 'minimal'" [code]="e" />
     `);
   });
 

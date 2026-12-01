@@ -161,7 +161,8 @@ function convertBooleanInputs(
   const warnings: string[] = [];
 
   for (const [stacheName, name] of BOOLEAN_INPUTS) {
-    const isBoundText = /^\s*(['"]).*\1\s*$/.test(
+    // A single string literal, such as `'false'` or `('false')`.
+    const isBoundText = /^[\s(]*(['"])[^'"]*\1[\s)]*$/.test(
       getAttributeValue(element, `[${stacheName}]`) ?? '',
     );
 
