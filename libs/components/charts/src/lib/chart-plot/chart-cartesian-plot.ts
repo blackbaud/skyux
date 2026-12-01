@@ -5,6 +5,7 @@ import {
   contentChild,
   contentChildren,
   Directive,
+  DOCUMENT,
   inject,
   reflectComponentType,
   Signal,
@@ -15,7 +16,7 @@ import { outputFromObservable, toSignal } from '@angular/core/rxjs-interop';
 import { SkyLogService } from '@skyux/core';
 import { SkyAppLocaleProvider } from '@skyux/i18n';
 import { SkyThemeService } from '@skyux/theme';
-import { EMPTY, map, Subject } from 'rxjs';
+import { EMPTY, fromEvent, map, Subject } from 'rxjs';
 
 import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
 import { getTimeAxisError } from '../chart-axis/chart-axis-category-utils';
@@ -60,12 +61,19 @@ export abstract class SkyChartCartesianPlot<
     { initialValue: undefined },
   );
 
+  // A canvas never repaints on its own, so text drawn before the theme's web
+  // font finishes loading keeps the fallback font until the chart redraws.
+  readonly #fontsLoaded = toSignal(
+    fromEvent(inject(DOCUMENT).fonts, 'loadingdone'),
+  );
+
   /**
    * The active theme's resolved chart styling. Resolving forces a style
-   * recalculation, so it is computed once per theme change and shared.
+   * recalculation, so it is computed once per theme or font change and shared.
    */
   protected readonly themeStyles = computed(() => {
     this.#themeSettings();
+    this.#fontsLoaded();
 
     return this.getThemeStyles();
   });
