@@ -1,18 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ViewEncapsulation,
   booleanAttribute,
-  computed,
-  inject,
   input,
 } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
+import { SkyCodeBlock } from '@skyux/code';
 
-import { type SkyDocsCodeHighlightLanguage } from '../code-highlight/code-highlight-language';
-import { SkyDocsCodeHighlightService } from '../code-highlight/code-highlight.service';
-
-import { SkyDocsCodeSnippetToolbarComponent } from './code-snippet-toolbar.component';
+import {
+  CODE_BLOCK_LANGUAGE_TYPES,
+  type SkyDocsCodeHighlightLanguage,
+} from '../code-highlight/code-highlight-language';
 
 /**
  * Highlights the provided code.
@@ -20,43 +17,33 @@ import { SkyDocsCodeSnippetToolbarComponent } from './code-snippet-toolbar.compo
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
   host: {
     '[class.sky-margin-stacked-lg]': 'stacked()',
-    '[class.sky-elevation-0-bordered]': 'bordered()',
-    '[class.sky-padding-even-xl]': 'bordered()',
-    '[class.sky-rounded-corners]': 'bordered()',
   },
-  imports: [SkyDocsCodeSnippetToolbarComponent],
+  imports: [SkyCodeBlock],
   selector: 'sky-docs-code-snippet[code]',
-  styleUrls: [
-    './code-snippet.component.scss',
-    './themes/vscode-modern-light.scss',
-    './themes/vscode-modern-dark.scss',
-  ],
-  template: `
-    @if (!hideToolbar()) {
-      <sky-docs-code-snippet-toolbar [codeRef]="codeRef" />
+  styles: `
+    :host {
+      display: block;
     }
-    <pre #codeRef><code [innerHTML]="highlighted()"></code></pre>
+  `,
+  template: `
+    <sky-code-block
+      [code]="code()"
+      [headerHidden]="hideToolbar()"
+      [languageType]="languageTypes[language()]"
+    />
   `,
 })
 export class SkyDocsCodeSnippetComponent {
-  readonly #highlightSvc = inject(SkyDocsCodeHighlightService);
-  readonly #sanitizer = inject(DomSanitizer);
-
   public readonly code = input.required<string>();
   public readonly language = input.required<SkyDocsCodeHighlightLanguage>();
 
+  // Kept so templates that set it still compile; code blocks always have a
+  // border.
   public readonly bordered = input(false, { transform: booleanAttribute });
   public readonly hideToolbar = input(false, { transform: booleanAttribute });
   public readonly stacked = input(false, { transform: booleanAttribute });
 
-  protected highlighted = computed(() => {
-    const code = this.code();
-    const language = this.language();
-    const highlighted = this.#highlightSvc.highlight(code, language);
-
-    return this.#sanitizer.bypassSecurityTrustHtml(highlighted);
-  });
+  protected readonly languageTypes = CODE_BLOCK_LANGUAGE_TYPES;
 }

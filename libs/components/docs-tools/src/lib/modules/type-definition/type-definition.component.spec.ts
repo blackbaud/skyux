@@ -64,7 +64,7 @@ describe('Type definition component', () => {
   }
 
   function getSnippetText(): string | undefined {
-    return getTexts('sky-docs-code-snippet code')[0];
+    return getTexts('sky-code-block code, sky-docs-code-snippet code')[0];
   }
 
   function getLinks(selector: string): string[] {
@@ -575,6 +575,20 @@ describe('Type definition component', () => {
         },
       ),
       createDefinition('function', 'loadSkyExample', { type: 'void' }),
+      createDefinition<Partial<SkyManifestTypeAliasDefinition>>(
+        'type-alias',
+        'SkyExampleAppearance',
+        { type: "'info' | 'danger'" },
+      ),
+    ]) {
+      it(`should be accessible for the ${definition.name} ${definition.kind}`, async () => {
+        await render(definition);
+
+        await expectAsync(fixture.nativeElement).toBeAccessible();
+      });
+    }
+
+    for (const definition of [
       createDefinition<Partial<SkyManifestDirectiveDefinition>>(
         'component',
         'SkyExampleComponent',
@@ -620,17 +634,12 @@ describe('Type definition component', () => {
           ],
         },
       ),
-      createDefinition<Partial<SkyManifestTypeAliasDefinition>>(
-        'type-alias',
-        'SkyExampleAppearance',
-        { type: "'info' | 'danger'" },
-      ),
     ]) {
       it(`should be accessible for the ${definition.name} ${definition.kind}`, async () => {
         await render(definition);
 
-        // The code highlight theme and type link colors don't meet contrast
-        // requirements. Re-enable this rule when Code Block is migrated.
+        // Type links in the box headers (#0974a1 on #c1e8fb, 4.02:1) don't
+        // meet contrast requirements.
         await expectAsync(fixture.nativeElement).toBeAccessible({
           rules: { 'color-contrast': { enabled: false } },
         });

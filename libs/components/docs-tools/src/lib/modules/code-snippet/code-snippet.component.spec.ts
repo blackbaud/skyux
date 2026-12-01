@@ -1,32 +1,26 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { expectAsync } from '@skyux-sdk/testing';
+import { SkyCodeBlockHarness } from '@skyux/code/testing';
 
-import { type HighlightOptions, type HighlightResult } from 'highlight.js';
-import highlight from 'highlight.js/lib/core';
-import hlCss from 'highlight.js/lib/languages/css';
-import hlJavaScript from 'highlight.js/lib/languages/javascript';
-import hlScss from 'highlight.js/lib/languages/scss';
-import hlTypeScript from 'highlight.js/lib/languages/typescript';
-import hlXml from 'highlight.js/lib/languages/xml';
-
-import { SkyDocsClipboardService } from '../clipboard/clipboard.service';
+import { SkyDocsCodeHighlightLanguage } from '../code-highlight/code-highlight-language';
 
 import { SkyDocsCodeSnippetComponent } from './code-snippet.component';
 import { SkyDocsCodeSnippetModule } from './code-snippet.module';
 
 describe('code-snippet.component', () => {
-  function setupTest(): {
-    fixture: ComponentFixture<SkyDocsCodeSnippetComponent>;
-  } {
-    const fixture = TestBed.createComponent(SkyDocsCodeSnippetComponent);
+  let fixture: ComponentFixture<SkyDocsCodeSnippetComponent>;
 
-    return { fixture };
-  }
+  async function render(
+    language: SkyDocsCodeHighlightLanguage,
+  ): Promise<SkyCodeBlockHarness> {
+    fixture.componentRef.setInput('code', `const foo = 'bar';`);
+    fixture.componentRef.setInput('language', language);
+    fixture.detectChanges();
+    await fixture.whenStable();
 
-  function getPreElement(
-    fixture: ComponentFixture<SkyDocsCodeSnippetComponent>,
-  ): HTMLPreElement | null {
-    return (fixture.nativeElement as HTMLElement).querySelector<HTMLPreElement>(
-      'pre',
+    return await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      SkyCodeBlockHarness,
     );
   }
 
@@ -34,83 +28,56 @@ describe('code-snippet.component', () => {
     TestBed.configureTestingModule({
       imports: [SkyDocsCodeSnippetModule],
     });
+
+    fixture = TestBed.createComponent(SkyDocsCodeSnippetComponent);
   });
 
-  it('should render a code snippet', () => {
-    const { fixture } = setupTest();
+  for (const [language, languageName] of [
+    ['css', 'CSS'],
+    ['html', 'HTML'],
+    ['javascript', 'JavaScript'],
+    ['js', 'JavaScript'],
+    ['markup', 'HTML'],
+    ['scss', 'CSS'],
+    ['ts', 'TypeScript'],
+    ['typescript', 'TypeScript'],
+  ] as const) {
+    it(`should display ${language} code in a code block`, async () => {
+      const codeBlock = await render(language);
 
-    const highlightSpy = spyOn(
-      highlight,
-      'highlight',
-    ).and.callThrough() as jasmine.Spy<{
-      (code: string, options: HighlightOptions): HighlightResult;
-    }>;
-
-    const code = String.raw`
-<div
-  class="foo"
-  [attr.title]="'Hello'"
-  (click)="onClick($event)"
->
-  @if (true) {
-    <p>Hello, world.</p>
+      await expectAsync(codeBlock.getCode()).toBeResolvedTo(
+        `const foo = 'bar';`,
+      );
+      await expectAsync(codeBlock.getLanguageName()).toBeResolvedTo(
+        languageName,
+      );
+    });
   }
-</div>
-`;
 
-    fixture.componentRef.setInput('code', code);
-    fixture.componentRef.setInput('language', 'ts');
-    fixture.detectChanges();
+  it('should hide the code block header when hideToolbar is set', async () => {
+    fixture.componentRef.setInput('hideToolbar', true);
 
-    expect(getPreElement(fixture)?.textContent).toEqual(code);
+    const codeBlock = await render('ts');
 
-    expect(highlightSpy).toHaveBeenCalledWith(code, { language: 'ts' });
+    await expectAsync(codeBlock.getLanguageName()).toBeResolvedTo(undefined);
   });
 
-  it('should register languages with highlight.js', () => {
-    const registerSpy = spyOn(highlight, 'registerLanguage').and.callThrough();
+  it('should add a bottom margin when stacked', async () => {
+    const element = fixture.nativeElement as HTMLElement;
 
-    const { fixture } = setupTest();
+    await render('ts');
 
-    fixture.componentRef.setInput('code', `const foo = 'bar';`);
-    fixture.componentRef.setInput('language', 'ts');
+    expect(element).not.toHaveClass('sky-margin-stacked-lg');
+
+    fixture.componentRef.setInput('stacked', true);
     fixture.detectChanges();
 
-    expect(registerSpy).toHaveBeenCalledTimes(8);
-    expect(registerSpy).toHaveBeenCalledWith('html', hlXml);
-    expect(registerSpy).toHaveBeenCalledWith('markup', hlXml);
-    expect(registerSpy).toHaveBeenCalledWith('js', hlJavaScript);
-    expect(registerSpy).toHaveBeenCalledWith('javascript', hlJavaScript);
-    expect(registerSpy).toHaveBeenCalledWith('css', hlCss);
-    expect(registerSpy).toHaveBeenCalledWith('scss', hlScss);
-    expect(registerSpy).toHaveBeenCalledWith('ts', hlTypeScript);
-    expect(registerSpy).toHaveBeenCalledWith('typescript', hlTypeScript);
+    expect(element).toHaveClass('sky-margin-stacked-lg');
   });
 
-  it('should copy snippet to clipboard', () => {
-    const { fixture } = setupTest();
+  it('should be accessible', async () => {
+    await render('ts');
 
-    const clipboardSpy = spyOn(
-      TestBed.inject(SkyDocsClipboardService),
-      'copyTextContent',
-    );
-
-    fixture.componentRef.setInput('code', `const foo = 'bar';`);
-    fixture.componentRef.setInput('language', 'ts');
-    fixture.detectChanges();
-
-    const button = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('sky-button button.sky-btn');
-
-    expect(button?.textContent?.trim()).toBe('Copy');
-
-    button?.click();
-    fixture.detectChanges();
-
-    expect(clipboardSpy).toHaveBeenCalledWith(
-      jasmine.any(HTMLElement),
-      'Code copied',
-    );
+    await expectAsync(fixture.nativeElement).toBeAccessible();
   });
 });

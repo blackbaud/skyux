@@ -1,0 +1,130 @@
+@use 'libs/components/theme/src/lib/styles/compat-tokens-mixins' as compatMixins;
+@use 'libs/components/theme/src/lib/styles/variables' as *;
+
+// Type signatures contain type links, which `SkyCodeBlock` can't render, so
+// these styles match a `SkyCodeBlock` with a hidden header. They aren't
+// encapsulated because the highlighted markup is inserted with innerHTML.
+
+@include compatMixins.sky-default-overrides(
+  'sky-docs-code-snippet:not([code])'
+) {
+  --sky-override-docs-code-snippet-border-color: #{$sky-border-color-neutral-medium};
+  --sky-override-docs-code-snippet-border-radius: 0;
+  --sky-override-docs-code-snippet-border-width: 1px;
+  --sky-override-docs-code-snippet-background-color: #fff;
+  --sky-override-docs-code-snippet-font-family:
+    Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+  --sky-override-docs-code-snippet-line-height: 1.5;
+  --sky-override-docs-code-snippet-padding: 20px;
+  --sky-override-docs-code-snippet-text-color: #{$sky-text-color-default};
+
+  // The default theme doesn't define the code tokens, so it uses their light
+  // values.
+  --sky-override-docs-code-snippet-comment-color: #008435;
+  --sky-override-docs-code-snippet-function-color: #6e4d17;
+  --sky-override-docs-code-snippet-keyword-literal-color: #0000ff;
+  --sky-override-docs-code-snippet-number-color: #077e43;
+  --sky-override-docs-code-snippet-prop-const-color: #0066cd;
+  --sky-override-docs-code-snippet-string-color: #912528;
+  --sky-override-docs-code-snippet-type-meta-color: #007894;
+}
+
+sky-docs-code-snippet:not([code]) {
+  display: block;
+  overflow-x: auto;
+  padding: var(
+    --sky-override-docs-code-snippet-padding,
+    var(--sky-comp-code_block-content-space-inset-top)
+      var(--sky-comp-code_block-content-space-inset-right)
+      var(--sky-comp-code_block-content-space-inset-bottom)
+      var(--sky-comp-code_block-content-space-inset-left)
+  );
+  border: var(
+      --sky-override-docs-code-snippet-border-width,
+      var(--sky-border-width-container-base)
+    )
+    solid
+    var(
+      --sky-override-docs-code-snippet-border-color,
+      var(--sky-color-border-container-base)
+    );
+  border-radius: var(
+    --sky-override-docs-code-snippet-border-radius,
+    var(--sky-border-radius-s)
+  );
+  background-color: var(
+    --sky-override-docs-code-snippet-background-color,
+    var(--sky-color-background-container-base)
+  );
+  color: var(
+    --sky-override-docs-code-snippet-text-color,
+    var(--sky-color-text-default)
+  );
+  font-family: var(
+    --sky-override-docs-code-snippet-font-family,
+    var(--sky-font-family-monospaced)
+  );
+  line-height: var(
+    --sky-override-docs-code-snippet-line-height,
+    var(--sky-font-line_height-paragraph-m)
+  );
+
+  pre {
+    margin: 0;
+    font-family: inherit;
+  }
+
+  .hljs-keyword,
+  .hljs-literal {
+    color: var(
+      --sky-override-docs-code-snippet-keyword-literal-color,
+      var(--sky-color-text-code-keyword_literal)
+    );
+  }
+
+  .hljs-title.class_,
+  .hljs-built_in,
+  .hljs-params {
+    color: var(
+      --sky-override-docs-code-snippet-type-meta-color,
+      var(--sky-color-text-code-type_meta)
+    );
+  }
+
+  .hljs-title.function_ {
+    color: var(
+      --sky-override-docs-code-snippet-function-color,
+      var(--sky-color-text-code-function)
+    );
+  }
+
+  .hljs-string {
+    color: var(
+      --sky-override-docs-code-snippet-string-color,
+      var(--sky-color-text-code-string_attr_value)
+    );
+  }
+
+  .hljs-comment {
+    color: var(
+      --sky-override-docs-code-snippet-comment-color,
+      var(--sky-color-text-code-comment)
+    );
+  }
+
+  .hljs-attr,
+  .hljs-property,
+  .hljs-variable {
+    color: var(
+      --sky-override-docs-code-snippet-prop-const-color,
+      var(--sky-color-text-code-prop_const)
+    );
+  }
+
+  .hljs-number {
+    color: var(
+      --sky-override-docs-code-snippet-number-color,
+      var(--sky-color-text-code-number)
+    );
+  }
+}

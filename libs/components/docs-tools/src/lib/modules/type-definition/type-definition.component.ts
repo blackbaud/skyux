@@ -6,7 +6,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { SkyCode } from '@skyux/code';
+import { SkyCode, SkyCodeBlock } from '@skyux/code';
 import {
   SkyManifestChildDefinitionKind,
   SkyManifestClassMethodDefinition,
@@ -20,8 +20,9 @@ import {
 } from '@skyux/manifest';
 
 import { SkyDocsCategoryTagModule } from '../category-tag/category-tag.module';
+import { CODE_BLOCK_LANGUAGE_TYPES } from '../code-highlight/code-highlight-language';
 import { SkyDocsCodeHighlightPipe } from '../code-highlight/code-highlight.pipe';
-import { SkyDocsCodeSnippetModule } from '../code-snippet/code-snippet.module';
+import { SkyDocsCodeSnippetWrapperComponent } from '../code-snippet/code-snippet-wrapper.component';
 import { SkyDocsHeadingAnchorModule } from '../heading-anchor/heading-anchor.module';
 
 import { SkyDocsTypeDefinitionBoxComponent } from './box.component';
@@ -52,9 +53,10 @@ import { PropertyDefinition } from './property-definition';
   },
   imports: [
     SkyCode,
+    SkyCodeBlock,
     SkyDocsCategoryTagModule,
     SkyDocsCodeHighlightPipe,
-    SkyDocsCodeSnippetModule,
+    SkyDocsCodeSnippetWrapperComponent,
     SkyDocsDeprecationReasonComponent,
     SkyDocsEnumerationSignaturePipe,
     SkyDocsHeadingAnchorModule,
@@ -82,6 +84,8 @@ export class SkyDocsTypeDefinitionComponent {
     input.required<SkyManifestDocumentationTypeDefinition>();
 
   public readonly stacked = input(false, { transform: booleanAttribute });
+
+  protected readonly languageTypes = CODE_BLOCK_LANGUAGE_TYPES;
 
   protected readonly inputs = computed<
     SkyManifestDirectiveInputDefinition[] | undefined
