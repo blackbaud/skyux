@@ -63,6 +63,8 @@ export class SkyCopyToClipboard {
 
   #notifyPopoverClosed: (() => void) | undefined;
 
+  #popoverClosing: Promise<void> | undefined;
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.#clearAutoClose());
   }
@@ -71,10 +73,15 @@ export class SkyCopyToClipboard {
     this.#clearAutoClose();
 
     // A click while a result is showing also closes that result's popover, so
-    // wait for it to close before showing the new result.
-    const previousResultClosed = this.popoverAttached()
-      ? new Promise<void>((resolve) => (this.#notifyPopoverClosed = resolve))
-      : undefined;
+    // wait for it to close before showing the new result. Clicks made while it
+    // is still closing wait for the same close.
+    if (this.popoverAttached() && !this.#popoverClosing) {
+      this.#popoverClosing = new Promise<void>(
+        (resolve) => (this.#notifyPopoverClosed = resolve),
+      );
+    }
+
+    const previousResultClosed = this.#popoverClosing;
 
     this.#liveAnnouncer.clear();
 
@@ -100,6 +107,7 @@ export class SkyCopyToClipboard {
     this.popoverAttached.set(false);
     this.#notifyPopoverClosed?.();
     this.#notifyPopoverClosed = undefined;
+    this.#popoverClosing = undefined;
   }
 
   async #tryWriteToClipboard(): Promise<boolean> {

@@ -40,6 +40,20 @@ describe('Copy to clipboard harness', () => {
     return { fixture, harness };
   }
 
+  it('should throw when no copy to clipboard component matches the data-sky-id', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideNoopSkyAnimations()],
+    });
+    const fixture = TestBed.createComponent(TestComponent);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+
+    await expectAsync(
+      loader.getHarness(
+        SkyCopyToClipboardHarness.with({ dataSkyId: 'missing-copy-button' }),
+      ),
+    ).toBeRejected();
+  });
+
   it('should get the label text', async () => {
     const { harness } = await setupTest();
 

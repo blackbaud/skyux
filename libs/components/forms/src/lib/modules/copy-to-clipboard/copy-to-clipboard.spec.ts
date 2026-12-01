@@ -199,6 +199,28 @@ describe('Copy to clipboard', () => {
     flush();
   }));
 
+  it('should show the latest result when clicked again while a message is closing', fakeAsync(() => {
+    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
+      () =>
+        writeTextSpy.calls.count() === 3
+          ? Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+          : Promise.resolve(),
+    );
+    fixture.detectChanges();
+
+    clickButton();
+    getButton().click();
+    getButton().click();
+    detectChangesFakeAsync();
+    detectChangesFakeAsync();
+
+    expect(writeTextSpy).toHaveBeenCalledTimes(3);
+    expect(announceSpy).toHaveBeenCalledTimes(3);
+    expect(getPopover()).toHaveCssClass('sky-popover-danger');
+
+    flush();
+  }));
+
   it('should stop the close timer when destroyed', fakeAsync(() => {
     spyOn(navigator.clipboard, 'writeText').and.resolveTo();
     fixture.detectChanges();
