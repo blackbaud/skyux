@@ -27,9 +27,9 @@ finding with a reason the human reviewer can judge.
    else: `Review the current branch.` Never add a summary of the change, its
    intent, what to look for, or findings from earlier rounds.
    - **Claude Code:** use the `skyux-reviewer` subagent.
-   - **Other tools:** start a subagent or a new session on the most capable
-     model available, in this working directory, and have it run the
-     [review-pr](../review-pr/SKILL.md) skill with the prompt above.
+   - **Other tools:** start a fresh context as the
+     [review-pr](../review-pr/SKILL.md) skill's Procedure directs, in this
+     working directory, and have it run review-pr with the prompt above.
    - **No way to start a fresh context:** skip to step 6 and write
      `Not run: <reason>` in place of the review line. The human reviewer runs
      review-pr instead.
@@ -39,22 +39,23 @@ finding with a reason the human reviewer can judge.
    - **Decline it** with a one-line reason a human can judge. Check the reason
      against the code; "out of scope" or "works as is" alone is not a reason.
 
-   A blocking-check FAIL cannot be declined. Fix it, or, where that check
-   accepts an explanation in the PR description (a missing test, a new
-   dependency), add the explanation the check names to the draft's
-   description.
+   A FAIL on a `mode: error` check (an error FAIL) cannot be declined. Fix it,
+   or, where that check accepts an explanation in the PR description (a
+   missing test, a new dependency), add the explanation the check names to the
+   draft's description. A FAIL on a `mode: warning` check is a finding like any
+   other.
 
 4. **Never reply to the reviewer.** Arguing with a reviewer that can be
    persuaded turns its approval into agreement with you. Your fixes go in
    commits; your reasons go in the declined list.
 
 5. **Repeat with a new reviewer** (step 2) after committing and pushing
-   fixes. Stop when the latest round has no blocking-check FAIL and every
-   finding in it is one you already declined, or after three rounds. A later
-   reviewer may raise a declined finding again; keep your earlier reason unless
-   the new report changes it.
-   - If a blocking-check FAIL remains after round three, stop. Do not mark the
-     PR ready. Report the failure to the person you are working with.
+   fixes. Stop when the latest round has no error FAIL and every finding in it
+   is one you already declined, or after three rounds. A later reviewer may
+   raise a declined finding again; keep your earlier reason unless the new
+   report changes it.
+   - If an error FAIL remains after round three, stop. Do not mark the PR
+     ready. Report the failure to the person you are working with.
    - If round three produced fixes, they were not re-reviewed. Say so in the
      review line.
 
@@ -83,6 +84,5 @@ Write "None." under a heading with nothing to list.
 ## Definition of Done
 
 - Every reviewer was started with only `Review the current branch.`
-- Every finding was fixed or declined with a reason; no blocking-check FAIL
-  remains.
+- Every finding was fixed or declined with a reason; no error FAIL remains.
 - The PR description ends with a Pre-review section in the format above.
