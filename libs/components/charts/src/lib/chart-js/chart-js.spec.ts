@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect } from '@skyux-sdk/testing';
-import { Chart, type ChartType } from 'chart.js';
+import { Chart, type ChartType, type TooltipModel } from 'chart.js';
 
 import { type SkyChartJsDataPointIndex } from '../chart-js-plugins/chart-js-data-point-index';
 import { getElementGeometry } from '../chart-js-plugins/data-point-geometry';
@@ -190,29 +190,52 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
-    it('should remeasure its labels and keep an open tooltip when web fonts finish loading', () => {
+    it('should remeasure its labels and open tooltip when web fonts finish loading', () => {
       fixture.detectChanges();
 
       const chart = getChart();
-      chart.tooltip?.setActiveElements([{ datasetIndex: 0, index: 1 }], {
+      const tooltip = chart.tooltip as TooltipModel<'bar'>;
+
+      // Opened from code, like keyboard focus, so there is no pointer event
+      // for an update to replay.
+      tooltip.setActiveElements([{ datasetIndex: 0, index: 1 }], {
         x: 0,
         y: 0,
       });
       chart.update();
 
+      const initialWidth = tooltip.width;
+
+      // The loaded font measures the tooltip's "First: 2" line wider, but
+      // leaves the axis labels, and so the data point positions, unchanged.
+      const { measureText } = CanvasRenderingContext2D.prototype;
       const measureTextSpy = spyOn(
         CanvasRenderingContext2D.prototype,
         'measureText',
-      ).and.callThrough();
+      ).and.callFake(function (this: CanvasRenderingContext2D, text: string) {
+        return {
+          width: text.includes(':') ? 500 : measureText.call(this, text).width,
+        } as TextMetrics;
+      });
 
       document.fonts.dispatchEvent(new Event('loadingdone'));
       fixture.detectChanges();
 
       expect(getChart()).toBe(chart);
       expect(measureTextSpy).toHaveBeenCalledWith('a');
-      expect(chart.tooltip?.getActiveElements()).toEqual([
+      expect(tooltip.getActiveElements()).toEqual([
         jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
       ]);
+      expect(tooltip.width).toBeGreaterThan(initialWidth);
+    });
+
+    it('should leave a closed tooltip closed when web fonts finish loading', () => {
+      fixture.detectChanges();
+
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      fixture.detectChanges();
+
+      expect(getChart().tooltip?.getActiveElements()).toEqual([]);
     });
 
     it('should destroy the chart when destroyed', () => {

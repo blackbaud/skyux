@@ -26,6 +26,7 @@ import {
   type Plugin,
   PointElement,
   Tooltip,
+  type TooltipModel,
 } from 'chart.js';
 import { fromEvent } from 'rxjs';
 
@@ -141,7 +142,9 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       const fontsLoaded = this.#fontsLoaded();
 
       if (this.#chart) {
-        if (fontsLoaded !== this.#chartFontsLoaded) {
+        const fontsChanged = fontsLoaded !== this.#chartFontsLoaded;
+
+        if (fontsChanged) {
           // Chart.js caches label widths by font name, which doesn't change
           // when the web font loads, so the widths are cleared to remeasure.
           // The chart is updated rather than rebuilt to keep any open tooltip.
@@ -156,6 +159,22 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
         this.#chart.data = config.data;
         this.#chart.options = config.options;
         this.#chart.update();
+
+        if (fontsChanged) {
+          // An update re-lays out the tooltip only by replaying the last
+          // pointer event, so a tooltip opened by keyboard focus keeps its
+          // fallback-font size until it is reopened. Chart.js ignores
+          // reopening unchanged elements, so the tooltip is closed first;
+          // reopening the elements as they were leaves a closed tooltip
+          // closed. The tooltip plugin is always registered (see above).
+          const tooltip = this.#chart.tooltip as TooltipModel<TType>;
+          const active = tooltip.getActiveElements();
+          const position = { x: tooltip.caretX, y: tooltip.caretY };
+
+          tooltip.setActiveElements([], position);
+          tooltip.setActiveElements(active, position);
+          this.#chart.render();
+        }
       } else {
         this.#chart = new Chart<TType>(this.chartRef().nativeElement, {
           ...config,
