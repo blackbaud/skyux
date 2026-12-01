@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [15.15.1](https://github.com/blackbaud/skyux/compare/15.15.0...15.15.1) (2026-12-01)
+
+### Bug Fixes
+
+* **components/popovers:** remove the trigger's `aria-controls` when its popover is removed ([#4998](https://github.com/blackbaud/skyux/issues/4998)) ([60459e7](https://github.com/blackbaud/skyux/commit/60459e73ccce98c94e9fb4d73a8794f8a010fc1b))
+
 ## [15.15.0](https://github.com/blackbaud/skyux/compare/15.14.2...15.15.0) (2026-11-30)
 
 ### Features
