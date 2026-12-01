@@ -229,6 +229,35 @@ describe('Chart.js component', () => {
       expect(tooltip.width).toBeGreaterThan(initialWidth);
     });
 
+    it('should reopen only the tooltip items that remain when web fonts finish loading after a data update', () => {
+      fixture.detectChanges();
+
+      const chart = getChart();
+      const tooltip = chart.tooltip as TooltipModel<'bar'>;
+
+      // A shared tooltip lists every series at the category.
+      tooltip.setActiveElements(
+        [
+          { datasetIndex: 0, index: 2 },
+          { datasetIndex: 1, index: 2 },
+        ],
+        { x: 0, y: 0 },
+      );
+      chart.update();
+
+      // Chart.js keeps the removed series in the open tooltip until it is
+      // reopened.
+      component.config.set(buildConfig([1, 2, 3]));
+      fixture.detectChanges();
+
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      fixture.detectChanges();
+
+      expect(tooltip.getActiveElements()).toEqual([
+        jasmine.objectContaining({ datasetIndex: 0, index: 2 }),
+      ]);
+    });
+
     it('should leave a closed tooltip closed when web fonts finish loading', () => {
       fixture.detectChanges();
 

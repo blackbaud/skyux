@@ -168,7 +168,14 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
           // reopening the elements as they were leaves a closed tooltip
           // closed. The tooltip plugin is always registered (see above).
           const tooltip = this.#chart.tooltip as TooltipModel<TType>;
-          const active = tooltip.getActiveElements();
+          // Chart.js keeps a series or category that a data update removed in
+          // the open tooltip, so only the items that remain are reopened.
+          const active = tooltip
+            .getActiveElements()
+            .filter(
+              ({ datasetIndex, index }) =>
+                index < (config.data.datasets[datasetIndex]?.data.length ?? 0),
+            );
           const position = { x: tooltip.caretX, y: tooltip.caretY };
 
           tooltip.setActiveElements([], position);
