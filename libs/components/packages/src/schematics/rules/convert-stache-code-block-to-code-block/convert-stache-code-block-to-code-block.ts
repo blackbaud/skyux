@@ -16,16 +16,15 @@ import {
 import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
+  forEachTemplate,
   getElementsByTagName,
   parseTemplate,
+  removeAttribute,
+  replaceAttribute,
 } from '../../utility/template';
-import { hasUnconvertibleUsage } from '../../utility/typescript/has-unconvertible-usage';
+import { findClassImports } from '../../utility/typescript/find-class-imports';
 import { isModuleUsedByFile } from '../../utility/typescript/is-module-used-by-file';
-import {
-  getInlineTemplates,
-  isImportedFromPackage,
-  parseSourceFile,
-} from '../../utility/typescript/ng-ast';
+import { parseSourceFile } from '../../utility/typescript/ng-ast';
 import { removeClassReference } from '../../utility/typescript/remove-class-reference';
 import { swapModuleForStandalone } from '../../utility/typescript/swap-module-for-standalone';
 import { visitProjectFiles } from '../../utility/visit-project-files';
@@ -116,43 +115,8 @@ const BOOLEAN_INPUTS = [
   ['hideHeader', 'headerHidden'],
 ];
 
-// Through a named import, an alias, a namespace import or a re-export.
-function usesSkyCodeBlock(source: ts.SourceFile): boolean {
-  return (
-    isImportedFromPackage(source, SKYUX_CLASS_NAME, SKYUX_PACKAGE) ||
-    hasUnconvertibleUsage(source, SKYUX_PACKAGE, [SKYUX_CLASS_NAME])
-  );
-}
-
 function isTypescriptFile(filePath: string): boolean {
   return filePath.endsWith('.ts') && !filePath.endsWith('.d.ts');
-}
-
-function replaceAttribute(
-  recorder: UpdateRecorder,
-  offset: number,
-  location: { startOffset: number; endOffset: number },
-  text: string,
-): void {
-  recorder.remove(
-    offset + location.startOffset,
-    location.endOffset - location.startOffset,
-  );
-  recorder.insertLeft(offset + location.startOffset, text);
-}
-
-/**
- * Removes the attribute and the whitespace before it.
- */
-function removeAttribute(
-  recorder: UpdateRecorder,
-  template: string,
-  offset: number,
-  location: { startOffset: number; endOffset: number },
-): void {
-  const start = template.slice(0, location.startOffset).trimEnd().length;
-
-  recorder.remove(offset + start, location.endOffset - start);
 }
 
 function convertBooleanInputs(
@@ -169,9 +133,9 @@ function convertBooleanInputs(
     const binding = attrs[`[${stacheName.toLowerCase()}]`];
 
     if (value === '') {
-      removeAttribute(recorder, template, offset, location);
+      removeAttribute(recorder, template, offset, element, stacheName);
     } else if (value?.trim() === 'false') {
-      replaceAttribute(recorder, offset, location, name);
+      replaceAttribute(recorder, offset, element, stacheName, name);
     } else if (location) {
       // Other values and bindings read the same way, so only the name changes.
       replaceName(recorder, offset + location.startOffset, stacheName, name);
@@ -209,15 +173,15 @@ function setLanguageType(
   quote: string,
 ): void {
   const attribute = `languageType=${quote}${languageType}${quote}`;
-  const location = element.sourceCodeLocation.attrs?.['languagetype'];
+  const value = getAttributeValue(element, 'languageType');
 
-  if (location === undefined) {
+  if (value === undefined) {
     recorder.insertLeft(
       offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
       ` ${attribute}`,
     );
-  } else if (getAttributeValue(element, 'languageType') !== languageType) {
-    replaceAttribute(recorder, offset, location, attribute);
+  } else if (value !== languageType) {
+    replaceAttribute(recorder, offset, element, 'languageType', attribute);
   }
 }
 
@@ -293,7 +257,8 @@ function addMarginClass(
     replaceAttribute(
       recorder,
       offset,
-      location,
+      element,
+      'class',
       `class=${quote}${MARGIN_CLASS}${quote}`,
     );
     return;
@@ -430,12 +395,7 @@ function convertContent(
     contentText.length,
   );
 
-  const preserveWhitespaces =
-    element.sourceCodeLocation.attrs?.['ngpreservewhitespaces'];
-
-  if (preserveWhitespaces) {
-    removeAttribute(recorder, template, offset, preserveWhitespaces);
-  }
+  removeAttribute(recorder, template, offset, element, 'ngPreserveWhitespaces');
 
   return undefined;
 }
@@ -597,36 +557,40 @@ function convertInlineTemplates(
   filePath: string,
   context: SchematicContext,
 ): void {
-  const content = tree.readText(filePath);
   const source = parseSourceFile(tree, filePath);
   const recorder = tree.beginUpdate(filePath);
 
-  for (const template of getInlineTemplates(source)) {
-    // Edits are made to the raw source, so an escape sequence in an inline
-    // template would end up inside them.
-    if (content.slice(template.start, template.end).includes('\\')) {
-      context.logger.warn(
-        `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert. Update its "<${TAG}>" elements for "${SKYUX_CLASS_NAME}" manually.`,
+  forEachTemplate(
+    tree,
+    filePath,
+    (template, offset) => {
+      // Edits are made to the raw source, so an escape sequence in an inline
+      // template would end up inside them.
+      if (template.includes('\\')) {
+        context.logger.warn(
+          `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert. Update its "<${TAG}>" elements for "${SKYUX_CLASS_NAME}" manually.`,
+        );
+        return;
+      }
+
+      const owner = findNodes(source, ts.isClassDeclaration).find(
+        (node) => node.pos <= offset && offset < node.end,
       );
-      continue;
-    }
+      const properties = convertTemplate(
+        recorder,
+        source.text,
+        { start: offset, end: offset + template.length },
+        filePath,
+        owner,
+        context,
+      );
 
-    const owner = findNodes(source, ts.isClassDeclaration).find(
-      (node) => node.pos <= template.start && template.start < node.end,
-    );
-    const properties = convertTemplate(
-      recorder,
-      content,
-      template,
-      filePath,
-      owner,
-      context,
-    );
-
-    if (owner && properties) {
-      recorder.insertLeft(owner.members.pos, properties);
-    }
-  }
+      if (owner && properties) {
+        recorder.insertLeft(owner.members.pos, properties);
+      }
+    },
+    source,
+  );
 
   tree.commitUpdate(recorder);
 }
@@ -696,44 +660,30 @@ function convertTemplates(
 export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
   return async (tree, context) => {
     const templateFiles: string[] = [];
-    const filesToConvert: string[] = [];
-    const unconvertibleFiles: string[] = [];
-    const skyuxFiles: string[] = [];
 
     visitProjectFiles(tree, projectPath, (filePath) => {
-      if (!isTypescriptFile(filePath) && !filePath.endsWith('.html')) {
-        return;
-      }
-
-      const content = tree.readText(filePath);
-
-      if (content.includes(`<${TAG}`)) {
+      if (
+        (isTypescriptFile(filePath) || filePath.endsWith('.html')) &&
+        tree.readText(filePath).includes(`<${TAG}`)
+      ) {
         templateFiles.push(filePath);
       }
-
-      // A wildcard re-export doesn't name `SkyCodeBlockModule`, so look for
-      // the package.
-      if (
-        filePath.endsWith('.html') ||
-        (!content.includes(STACHE_PACKAGE) && !content.includes(SKYUX_PACKAGE))
-      ) {
-        return;
-      }
-
-      const source = parseSourceFile(tree, filePath);
-
-      if (usesSkyCodeBlock(source)) {
-        skyuxFiles.push(filePath);
-      }
-
-      if (hasUnconvertibleUsage(source, STACHE_PACKAGE, [STACHE_CLASS_NAME])) {
-        unconvertibleFiles.push(filePath);
-      } else if (
-        isImportedFromPackage(source, STACHE_CLASS_NAME, STACHE_PACKAGE)
-      ) {
-        filesToConvert.push(filePath);
-      }
     });
+
+    const { filesToConvert, unconvertibleFiles } = findClassImports(
+      tree,
+      projectPath,
+      STACHE_PACKAGE,
+      [STACHE_CLASS_NAME],
+    );
+    // Through a named import, an alias, a namespace import or a re-export.
+    const skyuxImports = findClassImports(tree, projectPath, SKYUX_PACKAGE, [
+      SKYUX_CLASS_NAME,
+    ]);
+    const skyuxFiles = [
+      ...skyuxImports.filesToConvert,
+      ...skyuxImports.unconvertibleFiles,
+    ];
 
     // Every `<sky-code-block>` in the project is converted, and Stache reads
     // the converted boolean inputs differently, so a code block whose module
