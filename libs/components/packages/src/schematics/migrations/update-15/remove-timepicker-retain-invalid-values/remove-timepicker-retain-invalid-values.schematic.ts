@@ -5,13 +5,11 @@ import type { DefaultTreeAdapterTypes } from 'parse5';
 
 import {
   ElementWithLocation,
+  forEachTemplate,
   isParentNode,
   parseTemplate,
+  removeAttribute,
 } from '../../../utility/template';
-import {
-  getInlineTemplates,
-  parseSourceFile,
-} from '../../../utility/typescript/ng-ast';
 import { visitProjectFiles } from '../../../utility/visit-project-files';
 
 // parse5 lowercases attribute names.
@@ -39,17 +37,9 @@ function removeRetainAttributes(
     if (isElement(node)) {
       node.attrs
         .filter((attr) => RETAIN_ATTRIBUTES.includes(attr.name))
-        .forEach((attr) => {
-          const location = node.sourceCodeLocation.attrs[attr.name];
-
-          // Also remove the whitespace preceding the attribute.
-          let start = location.startOffset;
-          while (/\s/.test(content.charAt(start - 1))) {
-            start--;
-          }
-
-          recorder.remove(offset + start, location.endOffset - start);
-        });
+        .forEach((attr) =>
+          removeAttribute(recorder, content, offset, node, attr.name),
+        );
     }
 
     if (isParentNode(node)) {
@@ -74,19 +64,9 @@ async function updateSourceFiles(tree: Tree): Promise<void> {
 
         const recorder = tree.beginUpdate(filePath);
 
-        if (filePath.endsWith('.html')) {
-          removeRetainAttributes(content, 0, recorder);
-        } else {
-          const templates = getInlineTemplates(parseSourceFile(tree, filePath));
-
-          templates.forEach((template) => {
-            removeRetainAttributes(
-              content.substring(template.start, template.end),
-              template.start,
-              recorder,
-            );
-          });
-        }
+        forEachTemplate(tree, filePath, (template, offset) =>
+          removeRetainAttributes(template, offset, recorder),
+        );
 
         tree.commitUpdate(recorder);
       }
