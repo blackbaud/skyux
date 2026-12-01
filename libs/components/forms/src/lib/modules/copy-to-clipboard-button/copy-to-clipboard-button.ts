@@ -111,6 +111,7 @@ export class SkyCopyToClipboardButton {
   }
 
   #showResult(copyFailed: boolean): void {
+    this.#clearAutoClose();
     this.copyFailed.set(copyFailed);
     this.popoverAttached.set(true);
 

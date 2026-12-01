@@ -206,6 +206,34 @@ describe('Copy to clipboard button', () => {
     flush();
   }));
 
+  it('should keep a failure open when it arrives just before an earlier success would close', fakeAsync(() => {
+    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
+      () =>
+        writeTextSpy.calls.count() === 1
+          ? Promise.resolve()
+          : new Promise((_, reject) =>
+              setTimeout(
+                () => reject(new DOMException('Denied', 'NotAllowedError')),
+                2990,
+              ),
+            ),
+    );
+    fixture.detectChanges();
+
+    getButton().click();
+    getButton().click();
+    // The success shows and starts its timer.
+    detectChangesFakeAsync();
+    // The failure arrives, and the success timer comes due before the
+    // next render.
+    tick(3000);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toHaveCssClass('sky-popover-danger');
+
+    flush();
+  }));
+
   describe('a11y', () => {
     it('should be accessible while a failure message is showing', async () => {
       spyOn(navigator.clipboard, 'writeText').and.rejectWith(

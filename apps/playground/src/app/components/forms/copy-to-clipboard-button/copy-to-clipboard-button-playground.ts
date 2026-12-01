@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { SkyCode } from '@skyux/code';
 import { SkyCopyToClipboardButton } from '@skyux/forms';
 import { SkyBoxModule } from '@skyux/layout';
@@ -12,6 +12,12 @@ import { SkyPageModule } from '@skyux/pages';
 export default class CopyToClipboardButtonPlayground {
   protected readonly url = 'https://app.blackbaud.com/oauth/authorize';
   protected readonly clientId = 'cb273b14-cfa8-4420-b9aa-4952c4ce030a';
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      delete (navigator.clipboard as Partial<Clipboard>).writeText;
+    });
+  }
 
   protected failNextCopy(): void {
     const clipboard = navigator.clipboard;
