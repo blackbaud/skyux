@@ -3,12 +3,17 @@
     <sky-box class="sky-margin-stacked-xl" headingText="Beside text">
       <sky-box-content>
         <p>
-          {{ url }}
-          <sky-copy-to-clipboard-button labelText="Copy URL" [copyText]="url" />
+          <span>{{ url }}</span>
+          <sky-copy-to-clipboard-button
+            class="sky-theme-margin-left-xs"
+            labelText="Copy URL"
+            [copyText]="url"
+          />
         </p>
         <p>
           <sky-code>{{ clientId }}</sky-code>
           <sky-copy-to-clipboard-button
+            class="sky-theme-margin-left-xs"
             labelText="Copy client ID"
             [copyText]="clientId"
           />
@@ -28,8 +33,11 @@
           </button>
         </p>
         <p>
-          Default label
-          <sky-copy-to-clipboard-button copyText="Default label" />
+          <span>Default label</span>
+          <sky-copy-to-clipboard-button
+            class="sky-theme-margin-left-xs"
+            copyText="Default label"
+          />
         </p>
       </sky-box-content>
     </sky-box>

@@ -1,7 +1,8 @@
 <div id="screenshot-wrapper" class="copy-to-clipboard-button-wrapper">
   <p>
-    {{ authorizationUrl }}
+    <span>{{ authorizationUrl }}</span>
     <sky-copy-to-clipboard-button
+      class="sky-theme-margin-left-xs"
       data-sky-id="copy-authorization-url"
       labelText="Copy authorization URL"
       [copyText]="authorizationUrl"
@@ -10,6 +11,7 @@
   <p>
     <sky-code>{{ clientId }}</sky-code>
     <sky-copy-to-clipboard-button
+      class="sky-theme-margin-left-xs"
       data-sky-id="copy-client-id"
       labelText="Copy client ID"
       [copyText]="clientId"

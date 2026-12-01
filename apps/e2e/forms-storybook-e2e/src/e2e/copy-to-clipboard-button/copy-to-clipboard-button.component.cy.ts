@@ -1,12 +1,20 @@
 import { E2eVariations } from '@skyux-sdk/e2e-schematics';
 
+// The result popover renders in an overlay outside the story wrapper, so those
+// snapshots capture the page. Keep the page narrow so they don't capture empty
+// space; Cypress uses the same width so the popover is positioned for it.
+const PAGE_WIDTH = 500;
+const PAGE_HEIGHT = 300;
+
 describe('copy-to-clipboard-button', () => {
   E2eVariations.forEachTheme((theme) => {
     describe(`in ${theme} theme`, () => {
       beforeEach(() =>
-        cy.visit(
-          `/iframe.html?globals=theme:${theme}&id=copy-to-clipboard-buttoncomponent--copy-to-clipboard-button`,
-        ),
+        cy
+          .viewport(PAGE_WIDTH, PAGE_HEIGHT)
+          .visit(
+            `/iframe.html?globals=theme:${theme}&id=copy-to-clipboard-buttoncomponent--copy-to-clipboard-button`,
+          ),
       );
 
       it('should render the component', () => {
@@ -16,7 +24,7 @@ describe('copy-to-clipboard-button', () => {
           .screenshot(`copy-to-clipboard-button-${theme}`);
         cy.percySnapshot(`copy-to-clipboard-button-${theme}`, {
           scope: '#screenshot-wrapper',
-          widths: E2eVariations.DISPLAY_WIDTHS,
+          widths: [PAGE_WIDTH],
         });
       });
 
@@ -27,11 +35,14 @@ describe('copy-to-clipboard-button', () => {
         cy.skyReady('app-copy-to-clipboard-button')
           .get('[data-sky-id="copy-client-id"] button')
           .click();
-        cy.get('.sky-popover-container.sky-popover-visible')
-          .should('be.visible')
-          .screenshot(`copy-to-clipboard-button-success-${theme}`);
+        cy.get('.sky-popover-container.sky-popover-visible').should(
+          'be.visible',
+        );
+        cy.screenshot(`copy-to-clipboard-button-success-${theme}`, {
+          capture: 'viewport',
+        });
         cy.percySnapshot(`copy-to-clipboard-button-success-${theme}`, {
-          widths: E2eVariations.DISPLAY_WIDTHS,
+          widths: [PAGE_WIDTH],
         });
       });
 
@@ -44,11 +55,14 @@ describe('copy-to-clipboard-button', () => {
         cy.skyReady('app-copy-to-clipboard-button')
           .get('[data-sky-id="copy-client-id"] button')
           .click();
-        cy.get('.sky-popover-container.sky-popover-visible')
-          .should('be.visible')
-          .screenshot(`copy-to-clipboard-button-failure-${theme}`);
+        cy.get('.sky-popover-container.sky-popover-visible').should(
+          'be.visible',
+        );
+        cy.screenshot(`copy-to-clipboard-button-failure-${theme}`, {
+          capture: 'viewport',
+        });
         cy.percySnapshot(`copy-to-clipboard-button-failure-${theme}`, {
-          widths: E2eVariations.DISPLAY_WIDTHS,
+          widths: [PAGE_WIDTH],
         });
       });
     });
