@@ -17,14 +17,12 @@ describe('theme-storybook', () => {
           )
           .should('exist')
           .should('be.visible')
-          .end()
           .get('app-theming')
           .contains(
             `On-push ${theme.split('-').shift()} theme conditional element`,
           )
           .should('exist')
           .should('be.visible')
-          .end()
           .document()
           .screenshot(`themingcomponent-theming--theming-${theme}`);
         cy.document().percySnapshot(

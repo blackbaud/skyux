@@ -10,7 +10,9 @@ describe('tabs fit layout', () => {
       );
 
       it('should render the tabs using fit layout', () => {
-        cy.skyReady('app-tabs-fit-layout').should('exist').should('be.visible');
+        cy.skyReady('app-tabs-fit-layout sky-page')
+          .should('exist')
+          .should('be.visible');
         cy.get('sky-tab-button:nth-child(2) [role="tab"]').click();
         cy.get('sky-tab:nth-of-type(2) [role="tabpanel"] .placeholder')
           .should('exist')

@@ -11,7 +11,6 @@ describe('theme-storybook', () => {
       });
       it('should render the component', () => {
         cy.skyReady('app-data-viz-colors')
-          .end()
           .document()
           .screenshot(
             `datavizcolorscomponent-data-viz-colors--data-viz-colors-${theme}`,

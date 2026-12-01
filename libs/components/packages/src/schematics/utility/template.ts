@@ -1,7 +1,10 @@
-import { UpdateRecorder } from '@angular-devkit/schematics';
+import { Tree, UpdateRecorder } from '@angular-devkit/schematics';
 
 import type { DefaultTreeAdapterTypes, Token } from 'parse5';
 import { parseFragment } from 'parse5';
+import ts from 'typescript';
+
+import { getInlineTemplates, parseSourceFile } from './typescript/ng-ast';
 
 export type ElementWithLocation = DefaultTreeAdapterTypes.Element & {
   sourceCodeLocation: Required<Token.ElementLocation>;
@@ -84,6 +87,32 @@ export function parseTemplate(template: string): ParentNode {
   }) as ParentNode;
 }
 
+/**
+ * Calls `callback` with each template in the file. An `.html` file is one
+ * template at offset 0. Any other file is TypeScript, and each inline template
+ * is passed with its offset in the file and the quote character that delimits
+ * it. A caller that has already parsed the file passes `source` so it isn't
+ * parsed again.
+ */
+export function forEachTemplate(
+  tree: Tree,
+  filePath: string,
+  callback: (template: string, offset: number, quote: string) => void,
+  source?: ts.SourceFile,
+): void {
+  if (filePath.endsWith('.html')) {
+    callback(tree.readText(filePath), 0, '');
+    return;
+  }
+
+  const sourceFile = source ?? parseSourceFile(tree, filePath);
+  const content = sourceFile.text;
+
+  for (const { start, end } of getInlineTemplates(sourceFile)) {
+    callback(content.slice(start, end), start, content[start - 1]);
+  }
+}
+
 export function swapTags<T extends string>(
   content: string,
   recorder: UpdateRecorder,
@@ -153,6 +182,55 @@ export function getAttributeValueText<T extends string>(
       attribute.length,
     node.sourceCodeLocation.attrs[attribute.toLowerCase()].endOffset,
   );
+}
+
+/**
+ * Removes the attribute and the whitespace before it, if the element has it.
+ */
+export function removeAttribute(
+  recorder: UpdateRecorder,
+  content: string,
+  offset: number,
+  node: ElementWithLocation,
+  attribute: string,
+): void {
+  const location: Token.Location | undefined =
+    node.sourceCodeLocation.attrs?.[attribute.toLowerCase()];
+
+  if (!location) {
+    return;
+  }
+
+  let start = location.startOffset;
+  while (/\s/.test(content.charAt(start - 1))) {
+    start--;
+  }
+
+  recorder.remove(offset + start, location.endOffset - start);
+}
+
+/**
+ * Replaces the attribute with `replacement`, if the element has it.
+ */
+export function replaceAttribute(
+  recorder: UpdateRecorder,
+  offset: number,
+  node: ElementWithLocation,
+  attribute: string,
+  replacement: string,
+): void {
+  const location: Token.Location | undefined =
+    node.sourceCodeLocation.attrs?.[attribute.toLowerCase()];
+
+  if (!location) {
+    return;
+  }
+
+  recorder.remove(
+    offset + location.startOffset,
+    location.endOffset - location.startOffset,
+  );
+  recorder.insertLeft(offset + location.startOffset, replacement);
 }
 
 /**
