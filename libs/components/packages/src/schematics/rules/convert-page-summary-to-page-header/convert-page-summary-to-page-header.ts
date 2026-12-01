@@ -14,13 +14,13 @@ import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
   SwapTagCallback,
+  forEachTemplate,
   getElementsByTagName,
   isParentNode,
   parseTemplate,
   swapTags,
 } from '../../utility/template';
 import {
-  getInlineTemplates,
   isImportedFromPackage,
   parseSourceFile,
 } from '../../utility/typescript/ng-ast';
@@ -244,19 +244,10 @@ function convertTypescriptFile(
   context: SchematicContext,
 ): void {
   const source = parseSourceFile(tree, filePath);
-  const templates = getInlineTemplates(source);
   const recorder = tree.beginUpdate(filePath);
-  if (templates.length > 0) {
-    const content = tree.readText(filePath);
-    for (const template of templates) {
-      convertTemplate(
-        recorder,
-        content.slice(template.start, template.end),
-        context,
-        template.start,
-      );
-    }
-  }
+  forEachTemplate(tree, filePath, (template, offset) =>
+    convertTemplate(recorder, template, context, offset),
+  );
   if (isImportedFromPackage(source, 'SkyPageSummaryModule', '@skyux/layout')) {
     swapImportedClass(recorder, filePath, source, [
       {

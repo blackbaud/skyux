@@ -1,4 +1,4 @@
-import { Path, dirname, join, normalize } from '@angular-devkit/core';
+import { Path } from '@angular-devkit/core';
 import {
   Rule,
   SchematicContext,
@@ -22,6 +22,7 @@ import {
   ElementWithLocation,
   SwapAttributeCallback,
   SwapTagCallback,
+  forEachTemplate,
   getAttributeValueText,
   getElementsByTagName,
   hasAncestorTag,
@@ -31,8 +32,7 @@ import {
 } from '../../utility/template';
 import {
   addSymbolToClassMetadata,
-  getInlineTemplates,
-  getTemplateUrls,
+  getTemplatePaths,
   isImportedFromPackage,
   isSymbolInClassMetadataFieldArray,
   parseSourceFile,
@@ -664,28 +664,16 @@ function convertTypescriptTemplates(
   context: SchematicContext,
 ): TsFileEvidence | undefined {
   const source = parseSourceFile(tree, filePath);
-  const templates = getInlineTemplates(source);
   const inline = emptyResult();
-  if (templates.length > 0) {
-    const content = tree.readText(filePath);
-    const recorder = tree.beginUpdate(filePath);
-    for (const template of templates) {
-      addResults(
-        inline,
-        convertTemplate(
-          recorder,
-          content.slice(template.start, template.end),
-          context,
-          template.start,
-          content[template.start - 1],
-        ),
-      );
-    }
-    tree.commitUpdate(recorder);
-  }
-  const templateUrls = getTemplateUrls(source).map((url) =>
-    join(dirname(normalize(filePath)), url),
+  const recorder = tree.beginUpdate(filePath);
+  forEachTemplate(tree, filePath, (template, offset, quote) =>
+    addResults(
+      inline,
+      convertTemplate(recorder, template, context, offset, quote),
+    ),
   );
+  tree.commitUpdate(recorder);
+  const templateUrls = getTemplatePaths(source, filePath);
   if (templateUrls.length === 0 && !hasEvidence(inline)) {
     return undefined;
   }

@@ -1,7 +1,9 @@
-import { UpdateRecorder } from '@angular-devkit/schematics';
+import { Tree, UpdateRecorder } from '@angular-devkit/schematics';
 
 import type { DefaultTreeAdapterTypes, Token } from 'parse5';
 import { parseFragment } from 'parse5';
+
+import { getInlineTemplates, parseSourceFile } from './typescript/ng-ast';
 
 export type ElementWithLocation = DefaultTreeAdapterTypes.Element & {
   sourceCodeLocation: Required<Token.ElementLocation>;
@@ -84,6 +86,31 @@ export function parseTemplate(template: string): ParentNode {
   }) as ParentNode;
 }
 
+/**
+ * Calls `callback` with each template in the file. An `.html` file is one
+ * template at offset 0. Any other file is parsed as TypeScript, and each
+ * inline template is passed with its offset in the file and the quote
+ * character that delimits it.
+ */
+export function forEachTemplate(
+  tree: Tree,
+  filePath: string,
+  callback: (template: string, offset: number, quote: string) => void,
+): void {
+  const content = tree.readText(filePath);
+
+  if (filePath.endsWith('.html')) {
+    callback(content, 0, '');
+    return;
+  }
+
+  for (const { start, end } of getInlineTemplates(
+    parseSourceFile(tree, filePath),
+  )) {
+    callback(content.slice(start, end), start, content[start - 1]);
+  }
+}
+
 export function swapTags<T extends string>(
   content: string,
   recorder: UpdateRecorder,
@@ -153,6 +180,64 @@ export function getAttributeValueText<T extends string>(
       attribute.length,
     node.sourceCodeLocation.attrs[attribute.toLowerCase()].endOffset,
   );
+}
+
+// parse5 lowercases attribute names.
+export function getAttributeValue(
+  node: ElementWithLocation,
+  attribute: string,
+): string | undefined {
+  return node.attrs.find((attr) => attr.name === attribute.toLowerCase())
+    ?.value;
+}
+
+/**
+ * Removes the attribute and the whitespace before it.
+ */
+export function removeAttribute(
+  recorder: UpdateRecorder,
+  content: string,
+  offset: number,
+  node: ElementWithLocation,
+  attribute: string,
+): void {
+  const location = node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+
+  let start = location.startOffset;
+  while (/\s/.test(content.charAt(start - 1))) {
+    start--;
+  }
+
+  recorder.remove(offset + start, location.endOffset - start);
+}
+
+export function replaceAttribute(
+  recorder: UpdateRecorder,
+  offset: number,
+  node: ElementWithLocation,
+  attribute: string,
+  replacement: string,
+): void {
+  const location = node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+
+  recorder.remove(
+    offset + location.startOffset,
+    location.endOffset - location.startOffset,
+  );
+  recorder.insertLeft(offset + location.startOffset, replacement);
+}
+
+/**
+ * Replaces the tag or attribute name `oldName` that starts at `position`.
+ */
+export function replaceName(
+  recorder: UpdateRecorder,
+  position: number,
+  oldName: string,
+  name: string,
+): void {
+  recorder.remove(position, oldName.length);
+  recorder.insertLeft(position, name);
 }
 
 /**

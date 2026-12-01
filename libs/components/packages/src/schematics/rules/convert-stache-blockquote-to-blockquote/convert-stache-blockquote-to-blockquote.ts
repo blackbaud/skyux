@@ -9,11 +9,15 @@ import {
   swapPackageDependency,
 } from '../../utility/dependencies';
 import { logOnce } from '../../utility/log-once';
-import { getElementsByTagName, parseTemplate } from '../../utility/template';
-import { hasUnconvertibleUsage } from '../../utility/typescript/has-unconvertible-usage';
+import {
+  forEachTemplate,
+  getElementsByTagName,
+  parseTemplate,
+  replaceName,
+} from '../../utility/template';
+import { findModuleUsage } from '../../utility/typescript/find-module-usage';
 import { isModuleUsedByFile } from '../../utility/typescript/is-module-used-by-file';
 import {
-  getInlineTemplates,
   getLocalImportName,
   isImportedFromPackage,
   parseSourceFile,
@@ -139,39 +143,32 @@ function renameTags(
   )) {
     const { startTag, endTag } = element.sourceCodeLocation;
 
-    recorder.remove(offset + startTag.startOffset + 1, STACHE_TAG.length);
-    recorder.insertLeft(offset + startTag.startOffset + 1, SKYUX_TAG);
+    replaceName(
+      recorder,
+      offset + startTag.startOffset + 1,
+      STACHE_TAG,
+      SKYUX_TAG,
+    );
 
     if (endTag) {
-      recorder.remove(offset + endTag.startOffset + 2, STACHE_TAG.length);
-      recorder.insertLeft(offset + endTag.startOffset + 2, SKYUX_TAG);
+      replaceName(
+        recorder,
+        offset + endTag.startOffset + 2,
+        STACHE_TAG,
+        SKYUX_TAG,
+      );
     }
   }
 }
 
 function renameTemplateTags(tree: Tree, filePath: string): void {
-  const content = tree.readText(filePath);
   const recorder = tree.beginUpdate(filePath);
 
-  if (filePath.endsWith('.html')) {
-    renameTags(recorder, content, 0);
-  } else {
-    for (const template of getInlineTemplates(
-      parseSourceFile(tree, filePath),
-    )) {
-      renameTags(
-        recorder,
-        content.slice(template.start, template.end),
-        template.start,
-      );
-    }
-  }
+  forEachTemplate(tree, filePath, (template, offset) =>
+    renameTags(recorder, template, offset),
+  );
 
   tree.commitUpdate(recorder);
-}
-
-function isTypescriptFile(filePath: string): boolean {
-  return filePath.endsWith('.ts') && !filePath.endsWith('.d.ts');
 }
 
 /**
@@ -182,37 +179,14 @@ function isTypescriptFile(filePath: string): boolean {
  */
 export function convertStacheBlockquoteToBlockquote(projectPath: string): Rule {
   return async (tree, context) => {
-    const templateFiles: string[] = [];
-    const filesToConvert: string[] = [];
-    const unconvertibleFiles: string[] = [];
-
-    visitProjectFiles(tree, projectPath, (filePath) => {
-      if (!isTypescriptFile(filePath) && !filePath.endsWith('.html')) {
-        return;
-      }
-
-      const content = tree.readText(filePath);
-
-      if (content.includes(`<${STACHE_TAG}`)) {
-        templateFiles.push(filePath);
-      }
-
-      if (filePath.endsWith('.html') || !content.includes(STACHE_PACKAGE)) {
-        return;
-      }
-
-      const source = parseSourceFile(tree, filePath);
-
-      if (hasUnconvertibleUsage(source, STACHE_PACKAGE, STACHE_CLASS_NAMES)) {
-        unconvertibleFiles.push(filePath);
-      } else if (
-        STACHE_CLASS_NAMES.some((className) =>
-          isImportedFromPackage(source, className, STACHE_PACKAGE),
-        )
-      ) {
-        filesToConvert.push(filePath);
-      }
-    });
+    const { templateFiles, filesToConvert, unconvertibleFiles } =
+      findModuleUsage(
+        tree,
+        projectPath,
+        STACHE_PACKAGE,
+        STACHE_CLASS_NAMES,
+        STACHE_TAG,
+      );
 
     // A project that never renders a Stache blockquote has nothing to
     // convert, so a project that only lists `StacheModule` is left alone.
