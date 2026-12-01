@@ -182,7 +182,51 @@ describe('Copy to clipboard button', () => {
     expect(() => tick(3000)).not.toThrow();
   }));
 
+  it('should keep a failure open when an earlier copy in the same burst succeeded', fakeAsync(() => {
+    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
+      () =>
+        writeTextSpy.calls.count() === 1
+          ? Promise.resolve()
+          : Promise.reject(new DOMException('Denied', 'NotAllowedError')),
+    );
+    fixture.detectChanges();
+
+    getButton().click();
+    getButton().click();
+    detectChangesFakeAsync();
+    tick(3000);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toHaveCssClass('sky-popover-danger');
+    expect(getPopoverText()).toEqual([
+      'Copy to clipboard failed.',
+      'Try copying the text manually.',
+    ]);
+
+    flush();
+  }));
+
   describe('a11y', () => {
+    it('should be accessible while a failure message is showing', async () => {
+      spyOn(navigator.clipboard, 'writeText').and.rejectWith(
+        new DOMException('Denied', 'NotAllowedError'),
+      );
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      getButton().click();
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(getPopoverText()).toEqual([
+        'Copy to clipboard failed.',
+        'Try copying the text manually.',
+      ]);
+      await expectAsync(document.body).toBeAccessible({
+        rules: { region: { enabled: false } },
+      });
+    });
+
     it('should be accessible before text is copied', async () => {
       fixture.detectChanges();
       await fixture.whenStable();

@@ -118,7 +118,11 @@ export class SkyCopyToClipboardButton {
       () => {
         this.popoverMessageStream.next({ type: SkyPopoverMessageType.Open });
 
-        if (!copyFailed) {
+        // Copies started close together can show results back to back, so
+        // only the latest result decides whether the popover closes itself.
+        this.#clearAutoClose();
+
+        if (!this.copyFailed()) {
           this.#autoCloseTimeout = this.#windowRef.nativeWindow.setTimeout(
             () => {
               this.popoverMessageStream.next({

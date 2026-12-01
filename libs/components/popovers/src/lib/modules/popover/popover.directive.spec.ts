@@ -530,15 +530,28 @@ describe('Popover directive', () => {
       detectChangesFakeAsync();
 
       const button = getCallerElement();
+      const pointerId = button?.nextElementSibling?.id;
 
-      expect(button?.getAttribute('aria-controls')).toEqual(
-        button?.nextElementSibling?.id ?? null,
-      );
+      expect(pointerId).toBeTruthy();
+      expect(button?.getAttribute('aria-controls')).toEqual(pointerId);
 
       fixture.componentInstance.skyPopover.set(undefined);
       detectChangesFakeAsync();
 
       expect(button?.hasAttribute('aria-controls')).toBeFalse();
+    }));
+
+    it('should keep an aria-controls attribute it did not add when the popover is removed', fakeAsync(() => {
+      fixture.componentInstance.trigger = 'mouseenter';
+      detectChangesFakeAsync();
+
+      const button = getCallerElement();
+      button?.setAttribute('aria-controls', 'app-panel');
+
+      fixture.componentInstance.skyPopover.set(undefined);
+      detectChangesFakeAsync();
+
+      expect(button?.getAttribute('aria-controls')).toEqual('app-panel');
     }));
   });
 

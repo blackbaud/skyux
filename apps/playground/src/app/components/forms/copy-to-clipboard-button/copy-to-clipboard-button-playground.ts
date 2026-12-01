@@ -13,8 +13,14 @@ export default class CopyToClipboardButtonPlayground {
   protected readonly url = 'https://app.blackbaud.com/oauth/authorize';
   protected readonly clientId = 'cb273b14-cfa8-4420-b9aa-4952c4ce030a';
 
-  protected failNextCopies(): void {
-    navigator.clipboard.writeText = (): Promise<void> =>
-      Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+  protected failNextCopy(): void {
+    const clipboard = navigator.clipboard;
+
+    // Fails one copy, then restores the real clipboard.
+    clipboard.writeText = (): Promise<void> => {
+      delete (clipboard as Partial<Clipboard>).writeText;
+
+      return Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+    };
   }
 }

@@ -42,12 +42,14 @@ export class SkyPopoverSRPointerService implements OnDestroy {
   }
 
   public destroySRPointerEl(): void {
-    this.#srPointerEl?.remove();
-    this.#srPointerEl = undefined;
-    this.#renderer.removeAttribute(
-      this.#hostEl?.nativeElement,
-      'aria-controls',
-    );
+    if (this.#srPointerEl) {
+      this.#srPointerEl.remove();
+      this.#srPointerEl = undefined;
+      this.#renderer.removeAttribute(
+        this.#hostEl?.nativeElement,
+        'aria-controls',
+      );
+    }
   }
 
   public updateAriaAttributes(options: {
