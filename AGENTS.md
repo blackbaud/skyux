@@ -163,11 +163,9 @@ what you find **before** handing it over:
 ### Before a pull request is ready for review (required)
 
 A reviewer with a fresh context must review every change before its pull
-request is ready for review: before you open a non-draft PR, or mark a draft
-ready. Follow the [pre-review](.github/skills/pre-review/SKILL.md) skill. A
-reviewer that sees only the branch reviews it, you fix or decline each finding,
-and the result goes in the PR description's Pre-review section. The
-`Pre-review` check fails a ready PR without that section.
+request is ready for review. Follow the
+[pre-review](.github/skills/pre-review/SKILL.md) skill; the `Pre-review` check
+enforces it.
 
 ## Public API Discipline (blocking)
 

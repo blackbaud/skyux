@@ -1,6 +1,5 @@
-# AGENTS.md requires a fresh-context review before a pull request is ready for
-# review. This check confirms the PR description records one; the pre-review
-# skill (.github/skills/pre-review/SKILL.md) writes the section it looks for.
+# Enforces the pre-review requirement in AGENTS.md by checking for the PR
+# description section that .github/skills/pre-review/SKILL.md defines.
 #
 # `pull_request_target` runs the base branch's copy of this workflow, so a PR
 # cannot edit the check to pass itself. Nothing is checked out.
@@ -21,7 +20,7 @@ jobs:
     runs-on: ubuntu-slim
     permissions: {}
     steps:
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request;

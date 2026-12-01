@@ -10,15 +10,18 @@ open a non-draft PR, or mark a draft ready. The `Pre-review` check fails any
 ready PR whose description lacks the section this skill writes.
 
 You are the author. The reviewer is someone else: a reviewer with a fresh
-context that sees only the branch, never your conversation, your plan, or your
-reasons. Your job is to fix what it finds, or decline a finding with a reason
-the human reviewer can judge.
+context that sees only the branch and its draft PR, never your conversation,
+your plan, or your reasons. Your job is to fix what it finds, or decline a
+finding with a reason the human reviewer can judge.
 
 ## Procedure
 
-1. **Finish the change.** Complete "Before you declare the task complete" in
-   AGENTS.md, then commit everything. The reviewer reviews the current branch,
-   and the Pre-review section names the commit it reviewed.
+1. **Finish the change and open a draft PR.** Complete "Before you declare the
+   task complete" in AGENTS.md, commit everything, push, and open the PR as a
+   draft (or update the draft you already have). Its title and description are
+   the task the reviewer checks against, and the place for explanations the
+   blocking checks accept, such as why a file has no test or why a new
+   dependency is needed.
 
 2. **Start a reviewer with a fresh context.** Give it this prompt and nothing
    else: `Review the current branch.` Never add a summary of the change, its
@@ -38,24 +41,25 @@ the human reviewer can judge.
 
    A blocking-check FAIL cannot be declined. Fix it, or, where that check
    accepts an explanation in the PR description (a missing test, a new
-   dependency), add the explanation the check names.
+   dependency), add the explanation the check names to the draft's
+   description.
 
 4. **Never reply to the reviewer.** Arguing with a reviewer that can be
    persuaded turns its approval into agreement with you. Your fixes go in
    commits; your reasons go in the declined list.
 
-5. **Repeat with a new reviewer** (step 2) after committing fixes. Stop when
-   the latest round has no blocking-check FAIL and every finding in it is one
-   you already declined, or after three rounds. A later reviewer may raise a
-   declined finding again; keep your earlier reason unless the new report
-   changes it.
+5. **Repeat with a new reviewer** (step 2) after committing and pushing
+   fixes. Stop when the latest round has no blocking-check FAIL and every
+   finding in it is one you already declined, or after three rounds. A later
+   reviewer may raise a declined finding again; keep your earlier reason unless
+   the new report changes it.
    - If a blocking-check FAIL remains after round three, stop. Do not mark the
      PR ready. Report the failure to the person you are working with.
    - If round three produced fixes, they were not re-reviewed. Say so in the
      review line.
 
 6. **Write the Pre-review section** at the end of the PR description, in the
-   format below, then open the PR, or mark the draft ready for review.
+   format below, then mark the draft ready for review.
 
 ## Pre-review Section Format
 
@@ -68,10 +72,6 @@ after it, either `Reviewed` followed by a commit SHA in backticks, or
 
 Reviewed `<sha of the commit the last round reviewed>` with a fresh context ·
 <n> rounds · <verdict from the last report>
-
-**Design pass:**
-
-- <the design pass lines from the last report>
 
 **Declined:**
 
