@@ -30,36 +30,36 @@ import { SkyChartPieHarness } from './chart-pie-harness';
 class TestComponent {}
 
 describe('Chart pie harness', () => {
-  async function setupTest(options: {
-    dataSkyId: string;
-  }): Promise<{ harness: SkyChartPieHarness }> {
+  async function setupTest(
+    dataSkyId: string,
+  ): Promise<{ harness: SkyChartPieHarness }> {
     const fixture = TestBed.createComponent(TestComponent);
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const harness = await loader.getHarness(
-      SkyChartPieHarness.with({ dataSkyId: options.dataSkyId }),
+      SkyChartPieHarness.with({ dataSkyId }),
     );
 
     return { harness };
   }
 
   it('should throw when no pie chart matches the filters', async () => {
-    await expectAsync(setupTest({ dataSkyId: 'no-such-chart' })).toBeRejected();
+    await expectAsync(setupTest('no-such-chart')).toBeRejected();
   });
 
   it('should indicate the plot is rendered', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
 
     await expectAsync(harness.isChartRendered()).toBeResolvedTo(true);
   });
 
   it('should indicate the plot is not rendered', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'empty-chart' });
+    const { harness } = await setupTest('empty-chart');
 
     await expectAsync(harness.isChartRendered()).toBeResolvedTo(false);
   });
 
   it('should get a legend item per slice', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
     const items = await harness.getLegendItems();
 
     await expectAsync(
@@ -68,7 +68,7 @@ describe('Chart pie harness', () => {
   });
 
   it('should get the legend items that match the filters', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
 
     const items = await harness.getLegendItems({ labelText: 'South' });
 
@@ -78,14 +78,14 @@ describe('Chart pie harness', () => {
   });
 
   it('should get a legend item by its label text', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
     const item = await harness.getLegendItem({ labelText: 'South' });
 
     await expectAsync(item.getLabelText()).toBeResolvedTo('South');
   });
 
   it('should throw when no legend item matches the filters', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
 
     await expectAsync(
       harness.getLegendItem({ labelText: 'no-such-slice' }),
@@ -93,7 +93,7 @@ describe('Chart pie harness', () => {
   });
 
   it('should get the data points', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
     const dataPoints = await harness.getDataPoints();
 
     await expectAsync(
@@ -102,7 +102,7 @@ describe('Chart pie harness', () => {
   });
 
   it('should get the data points that match the filters', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
 
     const dataPoints = await harness.getDataPoints({ category: 'South' });
 
@@ -112,14 +112,14 @@ describe('Chart pie harness', () => {
   });
 
   it('should get a data point by its category', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
     const dataPoint = await harness.getDataPoint({ category: 'South' });
 
     await expectAsync(dataPoint.getCategory()).toBeResolvedTo('South');
   });
 
   it('should throw when no data point matches the filters', async () => {
-    const { harness } = await setupTest({ dataSkyId: 'complete-chart' });
+    const { harness } = await setupTest('complete-chart');
 
     await expectAsync(
       harness.getDataPoint({ category: 'no-such-slice' }),

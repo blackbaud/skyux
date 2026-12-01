@@ -290,10 +290,11 @@ export function createDataPointPlugin(callbacks: {
         return;
       }
 
-      const element = focusedChart.getDatasetMeta(dataPoint.datasetIndex).data[
-        dataPoint.index
-      ];
-      const bounds = getElementGeometry(element);
+      const bounds = getElementGeometry(
+        focusedChart.getDatasetMeta(dataPoint.datasetIndex).data[
+          dataPoint.index
+        ],
+      );
 
       const position = {
         x: bounds.left + bounds.width / 2,
