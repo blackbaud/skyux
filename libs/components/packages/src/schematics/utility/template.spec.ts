@@ -328,14 +328,18 @@ describe('template', () => {
     ).toBe(`<div id="a" inset></div>`);
   });
 
-  it('should leave an element without the attribute unchanged', () => {
-    const template = `<div id="a"></div>`;
-
-    expect(
-      editElement(template, 'div', (recorder, element) => {
-        removeAttribute(recorder, template, 0, element, 'fooBar');
-        replaceAttribute(recorder, 0, element, '[fooBar]', 'inset');
-      }),
-    ).toBe(template);
-  });
+  it.each([
+    ['other attributes', `<div id="a"></div>`],
+    ['no attributes', `<div></div>`],
+  ])(
+    'should leave an element with %s unchanged when it lacks the attribute',
+    (_description, template) => {
+      expect(
+        editElement(template, 'div', (recorder, element) => {
+          removeAttribute(recorder, template, 0, element, 'fooBar');
+          replaceAttribute(recorder, 0, element, '[fooBar]', 'inset');
+        }),
+      ).toBe(template);
+    },
+  );
 });

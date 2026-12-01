@@ -195,7 +195,7 @@ export function removeAttribute(
   attribute: string,
 ): void {
   const location: Token.Location | undefined =
-    node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+    node.sourceCodeLocation.attrs?.[attribute.toLowerCase()];
 
   if (!location) {
     return;
@@ -220,7 +220,7 @@ export function replaceAttribute(
   replacement: string,
 ): void {
   const location: Token.Location | undefined =
-    node.sourceCodeLocation.attrs[attribute.toLowerCase()];
+    node.sourceCodeLocation.attrs?.[attribute.toLowerCase()];
 
   if (!location) {
     return;
