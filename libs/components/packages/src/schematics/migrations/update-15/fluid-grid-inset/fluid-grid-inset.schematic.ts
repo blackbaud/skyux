@@ -10,13 +10,12 @@ import type { DefaultTreeAdapterTypes } from 'parse5';
 
 import {
   ElementWithLocation,
+  forEachTemplate,
   isParentNode,
   parseTemplate,
+  removeAttribute,
+  replaceAttribute,
 } from '../../../utility/template';
-import {
-  getInlineTemplates,
-  parseSourceFile,
-} from '../../../utility/typescript/ng-ast';
 import { visitProjectFiles } from '../../../utility/visit-project-files';
 
 // parse5 lowercases attribute names.
@@ -50,40 +49,6 @@ function isElement(
 
 function isFluidGrid(node: ElementWithLocation): boolean {
   return node.tagName.toLowerCase() === 'sky-fluid-grid';
-}
-
-function removeAttribute(
-  node: ElementWithLocation,
-  attributeName: string,
-  content: string,
-  offset: number,
-  recorder: UpdateRecorder,
-): void {
-  const location = node.sourceCodeLocation.attrs[attributeName];
-
-  // Also remove the whitespace preceding the attribute.
-  let start = location.startOffset;
-  while (/\s/.test(content.charAt(start - 1))) {
-    start--;
-  }
-
-  recorder.remove(offset + start, location.endOffset - start);
-}
-
-function replaceAttribute(
-  node: ElementWithLocation,
-  attributeName: string,
-  replacement: string,
-  offset: number,
-  recorder: UpdateRecorder,
-): void {
-  const location = node.sourceCodeLocation.attrs[attributeName];
-
-  recorder.remove(
-    offset + location.startOffset,
-    location.endOffset - location.startOffset,
-  );
-  recorder.insertLeft(offset + location.startOffset, replacement);
 }
 
 /**
@@ -132,9 +97,9 @@ function migrateFluidGrid(
 
   if (staticAttr) {
     if (staticAttr.value.trim() === '') {
-      replaceAttribute(node, STATIC_ATTRIBUTE, 'inset', offset, recorder);
+      replaceAttribute(recorder, offset, node, STATIC_ATTRIBUTE, 'inset');
     } else {
-      removeAttribute(node, STATIC_ATTRIBUTE, content, offset, recorder);
+      removeAttribute(recorder, content, offset, node, STATIC_ATTRIBUTE);
     }
   }
 
@@ -142,16 +107,16 @@ function migrateFluidGrid(
     const attributeName = boundAttr.name;
     const value = boundAttr.value.trim();
     if (value === 'true') {
-      removeAttribute(node, attributeName, content, offset, recorder);
+      removeAttribute(recorder, content, offset, node, attributeName);
     } else if (value === 'false') {
-      replaceAttribute(node, attributeName, 'inset', offset, recorder);
+      replaceAttribute(recorder, offset, node, attributeName, 'inset');
     } else {
       replaceAttribute(
+        recorder,
+        offset,
         node,
         attributeName,
         `[inset]=${quoteAttributeValue(`!(${value})`)}`,
-        offset,
-        recorder,
       );
     }
   }
@@ -211,19 +176,9 @@ async function updateSourceFiles(
 
         const recorder = tree.beginUpdate(filePath);
 
-        if (filePath.endsWith('.html')) {
-          notConfiguredCount += migrateTemplate(content, 0, recorder);
-        } else {
-          const templates = getInlineTemplates(parseSourceFile(tree, filePath));
-
-          templates.forEach((template) => {
-            notConfiguredCount += migrateTemplate(
-              content.substring(template.start, template.end),
-              template.start,
-              recorder,
-            );
-          });
-        }
+        forEachTemplate(tree, filePath, (template, offset) => {
+          notConfiguredCount += migrateTemplate(template, offset, recorder);
+        });
 
         tree.commitUpdate(recorder);
       }
