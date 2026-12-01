@@ -59,8 +59,9 @@
         class="sky-margin-stacked-lg"
         headerHidden
         languageType="typescript"
+        skyDocsTypeAnchorLinks
         [code]="def | skyDocsFunctionSignature"
-        [skyDocsTypeAnchorLinks]="[def.name]"
+        [skyDocsTypeAnchorLinksIgnore]="[def.name]"
       />
       @let parametersValue = parameters();
       @if (parametersValue && parametersValue.length > 0) {
@@ -92,8 +93,9 @@
         class="sky-margin-stacked-lg"
         headerHidden
         languageType="typescript"
+        skyDocsTypeAnchorLinks
         [code]="def | skyDocsTypeAliasSignature"
-        [skyDocsTypeAnchorLinks]="[def.name]"
+        [skyDocsTypeAnchorLinksIgnore]="[def.name]"
       />
     }
     @default {

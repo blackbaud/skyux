@@ -8,7 +8,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { SkyCodeBlock } from '@skyux/code';
-import { SkyAppWindowRef, SkyLogService } from '@skyux/core';
 
 import { SkyDocsTypeDefinitionAnchorIdsService } from './type-anchor-ids.service';
 
@@ -27,14 +26,12 @@ export class SkyDocsTypeAnchorLinks {
   readonly #anchorSvc = inject(SkyDocsTypeDefinitionAnchorIdsService);
   readonly #codeBlock = inject(SkyCodeBlock);
   readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  readonly #logSvc = inject(SkyLogService);
   readonly #queryParams = toSignal(inject(ActivatedRoute).queryParams);
-  readonly #windowRef = inject(SkyAppWindowRef);
 
   /**
    * Type names to leave unlinked, such as the name of the type being defined.
    */
-  public readonly skyDocsTypeAnchorLinks = input<string[]>([]);
+  public readonly skyDocsTypeAnchorLinksIgnore = input.required<string[]>();
 
   constructor() {
     afterRenderEffect(() => {
@@ -43,7 +40,7 @@ export class SkyDocsTypeAnchorLinks {
       this.#codeBlock.code();
       this.#queryParams();
 
-      this.#addLinks(this.skyDocsTypeAnchorLinks());
+      this.#addLinks(this.skyDocsTypeAnchorLinksIgnore());
     });
   }
 
@@ -84,26 +81,15 @@ export class SkyDocsTypeAnchorLinks {
         continue;
       }
 
-      const anchorId = this.#anchorSvc.getAnchorId(typeName);
+      const href = this.#anchorSvc.getAnchorHref(typeName, text);
 
-      if (!anchorId) {
-        // Usually means the type's docsId isn't in this documentation group.
-        if (typeName.startsWith('Sky')) {
-          this.#logSvc.error(
-            'The following type is referenced on the page but its docsId is not included in this documentation group. ' +
-              `(parsing: "${text}")\n` +
-              `[[ ${typeName} ]]`,
-          );
-        }
-
+      if (!href) {
         continue;
       }
 
       const link = document.createElement('a');
       link.className = 'sky-docs-codespan-anchor';
-      link.href =
-        this.#windowRef.nativeWindow.location.href.split('#')[0] +
-        `#${anchorId}`;
+      link.href = href;
       link.textContent = typeName;
 
       fragment.append(text.slice(lastIndex, match.index), link);

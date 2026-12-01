@@ -8,8 +8,6 @@ import { type SkyCodeBlockLanguageType } from '@skyux/code';
 export const CODE_BLOCK_LANGUAGE_TYPES = {
   css: 'css',
   html: 'html',
-  javascript: 'javascript',
-  js: 'javascript',
   markup: 'html',
   scss: 'css',
   ts: 'typescript',
