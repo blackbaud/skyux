@@ -1,25 +1,25 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyCopyToClipboardButtonHarness } from '@skyux/forms/testing';
+import { SkyCopyToClipboardHarness } from '@skyux/forms/testing';
 
-import { FormsCopyToClipboardButtonBesideValuesExample } from './example';
+import { FormsCopyToClipboardBesideValuesExample } from './example';
 
 describe('Copy to clipboard buttons beside values example', () => {
   async function setupTest(dataSkyId: string): Promise<{
-    copyButtonHarness: SkyCopyToClipboardButtonHarness;
+    copyButtonHarness: SkyCopyToClipboardHarness;
   }> {
     TestBed.configureTestingModule({
       providers: [provideNoopSkyAnimations()],
     });
 
     const fixture = TestBed.createComponent(
-      FormsCopyToClipboardButtonBesideValuesExample,
+      FormsCopyToClipboardBesideValuesExample,
     );
     const loader = TestbedHarnessEnvironment.loader(fixture);
 
     const copyButtonHarness = await loader.getHarness(
-      SkyCopyToClipboardButtonHarness.with({ dataSkyId }),
+      SkyCopyToClipboardHarness.with({ dataSkyId }),
     );
 
     return { copyButtonHarness };

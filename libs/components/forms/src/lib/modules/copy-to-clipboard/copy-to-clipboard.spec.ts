@@ -8,21 +8,19 @@ import {
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLiveAnnouncerService, provideNoopSkyAnimations } from '@skyux/core';
 
-import { CopyToClipboardButtonFixtureComponent } from './fixtures/copy-to-clipboard-button.component.fixture';
+import { CopyToClipboardFixtureComponent } from './fixtures/copy-to-clipboard.component.fixture';
 
-describe('Copy to clipboard button', () => {
-  let fixture: ComponentFixture<CopyToClipboardButtonFixtureComponent>;
+describe('Copy to clipboard', () => {
+  let fixture: ComponentFixture<CopyToClipboardFixtureComponent>;
   let announceSpy: jasmine.Spy;
 
   function getButton(): HTMLButtonElement {
-    return fixture.nativeElement.querySelector(
-      'sky-copy-to-clipboard-button button',
-    );
+    return fixture.nativeElement.querySelector('sky-copy-to-clipboard button');
   }
 
   function getButtonHost(): HTMLElement {
     return fixture.nativeElement.querySelector(
-      'sky-copy-to-clipboard-button sky-button',
+      'sky-copy-to-clipboard sky-button',
     );
   }
 
@@ -64,7 +62,7 @@ describe('Copy to clipboard button', () => {
     });
 
     announceSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'announce');
-    fixture = TestBed.createComponent(CopyToClipboardButtonFixtureComponent);
+    fixture = TestBed.createComponent(CopyToClipboardFixtureComponent);
   });
 
   afterEach(() => {

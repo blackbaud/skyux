@@ -1,15 +1,15 @@
 import { Component, DestroyRef, inject } from '@angular/core';
 import { SkyCode } from '@skyux/code';
-import { SkyCopyToClipboardButton } from '@skyux/forms';
+import { SkyCopyToClipboard } from '@skyux/forms';
 import { SkyBoxModule } from '@skyux/layout';
 import { SkyPageModule } from '@skyux/pages';
 
 @Component({
-  imports: [SkyBoxModule, SkyCode, SkyCopyToClipboardButton, SkyPageModule],
-  selector: 'app-copy-to-clipboard-button',
-  templateUrl: './copy-to-clipboard-button-playground.html',
+  imports: [SkyBoxModule, SkyCode, SkyCopyToClipboard, SkyPageModule],
+  selector: 'app-copy-to-clipboard',
+  templateUrl: './copy-to-clipboard-playground.html',
 })
-export default class CopyToClipboardButtonPlayground {
+export default class CopyToClipboardPlayground {
   protected readonly url = 'https://www.example.com/events/annual-gala';
   protected readonly confirmationCode = 'GALA-2026-0412';
 

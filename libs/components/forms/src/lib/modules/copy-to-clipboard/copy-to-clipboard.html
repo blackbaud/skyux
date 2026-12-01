@@ -3,7 +3,7 @@
   iconName="clipboard-multiple"
   labelHidden
   [labelText]="
-    labelText() || ('skyux_copy_to_clipboard_button_label' | skyLibResources)
+    labelText() || ('skyux_copy_to_clipboard_label' | skyLibResources)
   "
   [skyPopover]="popoverAttached() ? resultPopover : undefined"
   [skyPopoverMessageStream]="popoverMessageStream"
@@ -16,12 +16,12 @@
 >
   @if (copyFailed()) {
     <div class="sky-theme-margin-bottom-l">
-      {{ 'skyux_copy_to_clipboard_button_failure' | skyLibResources }}
+      {{ 'skyux_copy_to_clipboard_failure' | skyLibResources }}
     </div>
     <div>
-      {{ 'skyux_copy_to_clipboard_button_failure_hint' | skyLibResources }}
+      {{ 'skyux_copy_to_clipboard_failure_hint' | skyLibResources }}
     </div>
   } @else {
-    {{ 'skyux_copy_to_clipboard_button_success' | skyLibResources }}
+    {{ 'skyux_copy_to_clipboard_success' | skyLibResources }}
   }
 </sky-popover>

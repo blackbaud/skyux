@@ -4,7 +4,7 @@
       <sky-box-content>
         <p>
           <span>{{ url }}</span>
-          <sky-copy-to-clipboard-button
+          <sky-copy-to-clipboard
             class="sky-theme-margin-left-xs"
             labelText="Copy URL"
             [copyText]="url"
@@ -12,7 +12,7 @@
         </p>
         <p>
           <sky-code>{{ confirmationCode }}</sky-code>
-          <sky-copy-to-clipboard-button
+          <sky-copy-to-clipboard
             class="sky-theme-margin-left-xs"
             labelText="Copy confirmation code"
             [copyText]="confirmationCode"
@@ -34,7 +34,7 @@
         </p>
         <p>
           <span>Default label</span>
-          <sky-copy-to-clipboard-button
+          <sky-copy-to-clipboard
             class="sky-theme-margin-left-xs"
             copyText="Default label"
           />

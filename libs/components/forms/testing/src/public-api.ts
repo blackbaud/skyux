@@ -49,5 +49,5 @@ export { SkyToggleSwitchHarnessFilters } from './modules/toggle-switch/toggle-sw
 export { SkyButtonHarness } from './modules/button/button-harness';
 export { SkyButtonHarnessFilters } from './modules/button/button-harness-filters';
 
-export { SkyCopyToClipboardButtonHarness } from './modules/copy-to-clipboard-button/copy-to-clipboard-button-harness';
-export { SkyCopyToClipboardButtonHarnessFilters } from './modules/copy-to-clipboard-button/copy-to-clipboard-button-harness-filters';
+export { SkyCopyToClipboardHarness } from './modules/copy-to-clipboard/copy-to-clipboard-harness';
+export { SkyCopyToClipboardHarnessFilters } from './modules/copy-to-clipboard/copy-to-clipboard-harness-filters';

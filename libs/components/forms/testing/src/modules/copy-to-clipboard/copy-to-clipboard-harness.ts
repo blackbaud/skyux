@@ -4,29 +4,29 @@ import { SkyPopoverHarness } from '@skyux/popovers/testing';
 
 import { SkyButtonHarness } from '../button/button-harness';
 
-import { SkyCopyToClipboardButtonHarnessFilters } from './copy-to-clipboard-button-harness-filters';
+import { SkyCopyToClipboardHarnessFilters } from './copy-to-clipboard-harness-filters';
 
 /**
- * Harness for interacting with a copy to clipboard button component in tests.
+ * Harness for interacting with a copy to clipboard component in tests.
  * @preview
  */
-export class SkyCopyToClipboardButtonHarness extends SkyComponentHarness {
+export class SkyCopyToClipboardHarness extends SkyComponentHarness {
   /**
    * @internal
    */
-  public static hostSelector = 'sky-copy-to-clipboard-button';
+  public static hostSelector = 'sky-copy-to-clipboard';
 
   #getButton = this.locatorFor(SkyButtonHarness);
   #getResultPopover = this.locatorFor(SkyPopoverHarness);
 
   /**
    * Gets a `HarnessPredicate` that can be used to search for a
-   * `SkyCopyToClipboardButtonHarness` that meets certain criteria.
+   * `SkyCopyToClipboardHarness` that meets certain criteria.
    */
   public static with(
-    filters: SkyCopyToClipboardButtonHarnessFilters,
-  ): HarnessPredicate<SkyCopyToClipboardButtonHarness> {
-    return SkyCopyToClipboardButtonHarness.getDataSkyIdPredicate(filters);
+    filters: SkyCopyToClipboardHarnessFilters,
+  ): HarnessPredicate<SkyCopyToClipboardHarness> {
+    return SkyCopyToClipboardHarness.getDataSkyIdPredicate(filters);
   }
 
   /**

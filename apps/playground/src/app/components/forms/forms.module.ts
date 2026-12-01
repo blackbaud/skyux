@@ -10,11 +10,11 @@ const routes: Routes = [
       ),
   },
   {
-    path: 'copy-to-clipboard-button',
+    path: 'copy-to-clipboard',
     loadComponent: () =>
-      import('./copy-to-clipboard-button/copy-to-clipboard-button-playground'),
+      import('./copy-to-clipboard/copy-to-clipboard-playground'),
     data: {
-      name: 'Copy to clipboard button',
+      name: 'Copy to clipboard',
       icon: 'clipboard-multiple',
       library: 'forms',
     },

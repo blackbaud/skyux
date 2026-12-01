@@ -24,20 +24,20 @@
         ]
       }
     },
-    "copy-to-clipboard-button": {
-      "summary": "The copy to clipboard button component copies text to the clipboard and shows whether the copy succeeded.",
+    "copy-to-clipboard": {
+      "summary": "The copy to clipboard component copies text to the clipboard and shows whether the copy succeeded.",
       "development": {
-        "docsIds": ["SkyCopyToClipboardButton"],
-        "primaryDocsId": "SkyCopyToClipboardButton"
+        "docsIds": ["SkyCopyToClipboard"],
+        "primaryDocsId": "SkyCopyToClipboard"
       },
       "testing": {
         "docsIds": [
-          "SkyCopyToClipboardButtonHarness",
-          "SkyCopyToClipboardButtonHarnessFilters"
+          "SkyCopyToClipboardHarness",
+          "SkyCopyToClipboardHarnessFilters"
         ]
       },
       "codeExamples": {
-        "docsIds": ["FormsCopyToClipboardButtonBesideValuesExample"]
+        "docsIds": ["FormsCopyToClipboardBesideValuesExample"]
       }
     },
     "checkbox": {

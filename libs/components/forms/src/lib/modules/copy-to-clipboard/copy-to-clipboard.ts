@@ -28,11 +28,11 @@ const SUCCESS_POPOVER_DURATION = 3000;
  * @preview
  */
 @Component({
-  selector: 'sky-copy-to-clipboard-button',
-  templateUrl: './copy-to-clipboard-button.html',
+  selector: 'sky-copy-to-clipboard',
+  templateUrl: './copy-to-clipboard.html',
   imports: [SkyButton, SkyFormsResourcesModule, SkyPopoverModule],
 })
-export class SkyCopyToClipboardButton {
+export class SkyCopyToClipboard {
   readonly #injector = inject(Injector);
   readonly #liveAnnouncer = inject(SkyLiveAnnouncerService);
   readonly #resources = inject(SkyLibResourcesService);
@@ -146,18 +146,16 @@ export class SkyCopyToClipboardButton {
   async #getResultMessage(copyFailed: boolean): Promise<string> {
     if (!copyFailed) {
       return await firstValueFrom(
-        this.#resources.getString('skyux_copy_to_clipboard_button_success'),
+        this.#resources.getString('skyux_copy_to_clipboard_success'),
       );
     }
 
     const [failure, hint] = await Promise.all([
       firstValueFrom(
-        this.#resources.getString('skyux_copy_to_clipboard_button_failure'),
+        this.#resources.getString('skyux_copy_to_clipboard_failure'),
       ),
       firstValueFrom(
-        this.#resources.getString(
-          'skyux_copy_to_clipboard_button_failure_hint',
-        ),
+        this.#resources.getString('skyux_copy_to_clipboard_failure_hint'),
       ),
     ]);
 

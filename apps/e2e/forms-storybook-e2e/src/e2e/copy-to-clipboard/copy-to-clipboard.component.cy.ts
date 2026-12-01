@@ -6,23 +6,23 @@ import { E2eVariations } from '@skyux-sdk/e2e-schematics';
 const PAGE_WIDTH = 500;
 const PAGE_HEIGHT = 300;
 
-describe('copy-to-clipboard-button', () => {
+describe('copy-to-clipboard', () => {
   E2eVariations.forEachTheme((theme) => {
     describe(`in ${theme} theme`, () => {
       beforeEach(() =>
         cy
           .viewport(PAGE_WIDTH, PAGE_HEIGHT)
           .visit(
-            `/iframe.html?globals=theme:${theme}&id=copy-to-clipboard-buttoncomponent--copy-to-clipboard-button`,
+            `/iframe.html?globals=theme:${theme}&id=copy-to-clipboardcomponent--copy-to-clipboard`,
           ),
       );
 
       it('should render the component', () => {
-        cy.skyReady('app-copy-to-clipboard-button')
+        cy.skyReady('app-copy-to-clipboard')
           .get('#screenshot-wrapper')
           .should('be.visible')
-          .screenshot(`copy-to-clipboard-button-${theme}`);
-        cy.percySnapshot(`copy-to-clipboard-button-${theme}`, {
+          .screenshot(`copy-to-clipboard-${theme}`);
+        cy.percySnapshot(`copy-to-clipboard-${theme}`, {
           scope: '#screenshot-wrapper',
           widths: [PAGE_WIDTH],
         });
@@ -32,7 +32,7 @@ describe('copy-to-clipboard-button', () => {
         cy.window().then((win) =>
           cy.stub(win.navigator.clipboard, 'writeText').resolves(),
         );
-        cy.skyReady('app-copy-to-clipboard-button')
+        cy.skyReady('app-copy-to-clipboard')
           .get('[data-sky-id="copy-confirmation-code"] button')
           .click();
         cy.get('.sky-popover-container.sky-popover-visible').should(
@@ -40,10 +40,10 @@ describe('copy-to-clipboard-button', () => {
         );
         // The success message closes itself after 3 seconds, so take the Percy
         // snapshot before the slower local screenshot.
-        cy.percySnapshot(`copy-to-clipboard-button-success-${theme}`, {
+        cy.percySnapshot(`copy-to-clipboard-success-${theme}`, {
           widths: [PAGE_WIDTH],
         });
-        cy.screenshot(`copy-to-clipboard-button-success-${theme}`, {
+        cy.screenshot(`copy-to-clipboard-success-${theme}`, {
           capture: 'viewport',
         });
       });
@@ -54,16 +54,16 @@ describe('copy-to-clipboard-button', () => {
             .stub(win.navigator.clipboard, 'writeText')
             .rejects(new Error('Denied')),
         );
-        cy.skyReady('app-copy-to-clipboard-button')
+        cy.skyReady('app-copy-to-clipboard')
           .get('[data-sky-id="copy-confirmation-code"] button')
           .click();
         cy.get('.sky-popover-container.sky-popover-visible').should(
           'be.visible',
         );
-        cy.screenshot(`copy-to-clipboard-button-failure-${theme}`, {
+        cy.screenshot(`copy-to-clipboard-failure-${theme}`, {
           capture: 'viewport',
         });
-        cy.percySnapshot(`copy-to-clipboard-button-failure-${theme}`, {
+        cy.percySnapshot(`copy-to-clipboard-failure-${theme}`, {
           widths: [PAGE_WIDTH],
         });
       });

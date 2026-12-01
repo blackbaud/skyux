@@ -2,19 +2,19 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyCopyToClipboardButton } from '@skyux/forms';
+import { SkyCopyToClipboard } from '@skyux/forms';
 
-import { SkyCopyToClipboardButtonHarness } from './copy-to-clipboard-button-harness';
+import { SkyCopyToClipboardHarness } from './copy-to-clipboard-harness';
 
 @Component({
-  imports: [SkyCopyToClipboardButton],
+  imports: [SkyCopyToClipboard],
   template: `
-    <sky-copy-to-clipboard-button
+    <sky-copy-to-clipboard
       copyText="https://www.example.com/events/annual-gala"
       data-sky-id="test-copy-button"
       labelText="Copy URL"
     />
-    <sky-copy-to-clipboard-button
+    <sky-copy-to-clipboard
       copyText="GALA-2026-0412"
       data-sky-id="other-copy-button"
     />
@@ -22,10 +22,10 @@ import { SkyCopyToClipboardButtonHarness } from './copy-to-clipboard-button-harn
 })
 class TestComponent {}
 
-describe('Copy to clipboard button harness', () => {
+describe('Copy to clipboard harness', () => {
   async function setupTest(dataSkyId = 'test-copy-button'): Promise<{
     fixture: ComponentFixture<TestComponent>;
-    harness: SkyCopyToClipboardButtonHarness;
+    harness: SkyCopyToClipboardHarness;
   }> {
     TestBed.configureTestingModule({
       providers: [provideNoopSkyAnimations()],
@@ -34,7 +34,7 @@ describe('Copy to clipboard button harness', () => {
     const fixture = TestBed.createComponent(TestComponent);
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const harness = await loader.getHarness(
-      SkyCopyToClipboardButtonHarness.with({ dataSkyId }),
+      SkyCopyToClipboardHarness.with({ dataSkyId }),
     );
 
     return { fixture, harness };
