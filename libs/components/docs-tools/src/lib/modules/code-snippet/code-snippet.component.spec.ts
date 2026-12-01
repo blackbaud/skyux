@@ -75,9 +75,18 @@ describe('code-snippet.component', () => {
     expect(element).toHaveClass('sky-margin-stacked-lg');
   });
 
-  it('should be accessible', async () => {
-    await render('ts');
+  describe('a11y', () => {
+    it('should be accessible', async () => {
+      await render('ts');
 
-    await expectAsync(fixture.nativeElement).toBeAccessible();
+      await expectAsync(fixture.nativeElement).toBeAccessible();
+    });
+
+    it('should be accessible when the header is hidden', async () => {
+      fixture.componentRef.setInput('hideToolbar', true);
+      await render('ts');
+
+      await expectAsync(fixture.nativeElement).toBeAccessible();
+    });
   });
 });
