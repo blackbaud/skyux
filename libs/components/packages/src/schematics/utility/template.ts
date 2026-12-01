@@ -184,15 +184,6 @@ export function getAttributeValueText<T extends string>(
   );
 }
 
-// parse5 lowercases attribute names.
-export function getAttributeValue(
-  node: ElementWithLocation,
-  attribute: string,
-): string | undefined {
-  return node.attrs.find((attr) => attr.name === attribute.toLowerCase())
-    ?.value;
-}
-
 /**
  * Removes the attribute and the whitespace before it, if the element has it.
  */
@@ -240,19 +231,6 @@ export function replaceAttribute(
     location.endOffset - location.startOffset,
   );
   recorder.insertLeft(offset + location.startOffset, replacement);
-}
-
-/**
- * Replaces the tag or attribute name `oldName` that starts at `position`.
- */
-export function replaceName(
-  recorder: UpdateRecorder,
-  position: number,
-  oldName: string,
-  name: string,
-): void {
-  recorder.remove(position, oldName.length);
-  recorder.insertLeft(position, name);
 }
 
 /**

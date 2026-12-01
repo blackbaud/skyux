@@ -1,4 +1,4 @@
-import { Path, dirname, join, normalize, tags } from '@angular-devkit/core';
+import { tags } from '@angular-devkit/core';
 import { Tree } from '@angular-devkit/schematics';
 import {
   findNodes,
@@ -153,18 +153,6 @@ export function getTemplateUrls(sourceFile: ts.SourceFile): string[] {
     }
   }
   return [];
-}
-
-/**
- * The paths of the file's component `templateUrl`s, resolved against the file.
- */
-export function getTemplatePaths(
-  sourceFile: ts.SourceFile,
-  filePath: string,
-): Path[] {
-  return getTemplateUrls(sourceFile).map((templateUrl) =>
-    join(dirname(normalize(filePath)), templateUrl),
-  );
 }
 
 /**

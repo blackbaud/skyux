@@ -13,11 +13,9 @@ import {
   forEachTemplate,
   getElementsByTagName,
   parseTemplate,
-  replaceName,
 } from '../../utility/template';
 import { findClassImports } from '../../utility/typescript/find-class-imports';
 import { isModuleUsedByFile } from '../../utility/typescript/is-module-used-by-file';
-import { isTypescriptSourceFile } from '../../utility/typescript/is-typescript-source-file';
 import {
   getLocalImportName,
   isImportedFromPackage,
@@ -144,20 +142,12 @@ function renameTags(
   )) {
     const { startTag, endTag } = element.sourceCodeLocation;
 
-    replaceName(
-      recorder,
-      offset + startTag.startOffset + 1,
-      STACHE_TAG,
-      SKYUX_TAG,
-    );
+    recorder.remove(offset + startTag.startOffset + 1, STACHE_TAG.length);
+    recorder.insertLeft(offset + startTag.startOffset + 1, SKYUX_TAG);
 
     if (endTag) {
-      replaceName(
-        recorder,
-        offset + endTag.startOffset + 2,
-        STACHE_TAG,
-        SKYUX_TAG,
-      );
+      recorder.remove(offset + endTag.startOffset + 2, STACHE_TAG.length);
+      recorder.insertLeft(offset + endTag.startOffset + 2, SKYUX_TAG);
     }
   }
 }
@@ -172,6 +162,10 @@ function renameTemplateTags(tree: Tree, filePath: string): void {
   tree.commitUpdate(recorder);
 }
 
+function isTypescriptFile(filePath: string): boolean {
+  return filePath.endsWith('.ts') && !filePath.endsWith('.d.ts');
+}
+
 /**
  * Replaces Stache's blockquote with SKY UX's standalone `SkyBlockquote`:
  * `StacheBlockquoteModule` is swapped for it, `StacheModule` gets it listed
@@ -184,7 +178,7 @@ export function convertStacheBlockquoteToBlockquote(projectPath: string): Rule {
 
     visitProjectFiles(tree, projectPath, (filePath) => {
       if (
-        (isTypescriptSourceFile(filePath) || filePath.endsWith('.html')) &&
+        (isTypescriptFile(filePath) || filePath.endsWith('.html')) &&
         tree.readText(filePath).includes(`<${STACHE_TAG}`)
       ) {
         templateFiles.push(filePath);

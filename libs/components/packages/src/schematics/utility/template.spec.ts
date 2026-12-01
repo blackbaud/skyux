@@ -5,7 +5,6 @@ import ts from 'typescript';
 import {
   ElementWithLocation,
   forEachTemplate,
-  getAttributeValue,
   getElementsByTagName,
   getText,
   hasAncestorTag,
@@ -13,7 +12,6 @@ import {
   parseTemplate,
   removeAttribute,
   replaceAttribute,
-  replaceName,
   swapAttributes,
   swapTags,
 } from './template';
@@ -297,18 +295,6 @@ describe('template', () => {
     });
   });
 
-  it('should get an attribute value by its case-sensitive name', () => {
-    const [element] = getElementsByTagName(
-      'div',
-      parseTemplate(`<div fooBar="baz" [qux]="quux" empty></div>`),
-    );
-
-    expect(getAttributeValue(element, 'fooBar')).toBe('baz');
-    expect(getAttributeValue(element, '[qux]')).toBe('quux');
-    expect(getAttributeValue(element, 'empty')).toBe('');
-    expect(getAttributeValue(element, 'missing')).toBeUndefined();
-  });
-
   it('should remove an attribute and the whitespace before it', () => {
     const template = `<p>\n  <div id="a"\n    fooBar="baz" class="c"></div>\n</p>`;
 
@@ -351,26 +337,5 @@ describe('template', () => {
         replaceAttribute(recorder, 0, element, '[fooBar]', 'inset');
       }),
     ).toBe(template);
-  });
-
-  it('should replace a name', () => {
-    const template = `<old-tag></old-tag>`;
-
-    expect(
-      editElement(template, 'old-tag', (recorder, element) => {
-        replaceName(
-          recorder,
-          element.sourceCodeLocation.startTag.startOffset + 1,
-          'old-tag',
-          'new',
-        );
-        replaceName(
-          recorder,
-          element.sourceCodeLocation.endTag.startOffset + 2,
-          'old-tag',
-          'new',
-        );
-      }),
-    ).toBe(`<new></new>`);
   });
 });

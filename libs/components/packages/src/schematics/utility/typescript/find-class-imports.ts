@@ -3,7 +3,6 @@ import { Tree } from '@angular-devkit/schematics';
 import { visitProjectFiles } from '../visit-project-files';
 
 import { hasUnconvertibleUsage } from './has-unconvertible-usage';
-import { isTypescriptSourceFile } from './is-typescript-source-file';
 import { isImportedFromPackage, parseSourceFile } from './ng-ast';
 
 /**
@@ -24,7 +23,8 @@ export function findClassImports(
   visitProjectFiles(tree, projectPath, (filePath) => {
     // A wildcard re-export doesn't name a class, so look for the package.
     if (
-      !isTypescriptSourceFile(filePath) ||
+      !filePath.endsWith('.ts') ||
+      filePath.endsWith('.d.ts') ||
       !tree.readText(filePath).includes(packageName)
     ) {
       return;

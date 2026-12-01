@@ -7,7 +7,6 @@ import * as ts from 'typescript';
 import {
   addSymbolToClassMetadata,
   getInlineTemplates,
-  getTemplatePaths,
   getTemplateUrls,
   isSymbolInClassMetadataFieldArray,
   parseSourceFile,
@@ -180,26 +179,6 @@ describe('ng-ast', () => {
       );
       expect(getTemplateUrls(sourceFile)).toEqual([]);
     });
-  });
-
-  it('should get template paths resolved against the file', () => {
-    const sourceFile = getTsSource(
-      'src/app/test.component.ts',
-      stripIndents`
-      import { Component } from '@angular/core';
-
-      @Component({ selector: 'app-a', templateUrl: './a.component.html' })
-      export class AComponent {}
-
-      @Component({ selector: 'app-b', templateUrl: '../shared/b.html' })
-      export class BComponent {}
-    `,
-    );
-
-    expect(getTemplatePaths(sourceFile, 'src/app/test.component.ts')).toEqual([
-      'src/app/a.component.html',
-      'src/shared/b.html',
-    ]);
   });
 
   it('should getTestingModuleMetadata', () => {

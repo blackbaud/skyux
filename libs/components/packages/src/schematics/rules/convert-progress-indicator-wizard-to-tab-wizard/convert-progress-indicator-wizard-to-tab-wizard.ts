@@ -14,7 +14,6 @@ import ts from 'typescript';
 import {
   ElementWithLocation,
   SwapTagCallback,
-  getAttributeValue,
   getAttributeValueText,
   getElementsByTagName,
   isParentNode,
@@ -298,15 +297,16 @@ function isThisAWizard(
   filePath: string,
   followupTasks: FollowupTasks,
 ): boolean {
-  const displayModeBinding = getAttributeValue(
-    progressIndicator,
-    '[displayMode]',
+  const displayModeBoundAttribute = progressIndicator.attrs.find(
+    (attr) => '[displayMode]'.toLowerCase() === attr.name,
   );
-  const displayMode = getAttributeValue(progressIndicator, 'displayMode');
-  if (displayMode !== undefined) {
-    return ['horizontal', '1'].includes(displayMode);
-  } else if (displayModeBinding !== undefined) {
-    const displayModeExpression = displayModeBinding.trim();
+  const displayModeAttribute = progressIndicator.attrs.find(
+    (attr) => 'displayMode'.toLowerCase() === attr.name,
+  );
+  if (displayModeAttribute) {
+    return ['horizontal', '1'].includes(displayModeAttribute.value);
+  } else if (displayModeBoundAttribute) {
+    const displayModeExpression = displayModeBoundAttribute.value.trim();
     if (
       displayModeExpression.match(/^([`"'])horizontal\1$/) ||
       displayModeExpression === '1'

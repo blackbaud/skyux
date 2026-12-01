@@ -11,7 +11,7 @@ import { getElementsByTagName, parseTemplate } from '../template';
 
 import {
   getInlineTemplates,
-  getTemplatePaths,
+  getTemplateUrls,
   getTestingModuleMetadata,
   parseSourceFile,
 } from './ng-ast';
@@ -40,11 +40,14 @@ function componentsRenderElement(
     getInlineTemplates(source).some((template) =>
       rendersElement(source.text.slice(template.start, template.end)),
     ) ||
-    getTemplatePaths(source, filePath).some(
-      (templatePath) =>
+    getTemplateUrls(source).some((templateUrl) => {
+      const templatePath = join(dirname(normalize(filePath)), templateUrl);
+
+      return (
         !tree.exists(templatePath) ||
-        rendersElement(tree.readText(templatePath)),
-    )
+        rendersElement(tree.readText(templatePath))
+      );
+    })
   );
 }
 

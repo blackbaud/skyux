@@ -1,4 +1,4 @@
-import { Path } from '@angular-devkit/core';
+import { Path, dirname, join, normalize } from '@angular-devkit/core';
 import {
   Rule,
   SchematicContext,
@@ -32,7 +32,7 @@ import {
 } from '../../utility/template';
 import {
   addSymbolToClassMetadata,
-  getTemplatePaths,
+  getTemplateUrls,
   isImportedFromPackage,
   isSymbolInClassMetadataFieldArray,
   parseSourceFile,
@@ -677,7 +677,9 @@ function convertTypescriptTemplates(
     source,
   );
   tree.commitUpdate(recorder);
-  const templateUrls = getTemplatePaths(source, filePath);
+  const templateUrls = getTemplateUrls(source).map((url) =>
+    join(dirname(normalize(filePath)), url),
+  );
   if (templateUrls.length === 0 && !hasEvidence(inline)) {
     return undefined;
   }

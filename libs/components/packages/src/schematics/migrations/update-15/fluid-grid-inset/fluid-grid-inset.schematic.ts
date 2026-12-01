@@ -11,7 +11,6 @@ import type { DefaultTreeAdapterTypes } from 'parse5';
 import {
   ElementWithLocation,
   forEachTemplate,
-  getAttributeValue,
   isParentNode,
   parseTemplate,
   removeAttribute,
@@ -84,20 +83,20 @@ function migrateFluidGrid(
   offset: number,
   recorder: UpdateRecorder,
 ): boolean {
-  const staticValue = getAttributeValue(node, STATIC_ATTRIBUTE);
+  const staticAttr = node.attrs.find((attr) => attr.name === STATIC_ATTRIBUTE);
   const boundAttr = node.attrs.find((attr) =>
     BOUND_ATTRIBUTES.includes(attr.name),
   );
 
-  if (staticValue === undefined && !boundAttr) {
+  if (!staticAttr && !boundAttr) {
     // Elements that already set `inset` (static or bound) have already been
     // migrated, so they don't need a warning even though `disableMargin`
     // isn't present.
     return node.attrs.some((attr) => INSET_ATTRIBUTES.includes(attr.name));
   }
 
-  if (staticValue !== undefined) {
-    if (staticValue.trim() === '') {
+  if (staticAttr) {
+    if (staticAttr.value.trim() === '') {
       replaceAttribute(recorder, offset, node, STATIC_ATTRIBUTE, 'inset');
     } else {
       removeAttribute(recorder, content, offset, node, STATIC_ATTRIBUTE);
