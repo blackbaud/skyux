@@ -20,17 +20,13 @@ describe('Options provider example', () => {
 
   async function getInputValue(
     loader: HarnessLoader,
-    labelText: string,
+    dataSkyId: string,
   ): Promise<string> {
-    for (const inputBox of await loader.getAllHarnesses(SkyInputBoxHarness)) {
-      if ((await inputBox.getLabelText()) === labelText) {
-        return await (
-          await inputBox.querySelector('input')
-        ).getProperty('value');
-      }
-    }
+    const inputBox = await loader.getHarness(
+      SkyInputBoxHarness.with({ dataSkyId }),
+    );
 
-    throw new Error(`Could not find input box "${labelText}".`);
+    return await (await inputBox.querySelector('input')).getProperty('value');
   }
 
   beforeEach(() => {
@@ -42,7 +38,7 @@ describe('Options provider example', () => {
   it('should format values with the provided options', async () => {
     const { loader } = await setupTest();
 
-    await expectAsync(getInputValue(loader, 'Donation amount')).toBeResolvedTo(
+    await expectAsync(getInputValue(loader, 'donation-amount')).toBeResolvedTo(
       '1234,57 €',
     );
   });
@@ -50,7 +46,7 @@ describe('Options provider example', () => {
   it('should let an input override the provided options', async () => {
     const { loader } = await setupTest();
 
-    await expectAsync(getInputValue(loader, 'Pledge amount')).toBeResolvedTo(
+    await expectAsync(getInputValue(loader, 'pledge-amount')).toBeResolvedTo(
       '2346 €',
     );
   });

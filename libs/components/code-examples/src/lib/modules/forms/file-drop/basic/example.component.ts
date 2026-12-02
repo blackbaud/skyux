@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -10,6 +11,8 @@ import {
 } from '@angular/forms';
 import { SkyFileDropModule, SkyFileItem, SkyFileLink } from '@skyux/forms';
 import { SkyStatusIndicatorModule } from '@skyux/indicators';
+
+import { map } from 'rxjs';
 
 /**
  * Demonstrates how to create a custom validator function for your form control.
@@ -48,6 +51,13 @@ export class FormsFileDropBasicExampleComponent {
   public formGroup: FormGroup = inject(FormBuilder).group({
     fileDrop: this.fileDrop,
   });
+
+  // The file drop adds files to the same array after reading them, so copy the
+  // array to give the signal a new value.
+  protected readonly files = toSignal(
+    this.fileDrop.valueChanges.pipe(map((files) => [...(files ?? [])])),
+    { initialValue: [] },
+  );
 
   protected deleteFile(file: SkyFileItem | SkyFileLink): void {
     const index = this.fileDrop.value?.indexOf(file);

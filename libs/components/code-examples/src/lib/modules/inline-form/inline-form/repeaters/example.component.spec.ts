@@ -1,7 +1,7 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyButtonHarness } from '@skyux/forms/testing';
+import { SkyButtonHarness, SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyInlineFormHarness } from '@skyux/inline-form/testing';
 import { SkyRepeaterHarness } from '@skyux/lists/testing';
 
@@ -62,9 +62,11 @@ describe('Inline form with repeater demo', () => {
       )
     ).click();
 
-    const noteInput = (
-      await (await inlineFormHarness.getTemplate()).querySelectorAll('input')
-    )[1];
+    const noteInput = await (
+      await (
+        await inlineFormHarness.getTemplate()
+      ).queryHarness(SkyInputBoxHarness.with({ dataSkyId: 'note' }))
+    ).querySelector('input');
     await noteInput.clear();
     await noteInput.sendKeys('An updated event');
 
