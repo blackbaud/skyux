@@ -554,16 +554,25 @@ describe('Convert Stache code block to code block', () => {
           })
           export class FooComponent {}
         `,
-        'src/app/foo.component.html': `<sky-code-block languageType="json">{{ '{' }} "a": 1 {{ "}" }}</sky-code-block>`,
+        'src/app/foo.component.html': [
+          `<sky-code-block languageType="json">{{ '{' }} "a": 1 {{ "}" }}</sky-code-block>`,
+          // Escapes an interpolation, which Stache showed as text.
+          `<sky-code-block languageType="html">{{ '{' }}{{ '{' }} value {{ '}' }}{{ '}' }}</sky-code-block>`,
+        ].join('\n'),
       });
 
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.html')).toEqual(
-        '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="json"></sky-code-block>',
+        [
+          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="json"></sky-code-block>',
+          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock2" languageType="html"></sky-code-block>',
+        ].join('\n'),
       );
-      expect(result.readText('src/app/foo.component.ts')).toContain(
-        'protected readonly codeBlock = `{ "a": 1 }`;',
+      const content = result.readText('src/app/foo.component.ts');
+      expect(content).toContain('protected readonly codeBlock = `{ "a": 1 }`;');
+      expect(content).toContain(
+        'protected readonly codeBlock2 = `{{ value }}`;',
       );
       expect(warnings).toEqual([]);
     });
