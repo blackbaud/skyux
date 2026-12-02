@@ -143,15 +143,18 @@ describe('Copy to clipboard', () => {
     expect(getButtonHost().hasAttribute('aria-expanded')).toBeFalse();
   }));
 
-  it('should close the success message after the theme auto-dismiss duration', fakeAsync(() => {
+  function validateAutoDismissDuration(
+    token: string,
+    expectedDuration: number,
+  ): void {
     spyOn(navigator.clipboard, 'writeText').and.resolveTo();
     fixture.nativeElement
       .querySelector('sky-copy-to-clipboard')
-      .style.setProperty('--sky-duration-auto_dismiss', '1500ms');
+      .style.setProperty('--sky-duration-auto_dismiss', token);
     fixture.detectChanges();
 
     clickButton();
-    tick(1400);
+    tick(expectedDuration - 100);
     detectChangesFakeAsync();
 
     expect(getPopover()).toExist();
@@ -160,6 +163,18 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
 
     expect(getPopover()).toBeNull();
+  }
+
+  it('should close the success message after a theme auto-dismiss duration in milliseconds', fakeAsync(() => {
+    validateAutoDismissDuration('1500ms', 1500);
+  }));
+
+  it('should close the success message after a theme auto-dismiss duration in seconds', fakeAsync(() => {
+    validateAutoDismissDuration('1.5s', 1500);
+  }));
+
+  it('should close the success message after 6 seconds when the theme auto-dismiss duration has no unit', fakeAsync(() => {
+    validateAutoDismissDuration('1500', 6000);
   }));
 
   it('should show a failure message that stays open', fakeAsync(() => {
