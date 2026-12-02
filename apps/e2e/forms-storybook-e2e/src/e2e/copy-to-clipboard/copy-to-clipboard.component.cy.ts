@@ -4,7 +4,7 @@ import { E2eVariations } from '@skyux-sdk/e2e-schematics';
 // snapshots capture the page. Keep the page narrow so they don't capture empty
 // space; Cypress uses the same width so the popover is positioned for it.
 const PAGE_WIDTH = 500;
-const PAGE_HEIGHT = 300;
+const PAGE_HEIGHT = 400;
 
 describe('copy-to-clipboard', () => {
   E2eVariations.forEachTheme((theme) => {

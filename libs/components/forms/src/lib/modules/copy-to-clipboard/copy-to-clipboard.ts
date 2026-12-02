@@ -42,14 +42,26 @@ export class SkyCopyToClipboard {
   readonly #windowRef = inject(SkyAppWindowRef);
 
   /**
+   * The display style of the button. Use `icon-borderless` for an icon-only
+   * button beside the content it copies, or `default` for a secondary button
+   * with a visible label.
+   * @default "icon-borderless"
+   */
+  public readonly buttonStyle = input<'default' | 'icon-borderless'>(
+    'icon-borderless',
+  );
+
+  /**
    * The text to copy to the clipboard.
    */
   public readonly copyText = input.required<string>();
 
   /**
-   * The accessible label for the button. Use a label that describes what the
-   * button copies when a page has more than one copy to clipboard button.
-   * @default "Copy to clipboard"
+   * The button's label. It's visible when `buttonStyle` is `default` and is
+   * the accessible label when `buttonStyle` is `icon-borderless`. Use a label
+   * that describes what the button copies when a page has more than one copy
+   * to clipboard button.
+   * @default "Copy" for the `default` style; "Copy to clipboard" for the `icon-borderless` style
    */
   public readonly labelText = input<string>();
 

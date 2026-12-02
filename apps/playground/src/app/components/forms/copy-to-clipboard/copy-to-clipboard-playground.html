@@ -21,6 +21,28 @@
       </sky-box-content>
     </sky-box>
 
+    <sky-box class="sky-margin-stacked-xl" headingText="Secondary button">
+      <sky-box-content>
+        <p>
+          <span>{{ url }}</span>
+          <sky-copy-to-clipboard
+            buttonStyle="default"
+            class="sky-theme-margin-left-s"
+            [copyText]="url"
+          />
+        </p>
+        <p>
+          <sky-code>{{ confirmationCode }}</sky-code>
+          <sky-copy-to-clipboard
+            buttonStyle="default"
+            class="sky-theme-margin-left-s"
+            labelText="Copy confirmation code"
+            [copyText]="confirmationCode"
+          />
+        </p>
+      </sky-box-content>
+    </sky-box>
+
     <sky-box headingText="Failure">
       <sky-box-content>
         <p>

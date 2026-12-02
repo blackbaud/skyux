@@ -83,6 +83,53 @@ describe('Copy to clipboard', () => {
     expect(getAccessibleLabel()).toBe('Copy URL');
   });
 
+  it('should show an icon-only borderless button by default', () => {
+    fixture.detectChanges();
+
+    expect(getButton()).toHaveCssClass('sky-btn-icon-borderless');
+    expect(getButton().textContent?.trim()).toBe('');
+  });
+
+  describe('default button style', () => {
+    beforeEach(() => {
+      fixture.componentInstance.buttonStyle.set('default');
+    });
+
+    it('should show a secondary button with the default visible label', () => {
+      fixture.detectChanges();
+
+      expect(getButton()).toHaveCssClass('sky-btn-default');
+      expect(getButton().querySelector('sky-icon')).toExist();
+      expect(getButton().textContent?.trim()).toBe('Copy');
+    });
+
+    it('should show the label text', () => {
+      fixture.componentInstance.labelText.set('Copy event link');
+      fixture.detectChanges();
+
+      expect(getButton().textContent?.trim()).toBe('Copy event link');
+    });
+
+    it('should show the result without changing its label', fakeAsync(() => {
+      spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+      fixture.detectChanges();
+
+      clickButton();
+
+      expect(getButton().textContent?.trim()).toBe('Copy');
+      expect(getPopoverText()).toEqual(['Copied to clipboard']);
+
+      flush();
+    }));
+
+    it('should be accessible', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await expectAsync(fixture.nativeElement).toBeAccessible();
+    });
+  });
+
   it('should not attach the popover before text is copied', () => {
     fixture.detectChanges();
 

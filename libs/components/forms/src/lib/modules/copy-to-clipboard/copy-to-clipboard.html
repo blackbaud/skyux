@@ -1,9 +1,12 @@
 <sky-button
-  buttonStyle="icon-borderless"
   iconName="clipboard-multiple"
-  labelHidden
+  [buttonStyle]="buttonStyle()"
+  [labelHidden]="buttonStyle() === 'icon-borderless'"
   [labelText]="
-    labelText() || ('skyux_copy_to_clipboard_label' | skyLibResources)
+    labelText() ||
+    (buttonStyle() === 'icon-borderless'
+      ? ('skyux_copy_to_clipboard_label' | skyLibResources)
+      : ('skyux_copy_to_clipboard_visible_label' | skyLibResources))
   "
   [skyPopover]="popoverAttached() ? resultPopover : undefined"
   [skyPopoverMessageStream]="popoverMessageStream"

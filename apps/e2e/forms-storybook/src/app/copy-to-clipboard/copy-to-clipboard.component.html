@@ -17,4 +17,22 @@
       [copyText]="confirmationCode"
     />
   </p>
+  <p>
+    <span>{{ eventUrl }}</span>
+    <sky-copy-to-clipboard
+      buttonStyle="default"
+      class="sky-theme-margin-left-s"
+      data-sky-id="copy-event-link-secondary"
+      [copyText]="eventUrl"
+    />
+  </p>
+  <p>
+    <sky-code>{{ confirmationCode }}</sky-code>
+    <sky-copy-to-clipboard
+      buttonStyle="default"
+      class="sky-theme-margin-left-s"
+      data-sky-id="copy-confirmation-code-secondary"
+      [copyText]="confirmationCode"
+    />
+  </p>
 </div>
