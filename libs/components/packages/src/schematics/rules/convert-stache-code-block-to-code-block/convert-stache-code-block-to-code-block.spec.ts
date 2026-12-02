@@ -757,6 +757,21 @@ describe('Convert Stache code block to code block', () => {
       );
     });
 
+    it('should warn about a literal interpolation with an escape, which Angular decodes', async () => {
+      // A plain string, since `stripIndent` keeps raw backslashes.
+      const template = `<sky-code-block languageType="json">{{ '${String.fromCharCode(92)}u007b' }}</sky-code-block>`;
+
+      await expect(convertTemplate(template)).resolves.toEqual(
+        template.replace(
+          '<sky-code-block',
+          '<sky-code-block class="sky-theme-margin-bottom-xl"',
+        ),
+      );
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.html:1" has content with bindings or elements, which this schematic can't move to the "code" input that "SkyCodeBlock" requires. Move the code to a property and bind it to "code" manually.`,
+      ]);
+    });
+
     it('should warn about content with bindings or elements and leave it alone', async () => {
       const result = await convertTemplate(stripIndent`
         <sky-code-block languageType="json">{{ value }}</sky-code-block>

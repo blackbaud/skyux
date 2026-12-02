@@ -358,8 +358,9 @@ function bindContentToCode(
   // An interpolation of only a string literal, such as `{{ '{' }}` (how
   // authors escape `{`), always rendered that text, so it's moved as text.
   // It's left out of the binding check, since the text it renders can itself
-  // be `{{`.
-  const literalInterpolation = /\{\{\s*(['"])([^'"]*)\1\s*\}\}/g;
+  // be `{{`. A literal with a backslash isn't matched, since Angular decodes
+  // its escapes.
+  const literalInterpolation = /\{\{\s*(['"])([^'"\\]*)\1\s*\}\}/g;
   const code = getCodeText(element);
 
   // Stache read the rendered text, so bindings and elements can't be moved.
