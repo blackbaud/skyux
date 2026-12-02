@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyFieldGroupModule, SkyInputBoxModule } from '@skyux/forms';
 import { SkyFluidGridModule } from '@skyux/layout';
 
@@ -14,9 +9,7 @@ import { SkyFluidGridModule } from '@skyux/layout';
 @Component({
   selector: 'app-forms-field-group-help-key-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyFieldGroupModule,
     SkyFluidGridModule,

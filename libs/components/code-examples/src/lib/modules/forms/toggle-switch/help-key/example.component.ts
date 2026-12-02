@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { SkyToggleSwitchModule } from '@skyux/forms';
@@ -18,8 +17,7 @@ interface ToggleSwitchFormType {
 @Component({
   selector: 'app-forms-toggle-switch-help-key-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyToggleSwitchModule],
+  imports: [ReactiveFormsModule, SkyToggleSwitchModule],
 })
 export class FormsToggleSwitchHelpKeyExampleComponent {
   protected formGroup: FormGroup;

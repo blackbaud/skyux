@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -32,13 +31,7 @@ function customValidator(
 @Component({
   selector: 'app-forms-file-drop-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    SkyFileDropModule,
-    SkyStatusIndicatorModule,
-    FormsModule,
-    ReactiveFormsModule,
-  ],
+  imports: [SkyFileDropModule, SkyStatusIndicatorModule, ReactiveFormsModule],
 })
 export class FormsFileDropBasicExampleComponent {
   protected acceptedTypes = 'image/png,image/jpeg';

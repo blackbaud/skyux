@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -34,8 +33,7 @@ function customValidator(
 @Component({
   selector: 'app-forms-file-attachment-help-key-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyFileAttachmentModule],
+  imports: [ReactiveFormsModule, SkyFileAttachmentModule],
 })
 export class FormsFileAttachmentHelpKeyExampleComponent {
   protected attachment: FormControl<SkyFileItem | null | undefined>;

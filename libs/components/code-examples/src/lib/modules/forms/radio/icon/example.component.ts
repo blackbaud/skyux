@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyRadioModule } from '@skyux/forms';
 
 interface Item {
@@ -19,8 +14,7 @@ interface Item {
 @Component({
   selector: 'app-forms-radio-icon-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyRadioModule],
+  imports: [ReactiveFormsModule, SkyRadioModule],
 })
 export class FormsRadioIconExampleComponent {
   protected formGroup: FormGroup;

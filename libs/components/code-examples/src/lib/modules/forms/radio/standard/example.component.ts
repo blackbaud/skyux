@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -34,8 +33,7 @@ function validatePaymentMethod(
 @Component({
   selector: 'app-forms-radio-standard-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyRadioModule],
+  imports: [ReactiveFormsModule, SkyRadioModule],
 })
 export class FormsRadioStandardExampleComponent {
   protected formGroup: FormGroup<DemoForm>;

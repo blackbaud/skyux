@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
@@ -14,8 +13,7 @@ import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
 @Component({
   selector: 'app-forms-checkbox-icon-group-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyButton, SkyCheckboxModule],
+  imports: [ReactiveFormsModule, SkyButton, SkyCheckboxModule],
 })
 export class FormsCheckboxIconGroupExampleComponent {
   protected formGroup: FormGroup;
