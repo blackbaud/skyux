@@ -171,7 +171,12 @@ what you find **before** handing it over:
   internal exports. Symbols whose exported names begin with `λ` (for example,
   `λ10`) are also internal, even when exported from a barrel: they are exported
   so the Angular compiler can access them, but are not part of the public API.
-  Exclude them from public API naming and compatibility checks.
+  Exclude them from public API naming and compatibility checks. The demo
+  components exported from `libs/components/code-examples/src/index.ts` are
+  rendered by `docsId` and selector, never programmed against, so only their
+  export names and selectors are public; their members are not. Narrowing a
+  member's visibility (`public` → `protected`), making it `readonly`, or
+  changing its type is not a breaking change.
 - The public API is sacred within a major version. Never introduce — and always
   flag — a breaking change in a non-major release: removed or renamed exports,
   changed function signatures, narrowed parameter types, widened return types,
