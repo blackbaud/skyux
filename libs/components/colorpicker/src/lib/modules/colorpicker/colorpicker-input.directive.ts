@@ -76,8 +76,8 @@ export class SkyColorpickerInputDirective
   /**
    * The color that the reset button applies. When the form control has no value,
    * the colorpicker also starts with this color. If you do not set this property,
-   * the reset button returns the colorpicker to the form control's initial value, or
-   * clears it when the form control had no initial value.
+   * the reset button returns the colorpicker to the first color that your app sets on
+   * the form control, or clears the colorpicker if your app has not set a color.
    */
   @Input()
   public set initialColor(value: string | undefined) {
