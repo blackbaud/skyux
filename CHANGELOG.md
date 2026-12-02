@@ -6,6 +6,7 @@
 ### Features
 
 * **components/docs-tools:** use SkyCodeBlock for code snippets ([#4993](https://github.com/blackbaud/skyux/issues/4993)) ([b3af424](https://github.com/blackbaud/skyux/commit/b3af424fdccab0b3e71f994824a8992e79e47e64))
+* **components/packages:** add schematic to convert Stache code block to SKY UX code block ([#4988](https://github.com/blackbaud/skyux/issues/4988)) ([de31be7](https://github.com/blackbaud/skyux/commit/de31be78402dbc0d5bb8fd5312d0e72b9bb59a55))
 * **components/toast:** set the auto-close duration from the auto-dismiss duration design token ([#5001](https://github.com/blackbaud/skyux/issues/5001)) ([378e5e5](https://github.com/blackbaud/skyux/commit/378e5e5af4d9a0c5d8e059f8fc1dafafaf12bf54))
 
 ### Bug Fixes
