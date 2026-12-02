@@ -190,6 +190,19 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
+    it('should update the existing chart when web fonts finish loading', () => {
+      fixture.detectChanges();
+
+      const chart = getChart();
+      const updateSpy = spyOn(chart, 'update').and.callThrough();
+
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      fixture.detectChanges();
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(getChart()).toBe(chart);
+    });
+
     it('should destroy the chart when destroyed', () => {
       fixture.detectChanges();
 
