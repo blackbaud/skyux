@@ -1,5 +1,6 @@
 import { expect } from '@skyux-sdk/testing';
 import {
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
@@ -8,6 +9,7 @@ import {
   LinearScale,
   LineController,
   LineElement,
+  PieController,
   PointElement,
 } from 'chart.js';
 
@@ -20,12 +22,14 @@ import {
 } from './data-point-geometry';
 
 Chart.register(
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
   LinearScale,
   LineController,
   LineElement,
+  PieController,
   PointElement,
 );
 
@@ -140,6 +144,58 @@ describe('Data point geometry', () => {
         x: point.x,
         y: point.y,
       });
+    });
+
+    describe('pie slices', () => {
+      function createPie(data: number[], cutout: string | number): Chart {
+        const canvas = document.createElement('canvas');
+        container.appendChild(canvas);
+
+        chart = new Chart(canvas, {
+          type: 'pie',
+          data: { labels: data.map(String), datasets: [{ data }] },
+          options: { animation: false, maintainAspectRatio: false, cutout },
+        });
+
+        return chart;
+      }
+
+      it('should anchor a slice at its centroid, which is inside the slice', () => {
+        const arc = createPie([3, 1], 0).getDatasetMeta(0)
+          .data[0] as ArcElement;
+        const { x, y } = getElementGeometry(arc);
+
+        expect({ x, y }).toEqual(arc.tooltipPosition(true));
+        expect(arc.inRange(x, y, true)).toBeTrue();
+      });
+
+      for (const [data, cutout] of [
+        [[3, 1], 0],
+        [[1, 5], '50%'],
+      ] as const) {
+        it(`should measure a slice as a small box inside it (cutout: ${cutout})`, () => {
+          const arc = createPie([...data], cutout).getDatasetMeta(0)
+            .data[0] as ArcElement;
+          const { x, y, left, top, width, height } = getElementGeometry(arc);
+
+          expect({ left, top, width, height }).toEqual({
+            left: x - 5,
+            top: y - 5,
+            width: 10,
+            height: 10,
+          });
+
+          // A box around the whole slice would cut across its neighbors.
+          for (const [cornerX, cornerY] of [
+            [left, top],
+            [left + width, top],
+            [left, top + height],
+            [left + width, top + height],
+          ]) {
+            expect(arc.inRange(cornerX, cornerY, true)).toBeTrue();
+          }
+        });
+      }
     });
   });
 
