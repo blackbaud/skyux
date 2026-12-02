@@ -141,6 +141,45 @@ describe('Toast component', () => {
       expect(component.toastComponent?.isOpen).toBe(false);
     }));
 
+    function validateAutoCloseDuration(
+      token: string,
+      expectedDuration: number,
+    ): void {
+      fixture.componentInstance.autoClose = true;
+      (fixture.nativeElement as HTMLElement).style.setProperty(
+        '--sky-duration-auto_dismiss',
+        token,
+      );
+
+      setupTest();
+
+      tick(expectedDuration - 1);
+      expect(component.toastComponent?.isOpen).toBe(true);
+
+      tick(1);
+      expect(component.toastComponent?.isOpen).toBe(false);
+    }
+
+    it('should auto-close the toast after an auto-dismiss token duration in milliseconds', fakeAsync(() => {
+      validateAutoCloseDuration('1500ms', 1500);
+    }));
+
+    it('should auto-close the toast after an auto-dismiss token duration in seconds', fakeAsync(() => {
+      validateAutoCloseDuration('1.5s', 1500);
+    }));
+
+    it('should auto-close the toast after 6 seconds when the auto-dismiss token has no unit', fakeAsync(() => {
+      validateAutoCloseDuration('1500', 6000);
+    }));
+
+    it('should auto-close the toast after 6 seconds when the auto-dismiss token has an unrecognized unit', fakeAsync(() => {
+      validateAutoCloseDuration('2minutes', 6000);
+    }));
+
+    it('should auto-close the toast after 6 seconds when the auto-dismiss token is zero', fakeAsync(() => {
+      validateAutoCloseDuration('0ms', 6000);
+    }));
+
     describe('with toaster service', () => {
       let withServiceFixture: ComponentFixture<SkyToastWithToasterServiceTestComponent>;
       let withServiceComponent: SkyToastWithToasterServiceTestComponent;
