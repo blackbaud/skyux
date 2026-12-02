@@ -1,4 +1,10 @@
-import { EventEmitter, Injectable, OnDestroy, signal } from '@angular/core';
+import {
+  EventEmitter,
+  Injectable,
+  OnDestroy,
+  computed,
+  signal,
+} from '@angular/core';
 
 import { BehaviorSubject } from 'rxjs';
 
@@ -38,7 +44,12 @@ export class SkyRepeaterService implements OnDestroy {
 
   public itemSelectStateChange = new EventEmitter<SkyRepeaterItemComponent>();
 
-  public items: SkyRepeaterItemComponent[] = [];
+  public get items(): SkyRepeaterItemComponent[] {
+    return this.#items();
+  }
+  public set items(value: SkyRepeaterItemComponent[]) {
+    this.#items.set(value);
+  }
 
   public readonly itemRole = new BehaviorSubject<SkyRepeaterItemRolesType>({
     content: undefined,
@@ -53,6 +64,25 @@ export class SkyRepeaterService implements OnDestroy {
   public readonly selectionMode = signal<SkyRepeaterSelectionModeType>(
     DEFAULT_SELECTION_MODE,
   );
+
+  /**
+   * The candidate tab stop: the selected item in single-select mode (or the
+   * first enabled item when nothing is selected), otherwise the first enabled
+   * item. Outside single-select mode, the item is only tab-focusable when it
+   * also shows a checkbox. Computed once here so each item doesn't scan the
+   * whole list.
+   */
+  public readonly tabbableItem = computed(() => {
+    const enabledItems = this.#items().filter((item) => !item.disabled);
+
+    if (this.selectionMode() === 'single') {
+      return enabledItems.find((item) => item.isSelected) ?? enabledItems[0];
+    }
+
+    return enabledItems[0];
+  });
+
+  readonly #items = signal<SkyRepeaterItemComponent[]>([]);
 
   #_expandMode = DEFAULT_EXPAND_MODE;
   public ngOnDestroy(): void {
@@ -88,14 +118,11 @@ export class SkyRepeaterService implements OnDestroy {
   }
 
   public registerItem(item: SkyRepeaterItemComponent): void {
-    this.items.push(item);
+    this.#items.update((items) => [...items, item]);
   }
 
   public unregisterItem(item: SkyRepeaterItemComponent): void {
-    const indexOfDestroyedItem = this.items.indexOf(item);
-    if (indexOfDestroyedItem > -1) {
-      this.items.splice(indexOfDestroyedItem, 1);
-    }
+    this.#items.update((items) => items.filter((i) => i !== item));
   }
 
   public onItemCollapseStateChange(item: SkyRepeaterItemComponent): void {
@@ -111,6 +138,10 @@ export class SkyRepeaterService implements OnDestroy {
   }
 
   public reorderItem(oldIndex: number, newIndex: number): void {
-    this.items.splice(newIndex, 0, this.items.splice(oldIndex, 1)[0]);
+    this.#items.update((items) => {
+      const reordered = [...items];
+      reordered.splice(newIndex, 0, reordered.splice(oldIndex, 1)[0]);
+      return reordered;
+    });
   }
 }
