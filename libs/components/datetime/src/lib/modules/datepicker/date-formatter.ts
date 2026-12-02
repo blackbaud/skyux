@@ -9,7 +9,9 @@ import 'moment/locale/en-nz';
 import 'moment/locale/es';
 import 'moment/locale/fr-ca';
 
-// Importing a locale also makes it moment's global locale, so restore the default.
+// Importing a locale also makes it moment's global locale, so reset it to
+// moment's default. A locale the app set earlier can't be restored instead:
+// the published bundle runs these imports before any code in this library.
 moment.locale('en');
 
 export class SkyDateFormatter {
