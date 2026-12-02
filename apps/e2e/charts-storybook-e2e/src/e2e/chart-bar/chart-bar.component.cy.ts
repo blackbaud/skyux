@@ -11,7 +11,7 @@ describe('ChartBar', () => {
             `/iframe.html?globals=theme:${theme}&id=chart-barcomponent--${orientation}`,
           );
 
-          cy.skyReady('app-chart-bar').end();
+          cy.skyReady('app-chart-bar');
 
           cy.get('app-chart-bar').skyVisualTest(
             `chart-bar-${orientation}-${theme}`,
@@ -30,7 +30,7 @@ describe('ChartBar', () => {
             cy.visit(
               `/iframe.html?globals=theme:${theme}&id=chart-barcomponent--${orientation}`,
             );
-            cy.skyReady('app-chart-bar').end();
+            cy.skyReady('app-chart-bar');
           });
 
           itRendersDataPointStates(
@@ -46,13 +46,13 @@ describe('ChartBar', () => {
         cy.visit(
           `/iframe.html?globals=theme:${theme}&id=chart-barcomponent--vertical`,
         );
-        cy.skyReady('app-chart-bar').end();
+        cy.skyReady('app-chart-bar');
 
         cy.get('#floating-chart .sky-dropdown-button')
           .should('be.visible')
           .click();
         cy.get('.sky-dropdown-item button').should('be.visible').click();
-        cy.get('sky-modal').should('be.visible');
+        cy.get('.sky-modal').should('be.visible');
 
         cy.skyVisualTest(`chart-bar-data-table-${theme}`, {
           capture: 'viewport',

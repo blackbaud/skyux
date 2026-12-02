@@ -7,7 +7,7 @@ describe('split-view-storybook', () => {
         cy.visit(
           `/iframe.html?globals=theme:${theme}&id=splitviewcomponent-splitview--split-view`,
         );
-        cy.skyReady().end();
+        cy.skyReady();
       });
       E2eVariations.DISPLAY_WIDTHS.concat(E2eVariations.MOBILE_WIDTHS).forEach(
         (width) => {

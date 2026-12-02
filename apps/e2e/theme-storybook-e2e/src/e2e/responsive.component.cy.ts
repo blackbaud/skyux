@@ -16,11 +16,9 @@ describe('theme-storybook', () => {
           .get('.media-queries-examples')
           .should('exist')
           .should('be.visible')
-          .end()
           .get('.container-queries-examples')
           .should('exist')
           .should('be.visible')
-          .end()
           .document()
           .screenshot(
             `responsivecomponent-responsive--responsive-${theme}-${width}px`,

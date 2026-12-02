@@ -16,7 +16,6 @@ describe('lookup in modal', () => {
 
       it('should affix autocomplete to the bottom of the input when the body has top margin', () => {
         cy.skyReady('')
-          .end()
           .get('textarea[placeholder="Type a person\'s name..."]')
           .should('exist')
           .should('be.visible')
@@ -27,7 +26,6 @@ describe('lookup in modal', () => {
           .should('exist')
           .should('be.visible')
           .should('contain.text', 'Show all 21')
-          .end()
           .get('.sky-autocomplete-results-container')
           .then((container) => container.get(0).getBoundingClientRect().top)
           .then((top) => {

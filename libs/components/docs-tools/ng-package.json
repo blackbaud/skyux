@@ -9,7 +9,6 @@
   "allowedNonPeerDependencies": [
     "@skyux/manifest",
     "@stackblitz/sdk",
-    "highlight.js",
     "marked"
   ],
   "assets": ["css/styles.css"]

@@ -1,14 +1,36 @@
-import { Tree } from '@angular-devkit/schematics';
+import { Tree, UpdateRecorder } from '@angular-devkit/schematics';
+
+import ts from 'typescript';
 
 import {
+  ElementWithLocation,
+  forEachTemplate,
   getElementsByTagName,
   getText,
   hasAncestorTag,
   isParentNode,
   parseTemplate,
+  removeAttribute,
+  replaceAttribute,
   swapAttributes,
   swapTags,
 } from './template';
+
+/**
+ * Applies `edit` to the first `<tag>` in `template` and returns the result.
+ */
+function editElement(
+  template: string,
+  tag: string,
+  edit: (recorder: UpdateRecorder, element: ElementWithLocation) => void,
+): string {
+  const tree = Tree.empty();
+  tree.create('template.html', template);
+  const recorder = tree.beginUpdate('template.html');
+  edit(recorder, getElementsByTagName(tag, parseTemplate(template))[0]);
+  tree.commitUpdate(recorder);
+  return tree.readText('template.html');
+}
 
 describe('template', () => {
   it('should parse a template string into a ParentNode', () => {
@@ -202,4 +224,122 @@ describe('template', () => {
     expect(hasAncestorTag(sibling, 'sky-list-view-grid')).toBe(false);
     expect(hasAncestorTag(nested, 'sky-grid')).toBe(false);
   });
+
+  describe('forEachTemplate', () => {
+    function getTemplates(
+      filePath: string,
+      content: string,
+    ): [string, number, string][] {
+      const tree = Tree.empty();
+      tree.create(filePath, content);
+      const templates: [string, number, string][] = [];
+      forEachTemplate(tree, filePath, (template, offset, quote) =>
+        templates.push([template, offset, quote]),
+      );
+      return templates;
+    }
+
+    it('should pass an HTML file as one template', () => {
+      expect(getTemplates('/test.html', '<div></div>')).toEqual([
+        ['<div></div>', 0, ''],
+      ]);
+    });
+
+    it("should pass each of a TypeScript file's inline templates with its offset and quote", () => {
+      const content = [
+        `import { Component } from '@angular/core';`,
+        `@Component({ selector: 'app-a', template: '<a></a>' })`,
+        `export class AComponent {}`,
+        '@Component({ selector: `app-b`, template: `<b></b>` })',
+        `export class BComponent {}`,
+      ].join('\n');
+
+      expect(getTemplates('/test.ts', content)).toEqual([
+        ['<a></a>', content.indexOf('<a>'), "'"],
+        ['<b></b>', content.indexOf('<b>'), '`'],
+      ]);
+    });
+
+    it('should pass nothing for a TypeScript file without inline templates', () => {
+      expect(getTemplates('/test.ts', `export const a = '<a></a>';`)).toEqual(
+        [],
+      );
+    });
+
+    it('should use an already parsed source instead of parsing the file again', () => {
+      const content = [
+        `import { Component } from '@angular/core';`,
+        `@Component({ selector: 'app-a', template: '<a></a>' })`,
+        `export class AComponent {}`,
+      ].join('\n');
+      const tree = Tree.empty();
+      tree.create('/test.ts', content);
+      const source = ts.createSourceFile(
+        '/test.ts',
+        content,
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const readText = jest.spyOn(tree, 'readText');
+      const templates: string[] = [];
+
+      forEachTemplate(
+        tree,
+        '/test.ts',
+        (template) => templates.push(template),
+        source,
+      );
+
+      expect(templates).toEqual(['<a></a>']);
+      expect(readText).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should remove an attribute and the whitespace before it', () => {
+    const template = `<p>\n  <div id="a"\n    fooBar="baz" class="c"></div>\n</p>`;
+
+    expect(
+      editElement(template, 'div', (recorder, element) =>
+        removeAttribute(recorder, template, 0, element, 'fooBar'),
+      ),
+    ).toBe(`<p>\n  <div id="a" class="c"></div>\n</p>`);
+  });
+
+  it('should remove an attribute from a template at an offset', () => {
+    const template = `<div fooBar="baz"></div>`;
+    const tree = Tree.empty();
+    tree.create('test.ts', `template: '${template}'`);
+    const recorder = tree.beginUpdate('test.ts');
+    const [element] = getElementsByTagName('div', parseTemplate(template));
+
+    removeAttribute(recorder, template, 11, element, 'fooBar');
+    tree.commitUpdate(recorder);
+
+    expect(tree.readText('test.ts')).toBe(`template: '<div></div>'`);
+  });
+
+  it('should replace an attribute', () => {
+    const template = `<div id="a" [fooBar]="baz"></div>`;
+
+    expect(
+      editElement(template, 'div', (recorder, element) =>
+        replaceAttribute(recorder, 0, element, '[fooBar]', 'inset'),
+      ),
+    ).toBe(`<div id="a" inset></div>`);
+  });
+
+  it.each([
+    ['other attributes', `<div id="a"></div>`],
+    ['no attributes', `<div></div>`],
+  ])(
+    'should leave an element with %s unchanged when it lacks the attribute',
+    (_description, template) => {
+      expect(
+        editElement(template, 'div', (recorder, element) => {
+          removeAttribute(recorder, template, 0, element, 'fooBar');
+          replaceAttribute(recorder, 0, element, '[fooBar]', 'inset');
+        }),
+      ).toBe(template);
+    },
+  );
 });

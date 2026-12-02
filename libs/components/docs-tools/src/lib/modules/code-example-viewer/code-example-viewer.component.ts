@@ -9,16 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SkyCodeBlock, type SkyCodeBlockLanguageType } from '@skyux/code';
 import { SkyIdModule } from '@skyux/core';
 import { SkyIconModule } from '@skyux/icon';
 import { SkyBoxModule } from '@skyux/layout';
 import { SkyVerticalTabsetModule } from '@skyux/tabs';
 
-import {
-  type SkyDocsCodeHighlightLanguage,
-  assertCodeHighlightLanguage,
-} from '../code-highlight/code-highlight-language';
-import { SkyDocsCodeSnippetModule } from '../code-snippet/code-snippet.module';
+import { getCodeBlockLanguageType } from '../shared/code-block-language-types';
 import { SkyDocsToolsResourcesModule } from '../shared/sky-docs-tools-resources.module';
 
 import { SKY_DOCS_CODE_EXAMPLE_ROUTE } from './code-example-route';
@@ -36,7 +33,7 @@ import { SkyDocsStackBlitzService } from './stackblitz.service';
     KeyValuePipe,
     NgComponentOutlet,
     SkyBoxModule,
-    SkyDocsCodeSnippetModule,
+    SkyCodeBlock,
     SkyDocsToolsResourcesModule,
     SkyIconModule,
     SkyIdModule,
@@ -65,10 +62,10 @@ export class SkyDocsCodeExampleViewerComponent {
     optional: true,
   });
 
-  protected getCodeLanguage(fileName: string): SkyDocsCodeHighlightLanguage {
-    const extension = fileName.split('.').pop();
-    assertCodeHighlightLanguage(extension);
-    return extension;
+  protected getLanguageType(fileName: string): SkyCodeBlockLanguageType {
+    return getCodeBlockLanguageType(
+      fileName.slice(fileName.lastIndexOf('.') + 1),
+    );
   }
 
   protected launchStackBlitz(): void {

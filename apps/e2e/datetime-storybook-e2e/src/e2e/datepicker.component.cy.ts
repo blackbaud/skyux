@@ -8,7 +8,7 @@ describe('Date picker', () => {
           `/iframe.html?globals=theme:${theme}&id=datepickercomponent-datepicker--datepicker`,
         );
 
-        cy.skyReady('app-datepicker').end();
+        cy.skyReady('app-datepicker');
       });
 
       it('should show day picker', () => {
@@ -169,9 +169,7 @@ describe('Date picker', () => {
 
         cy.get('body > sky-overlay sky-wait .sky-wait-mask-loading-blocking', {
           timeout: 10000,
-        })
-          .should('not.exist')
-          .end();
+        }).should('not.exist');
 
         // Check that the calendar table container has focus
         cy.get('.sky-datepicker-calendar-table-container').should('be.focused');

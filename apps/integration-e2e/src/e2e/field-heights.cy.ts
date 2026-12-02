@@ -12,7 +12,6 @@ describe('field heights', () => {
       it('should match heights across different field types', () => {
         cy.visit('/#/integrations/field-heights').skyChooseTheme(theme);
         cy.skyReady('app-field-heights', ['#ready'])
-          .end()
           .get('app-field-heights .sky-input-box')
           .should('have.length.gte', 2)
           .then((els) => {

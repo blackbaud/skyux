@@ -3,6 +3,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expectAsync } from '@skyux-sdk/testing';
+import { SkyCodeBlockHarness } from '@skyux/code/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyBoxHarness } from '@skyux/layout/testing';
 
@@ -144,6 +145,22 @@ class FooExampleComponent {}`,
     toggleCodeVisibility(fixture);
 
     expectCodeVisible(fixture, false);
+  });
+
+  it('should display each file in a code block for its language', async () => {
+    const { fixture, loader } = setupTest(defaults);
+
+    toggleCodeVisibility(fixture);
+    await fixture.whenStable();
+
+    const codeBlocks = await loader.getAllHarnesses(SkyCodeBlockHarness);
+
+    await expectAsync(
+      Promise.all(codeBlocks.map((codeBlock) => codeBlock.getLanguageName())),
+    ).toBeResolvedTo(['HTML', 'CSS', 'TypeScript']);
+    await expectAsync(codeBlocks[1].getCode()).toBeResolvedTo(
+      defaults.files['example.component.scss'],
+    );
   });
 
   it('should open in StackBlitz', () => {

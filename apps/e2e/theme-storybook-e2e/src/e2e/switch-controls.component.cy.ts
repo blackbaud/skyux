@@ -11,7 +11,6 @@ describe('theme-storybook', () => {
       });
       it('should render the component', () => {
         cy.skyReady('app-switch-controls')
-          .end()
           .document()
           .screenshot(
             `switchcontrolscomponent-switchcontrols--switch-controls-${theme}`,

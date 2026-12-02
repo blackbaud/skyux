@@ -13,7 +13,7 @@ describe('Page Viewport Left Data Manager Split View', () => {
       cy.document().then((doc) => {
         doc.documentElement.style.setProperty('--sky-viewport-left', '250px');
       });
-      cy.skyReady('app-page-data-manager-split-view')
+      cy.skyReady('app-page-data-manager-split-view sky-page')
         .get('h1.sky-page-header-text')
         .should('be.visible')
         .should('contain.text', 'Split view in data manager');
