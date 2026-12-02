@@ -18,7 +18,7 @@ import { SkyValidators } from '@skyux/validation';
 })
 export class ValidationEmailValidationControlValidatorExampleComponent {
   protected readonly formGroup = inject(FormBuilder).group({
-    email: new FormControl<string | undefined>(undefined, [
+    email: new FormControl(undefined, [
       Validators.required,
       SkyValidators.email,
     ]),

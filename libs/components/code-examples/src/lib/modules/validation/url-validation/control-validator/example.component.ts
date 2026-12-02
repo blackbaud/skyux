@@ -18,7 +18,7 @@ import { SkyValidators } from '@skyux/validation';
 })
 export class ValidationUrlValidationControlValidatorExampleComponent {
   protected readonly formGroup = inject(FormBuilder).group({
-    url: new FormControl<string | undefined>(undefined, [
+    url: new FormControl(undefined, [
       Validators.required,
       SkyValidators.url({
         rulesetVersion: 2,

@@ -20,10 +20,10 @@ export class FormsFieldGroupBasicExampleComponent {
   readonly #formBuilder = inject(FormBuilder);
 
   protected readonly formGroup = this.#formBuilder.group({
-    streetAddress: this.#formBuilder.control<string | undefined>(undefined),
-    city: this.#formBuilder.control<string | undefined>(undefined),
-    state: this.#formBuilder.control<string | undefined>(undefined),
-    zipCode: this.#formBuilder.control<string | undefined>(undefined),
+    streetAddress: this.#formBuilder.control(undefined),
+    city: this.#formBuilder.control(undefined),
+    state: this.#formBuilder.control(undefined),
+    zipCode: this.#formBuilder.control(undefined),
   });
 
   protected helpPopoverContent =
