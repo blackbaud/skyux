@@ -33,7 +33,7 @@ const RESOURCES: Record<string, SkyLibResources> = {
     },
     'skyux_charts.chart.donut.accessible_summary': {
       message:
-        "Donut chart. Number of slices: {0}. A data table is available from the chart's context menu.",
+        "Donut chart. Number of slices: {0}. Number of slices shown: {1}. A data table is available from the chart's context menu.",
     },
     'skyux_charts.chart.legend.accessible_name': { message: 'Legend for {0}' },
     'skyux_charts.chart.line.accessible_summary': {
@@ -54,7 +54,7 @@ const RESOURCES: Record<string, SkyLibResources> = {
     },
     'skyux_charts.chart.pie.accessible_summary': {
       message:
-        "Pie chart. Number of slices: {0}. A data table is available from the chart's context menu.",
+        "Pie chart. Number of slices: {0}. Number of slices shown: {1}. A data table is available from the chart's context menu.",
     },
     'skyux_charts.data_table_modal.close_button': { message: 'Close' },
     'skyux_charts.data_table_modal.emphasized_series_label': {

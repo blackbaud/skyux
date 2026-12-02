@@ -168,7 +168,7 @@ describe('Chart pie component', () => {
 
     expect(tableSvc().summary()).toEqual({
       resourceKey: 'skyux_charts.chart.pie.accessible_summary',
-      args: [2],
+      args: [2, 2],
     });
   });
 
@@ -178,7 +178,7 @@ describe('Chart pie component', () => {
 
     expect(tableSvc().summary()).toEqual({
       resourceKey: 'skyux_charts.chart.donut.accessible_summary',
-      args: [2],
+      args: [2, 2],
     });
   });
 
@@ -271,7 +271,7 @@ describe('Chart pie component', () => {
     });
   }
 
-  it('should count only drawn slices in the accessible summary', () => {
+  it('should count all slices and the drawn slices in the accessible summary', () => {
     component.slices.set([
       { label: 'North', value: 0 },
       { label: 'South', value: 20 },
@@ -279,7 +279,7 @@ describe('Chart pie component', () => {
     ]);
     fixture.detectChanges();
 
-    expect(tableSvc().summary()?.args).toEqual([2]);
+    expect(tableSvc().summary()?.args).toEqual([3, 2]);
   });
 
   it('should not warn when every slice value is zero or greater', () => {

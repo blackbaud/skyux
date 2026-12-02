@@ -109,15 +109,9 @@ export class SkyChartPie extends SkyChartPlot<number> {
     }));
   });
 
-  /**
-   * The value Chart.js draws for each slice, or null for a slice it should not
-   * draw. A hidden slice keeps its index, so the remaining slices keep their
-   * colors. Chart.js draws a null slice with no size, and null values are
-   * excluded from keyboard navigation like gaps in a line. A zero-value slice
-   * is just as invisible, so it is excluded the same way. A negative value
-   * would be drawn at its absolute size, and a non-finite value would leave no
-   * room for the other slices, so neither is drawn.
-   */
+  // Slices that are hidden or have no positive, finite value become null rather
+  // than being removed, so the remaining slices keep their indexes and colors,
+  // and keyboard navigation skips them.
   readonly #plottedValues = computed((): (number | null)[] => {
     const hiddenSlices = this.#hiddenSlices();
 
@@ -199,8 +193,10 @@ export class SkyChartPie extends SkyChartPlot<number> {
         this.displayMode() === 'donut'
           ? 'skyux_charts.chart.donut.accessible_summary'
           : 'skyux_charts.chart.pie.accessible_summary',
-      // Only drawn slices can be reached with the keyboard.
-      args: [this.#plottedValues().filter((value) => value !== null).length],
+      args: [
+        slices.length,
+        this.#plottedValues().filter((value) => value !== null).length,
+      ],
     };
   }
 
@@ -218,9 +214,6 @@ export class SkyChartPie extends SkyChartPlot<number> {
     const dataset: ChartDataset<'pie'> = {
       label: this.valueLabelText(),
       data: this.#plottedValues() as number[],
-      // Unlike a cartesian series, every slice gets its own categorical
-      // color, cycling through the palette when there are more slices than
-      // colors.
       backgroundColor: slices.map(
         (_, index) => categorical[index % categorical.length],
       ),
@@ -233,11 +226,8 @@ export class SkyChartPie extends SkyChartPlot<number> {
         datasets: [dataset],
       },
       options: {
-        // A donut is a pie with its center cut out; the display mode only
-        // controls the cutout.
         cutout: this.displayMode() === 'donut' ? DONUT_CUTOUT : 0,
-        // The pie fills the chart area, so the data point rings drawn just
-        // outside its edge need room to avoid being clipped by the canvas.
+        // Leaves room for the focus ring drawn outside the pie's edge.
         layout: {
           padding: RING_MARGIN + themeStyles.arc.ringWidth / 2,
         },
@@ -249,8 +239,7 @@ export class SkyChartPie extends SkyChartPlot<number> {
         },
         plugins: {
           tooltip: {
-            // The base config indexes tooltips along a cartesian axis; a pie
-            // has no axes, so tooltips target the hovered slice precisely.
+            // The base config indexes tooltips along a cartesian axis.
             mode: 'nearest',
             intersect: true,
             callbacks: {
