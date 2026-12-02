@@ -525,6 +525,46 @@ describe('Popover directive', () => {
 
       expect(popover).toBeNull();
     }));
+
+    it('should remove the aria-controls attribute when the popover is removed', fakeAsync(() => {
+      detectChangesFakeAsync();
+
+      const button = getCallerElement();
+      const pointerId = button?.nextElementSibling?.id;
+
+      expect(pointerId).toBeTruthy();
+      expect(button?.getAttribute('aria-controls')).toEqual(pointerId);
+
+      fixture.componentInstance.skyPopover.set(undefined);
+      detectChangesFakeAsync();
+
+      expect(button?.hasAttribute('aria-controls')).toBeFalse();
+    }));
+
+    it('should keep an aria-controls attribute the app replaced when the popover is removed', fakeAsync(() => {
+      detectChangesFakeAsync();
+
+      const button = getCallerElement();
+      button?.setAttribute('aria-controls', 'app-panel');
+
+      fixture.componentInstance.skyPopover.set(undefined);
+      detectChangesFakeAsync();
+
+      expect(button?.getAttribute('aria-controls')).toEqual('app-panel');
+    }));
+
+    it('should keep an aria-controls attribute it did not add when the popover is removed', fakeAsync(() => {
+      fixture.componentInstance.trigger = 'mouseenter';
+      detectChangesFakeAsync();
+
+      const button = getCallerElement();
+      button?.setAttribute('aria-controls', 'app-panel');
+
+      fixture.componentInstance.skyPopover.set(undefined);
+      detectChangesFakeAsync();
+
+      expect(button?.getAttribute('aria-controls')).toEqual('app-panel');
+    }));
   });
 
   describe('keyboard interactions', function () {
