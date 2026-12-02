@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  ElementRef,
   Injector,
   afterNextRender,
   inject,
@@ -20,8 +21,8 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { SkyButton } from '../button/button';
 import { SkyFormsResourcesModule } from '../shared/sky-forms-resources.module';
 
-// TODO: Replace with a design token when one is available.
-const SUCCESS_POPOVER_DURATION = 6000;
+// The default theme doesn't define the auto-dismiss duration token.
+const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 
 /**
  * Displays a button that copies text to the clipboard and shows whether the
@@ -34,6 +35,7 @@ const SUCCESS_POPOVER_DURATION = 6000;
   imports: [SkyButton, SkyFormsResourcesModule, SkyPopoverModule],
 })
 export class SkyCopyToClipboard {
+  readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #injector = inject(Injector);
   readonly #liveAnnouncer = inject(SkyLiveAnnouncerService);
   readonly #resources = inject(SkyLibResourcesService);
@@ -143,12 +145,23 @@ export class SkyCopyToClipboard {
                 type: SkyPopoverMessageType.Close,
               });
             },
-            SUCCESS_POPOVER_DURATION,
+            this.#getAutoDismissDuration(),
           );
         }
       },
       { injector: this.#injector },
     );
+  }
+
+  #getAutoDismissDuration(): number {
+    // The token is in milliseconds, such as `6000ms`.
+    const duration = parseFloat(
+      this.#windowRef.nativeWindow
+        .getComputedStyle(this.#elementRef.nativeElement)
+        .getPropertyValue('--sky-duration-auto_dismiss'),
+    );
+
+    return duration > 0 ? duration : DEFAULT_AUTO_DISMISS_DURATION;
   }
 
   #clearAutoClose(): void {

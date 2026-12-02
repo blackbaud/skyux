@@ -126,7 +126,7 @@ describe('Copy to clipboard', () => {
     flush();
   }));
 
-  it('should close the success message after 6 seconds', fakeAsync(() => {
+  it('should close the success message after 6 seconds when the theme has no auto-dismiss duration', fakeAsync(() => {
     spyOn(navigator.clipboard, 'writeText').and.resolveTo();
     fixture.detectChanges();
 
@@ -141,6 +141,25 @@ describe('Copy to clipboard', () => {
 
     expect(getPopover()).toBeNull();
     expect(getButtonHost().hasAttribute('aria-expanded')).toBeFalse();
+  }));
+
+  it('should close the success message after the theme auto-dismiss duration', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    fixture.nativeElement
+      .querySelector('sky-copy-to-clipboard')
+      .style.setProperty('--sky-duration-auto_dismiss', '1500ms');
+    fixture.detectChanges();
+
+    clickButton();
+    tick(1400);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toExist();
+
+    tick(100);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toBeNull();
   }));
 
   it('should show a failure message that stays open', fakeAsync(() => {
