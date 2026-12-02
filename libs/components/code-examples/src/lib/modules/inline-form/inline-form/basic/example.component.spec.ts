@@ -56,6 +56,9 @@ describe('Inline form basic demo', () => {
 
     await buttons[0].click();
     await expectAsync(harness.isFormExpanded()).toBeResolvedTo(false);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('td')?.textContent,
+    ).toContain('Janet');
 
     await editButton.click();
     fixture.detectChanges();

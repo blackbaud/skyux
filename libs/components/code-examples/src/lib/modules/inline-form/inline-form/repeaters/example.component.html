@@ -1,9 +1,9 @@
 <sky-repeater>
-  @for (item of items; track item) {
+  @for (item of items(); track item.id) {
     <sky-repeater-item
       [inlineFormConfig]="inlineFormConfig"
       [inlineFormTemplate]="inlineFormTemplate"
-      [showInlineForm]="activeInlineFormId === item.id"
+      [showInlineForm]="activeInlineFormId() === item.id"
       (inlineFormClose)="onInlineFormClose($event)"
     >
       <sky-repeater-item-title>

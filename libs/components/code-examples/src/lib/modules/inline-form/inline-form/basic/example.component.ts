@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
@@ -24,9 +23,7 @@ interface DemoForm {
 @Component({
   selector: 'app-inline-form-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyButton,
     SkyInlineFormModule,
@@ -34,14 +31,14 @@ interface DemoForm {
   ],
 })
 export class InlineFormBasicExampleComponent {
-  protected firstName = 'Jane';
+  protected readonly firstName = signal('Jane');
   public formGroup: FormGroup<DemoForm>;
 
   protected inlineFormConfig: SkyInlineFormConfig = {
     buttonLayout: SkyInlineFormButtonLayout.SaveCancel,
   };
 
-  protected showForm = false;
+  protected readonly showForm = signal(false);
 
   constructor() {
     this.formGroup = inject(FormBuilder).group({
@@ -51,19 +48,19 @@ export class InlineFormBasicExampleComponent {
 
   protected onInlineFormClose(args: SkyInlineFormCloseArgs): void {
     if (args.reason === 'save') {
-      this.firstName = this.formGroup.value.firstName ?? '';
+      this.firstName.set(this.formGroup.value.firstName ?? '');
     }
 
-    this.showForm = false;
+    this.showForm.set(false);
     this.formGroup.patchValue({
       firstName: undefined,
     });
   }
 
   protected onInlineFormOpen(): void {
-    this.showForm = true;
+    this.showForm.set(true);
     this.formGroup.patchValue({
-      firstName: this.firstName,
+      firstName: this.firstName(),
     });
   }
 }

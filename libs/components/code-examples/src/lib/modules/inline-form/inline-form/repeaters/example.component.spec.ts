@@ -50,4 +50,33 @@ describe('Inline form with repeater demo', () => {
       false,
     );
   });
+
+  it('should save changes to the item', async () => {
+    const { repeaterHarness, inlineFormHarness } = await setupTest({
+      itemId: 1,
+    });
+
+    await (
+      await inlineFormHarness.queryHarness(
+        SkyButtonHarness.with({ dataSkyId: 'edit-button' }),
+      )
+    ).click();
+
+    const noteInput = (
+      await (await inlineFormHarness.getTemplate()).querySelectorAll('input')
+    )[1];
+    await noteInput.clear();
+    await noteInput.sendKeys('An updated event');
+
+    await (await inlineFormHarness.getButton({ text: 'Save' })).click();
+
+    const items = await repeaterHarness.getRepeaterItems();
+    await expectAsync(inlineFormHarness.isFormExpanded()).toBeResolvedTo(false);
+    await expectAsync(items[1].getContentText()).toBeResolvedTo(
+      'An updated event',
+    );
+    await expectAsync(items[1].getTitleText()).toBeResolvedTo(
+      '2019 Special Winter Event',
+    );
+  });
 });
