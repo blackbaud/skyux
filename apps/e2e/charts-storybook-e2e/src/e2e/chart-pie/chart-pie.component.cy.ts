@@ -9,7 +9,7 @@ describe('ChartPie', () => {
             cy.visit(
               `/iframe.html?globals=theme:${theme}&id=chart-piecomponent--${displayMode}`,
             );
-            cy.skyReady('app-chart-pie').end();
+            cy.skyReady('app-chart-pie');
           });
 
           it(`should render ${displayMode} charts`, () => {
