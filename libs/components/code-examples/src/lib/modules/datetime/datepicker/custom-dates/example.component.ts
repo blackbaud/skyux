@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { SkyCode } from '@skyux/code';
@@ -24,10 +23,8 @@ import { delay } from 'rxjs/operators';
 @Component({
   selector: 'app-datetime-datepicker-custom-dates-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
-    FormsModule,
     ReactiveFormsModule,
     SkyCode,
     SkyDatepickerModule,

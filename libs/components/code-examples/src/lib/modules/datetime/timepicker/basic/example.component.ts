@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -36,13 +35,7 @@ function validateTime(
 @Component({
   selector: 'app-datetime-timepicker-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyInputBoxModule,
-    SkyTimepickerModule,
-  ],
+  imports: [ReactiveFormsModule, SkyInputBoxModule, SkyTimepickerModule],
 })
 export class DatetimeTimepickerBasicExampleComponent {
   protected formGroup: FormGroup<DemoForm>;
