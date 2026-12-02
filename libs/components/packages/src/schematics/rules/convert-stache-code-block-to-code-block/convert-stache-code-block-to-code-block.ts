@@ -355,10 +355,14 @@ function bindContentToCode(
     return `${where} has no code, which "${SKYUX_CLASS_NAME}" requires, so "code" was set to "". Set its code or remove it.`;
   }
 
+  // An interpolation of only a string literal, such as `{{ '{' }}` (how
+  // authors escape `{`), always rendered that text, so it's moved as text.
+  const unwrapLiterals = (text: string): string =>
+    text.replace(/\{\{\s*(['"])([^'"]*)\1\s*\}\}/g, '$2');
   const code = getCodeText(element);
 
   // Stache read the rendered text, so bindings and elements can't be moved.
-  if (contentText.includes('{{') || code === undefined) {
+  if (unwrapLiterals(contentText).includes('{{') || code === undefined) {
     return `${where} has content with bindings or elements, which this schematic can't move to the "code" input that "${SKYUX_CLASS_NAME}" requires. Move the code to a property and bind it to "code" manually.`;
   }
 
@@ -366,7 +370,7 @@ function bindContentToCode(
     return `${where} has content to move to the "code" input that "${SKYUX_CLASS_NAME}" requires, but no single component uses this template. Move the code to a property and bind it to "code" manually.`;
   }
 
-  const binding = `[code]=${quote}${addProperty(code)}${quote}`;
+  const binding = `[code]=${quote}${addProperty(unwrapLiterals(code))}${quote}`;
 
   if (hasEmptyCode) {
     replaceAttribute(recorder, offset, element, 'code', binding);

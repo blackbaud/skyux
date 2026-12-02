@@ -541,6 +541,33 @@ describe('Convert Stache code block to code block', () => {
       expect(warnings).toEqual([]);
     });
 
+    it('should move content whose only interpolations are string literals', async () => {
+      const tree = await setup({
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            templateUrl: './foo.component.html',
+          })
+          export class FooComponent {}
+        `,
+        'src/app/foo.component.html': `<sky-code-block languageType="json">{{ '{' }} "a": 1 {{ "}" }}</sky-code-block>`,
+      });
+
+      const result = await convert(tree);
+
+      expect(result.readText('src/app/foo.component.html')).toEqual(
+        '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="json"></sky-code-block>',
+      );
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        'protected readonly codeBlock = `{ "a": 1 }`;',
+      );
+      expect(warnings).toEqual([]);
+    });
+
     it('should move content from an inline template to a property of its component', async () => {
       const tree = await setup({
         'src/app/foo.component.ts': stripIndents`
