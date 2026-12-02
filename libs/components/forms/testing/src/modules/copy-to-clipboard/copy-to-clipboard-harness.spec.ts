@@ -60,12 +60,10 @@ describe('Copy to clipboard harness', () => {
     await expectAsync(harness.getLabelText()).toBeResolvedTo('Copy URL');
   });
 
-  it('should get the default label text', async () => {
+  it('should get the default visible label text', async () => {
     const { harness } = await setupTest('other-copy-button');
 
-    await expectAsync(harness.getLabelText()).toBeResolvedTo(
-      'Copy to clipboard',
-    );
+    await expectAsync(harness.getLabelText()).toBeResolvedTo('Copy');
   });
 
   it('should copy the text and get the success message', async () => {

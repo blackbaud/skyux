@@ -9,6 +9,7 @@ import {
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLiveAnnouncerService, provideNoopSkyAnimations } from '@skyux/core';
 
+import { SkyCopyToClipboard } from './copy-to-clipboard';
 import { CopyToClipboardFixtureComponent } from './fixtures/copy-to-clipboard.component.fixture';
 
 describe('Copy to clipboard', () => {
@@ -83,7 +84,19 @@ describe('Copy to clipboard', () => {
     expect(getAccessibleLabel()).toBe('Copy URL');
   });
 
-  it('should show an icon-only borderless button by default', () => {
+  it('should show a secondary button by default', () => {
+    const defaultFixture = TestBed.createComponent(SkyCopyToClipboard);
+    defaultFixture.componentRef.setInput('copyText', 'GALA-2026-0412');
+    defaultFixture.detectChanges();
+
+    const button: HTMLButtonElement =
+      defaultFixture.nativeElement.querySelector('button');
+
+    expect(button).toHaveCssClass('sky-btn-default');
+    expect(button.textContent?.trim()).toBe('Copy');
+  });
+
+  it('should show an icon-only borderless button', () => {
     fixture.detectChanges();
 
     expect(getButton()).toHaveCssClass('sky-btn-icon-borderless');

@@ -2,6 +2,7 @@
   <p>
     <span>{{ eventUrl }}</span>
     <sky-copy-to-clipboard
+      buttonStyle="icon-borderless"
       class="sky-theme-margin-left-xs"
       data-sky-id="copy-event-link"
       labelText="Copy event link"
@@ -11,6 +12,7 @@
   <p>
     <sky-code>{{ confirmationCode }}</sky-code>
     <sky-copy-to-clipboard
+      buttonStyle="icon-borderless"
       class="sky-theme-margin-left-xs"
       data-sky-id="copy-confirmation-code"
       labelText="Copy confirmation code"
@@ -20,7 +22,6 @@
   <p>
     <span>{{ eventUrl }}</span>
     <sky-copy-to-clipboard
-      buttonStyle="default"
       class="sky-theme-margin-left-s"
       data-sky-id="copy-event-link-secondary"
       [copyText]="eventUrl"
@@ -29,7 +30,6 @@
   <p>
     <sky-code>{{ confirmationCode }}</sky-code>
     <sky-copy-to-clipboard
-      buttonStyle="default"
       class="sky-theme-margin-left-s"
       data-sky-id="copy-confirmation-code-secondary"
       [copyText]="confirmationCode"

@@ -5,6 +5,7 @@
         <p>
           <span>{{ url }}</span>
           <sky-copy-to-clipboard
+            buttonStyle="icon-borderless"
             class="sky-theme-margin-left-xs"
             labelText="Copy URL"
             [copyText]="url"
@@ -13,6 +14,7 @@
         <p>
           <sky-code>{{ confirmationCode }}</sky-code>
           <sky-copy-to-clipboard
+            buttonStyle="icon-borderless"
             class="sky-theme-margin-left-xs"
             labelText="Copy confirmation code"
             [copyText]="confirmationCode"
@@ -26,7 +28,6 @@
         <p>
           <span>{{ url }}</span>
           <sky-copy-to-clipboard
-            buttonStyle="default"
             class="sky-theme-margin-left-s"
             [copyText]="url"
           />
@@ -34,7 +35,6 @@
         <p>
           <sky-code>{{ confirmationCode }}</sky-code>
           <sky-copy-to-clipboard
-            buttonStyle="default"
             class="sky-theme-margin-left-s"
             labelText="Copy confirmation code"
             [copyText]="confirmationCode"
@@ -57,6 +57,7 @@
         <p>
           <span>Default label</span>
           <sky-copy-to-clipboard
+            buttonStyle="icon-borderless"
             class="sky-theme-margin-left-xs"
             copyText="Default label"
           />

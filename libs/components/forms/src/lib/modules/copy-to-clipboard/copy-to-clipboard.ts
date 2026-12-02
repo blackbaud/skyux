@@ -45,11 +45,9 @@ export class SkyCopyToClipboard {
    * The display style of the button. Use `icon-borderless` for an icon-only
    * button beside the content it copies, or `default` for a secondary button
    * with a visible label.
-   * @default "icon-borderless"
+   * @default "default"
    */
-  public readonly buttonStyle = input<'default' | 'icon-borderless'>(
-    'icon-borderless',
-  );
+  public readonly buttonStyle = input<'default' | 'icon-borderless'>('default');
 
   /**
    * The text to copy to the clipboard.
