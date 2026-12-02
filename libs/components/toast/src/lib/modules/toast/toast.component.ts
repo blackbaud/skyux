@@ -165,14 +165,22 @@ export class SkyToastComponent implements OnInit, OnDestroy {
   }
 
   #getAutoDismissDuration(): number {
-    // The token is in milliseconds, such as `6000ms`.
-    const duration = parseFloat(
-      getComputedStyle(this.#elementRef.nativeElement).getPropertyValue(
-        '--sky-duration-auto_dismiss',
-      ),
-    );
+    const token = getComputedStyle(this.#elementRef.nativeElement)
+      .getPropertyValue('--sky-duration-auto_dismiss')
+      .trim();
+    const duration = parseFloat(token);
 
-    return duration > 0 ? duration : DEFAULT_AUTO_DISMISS_DURATION;
+    if (duration > 0) {
+      if (token.endsWith('ms')) {
+        return duration;
+      }
+
+      if (token.endsWith('s')) {
+        return duration * 1000;
+      }
+    }
+
+    return DEFAULT_AUTO_DISMISS_DURATION;
   }
 
   #updateForToastType(): void {
