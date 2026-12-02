@@ -1,10 +1,9 @@
-import { CommonModule } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -12,10 +11,6 @@ import {
 import { SkyCode } from '@skyux/code';
 import { SkyDatepickerModule } from '@skyux/datetime';
 import { SkyInputBoxModule } from '@skyux/forms';
-
-interface DemoForm {
-  startDate: FormControl<Date | string | null>;
-}
 
 function validateDate(
   control: AbstractControl<Date | string | null>,
@@ -40,7 +35,7 @@ function validateDate(
   selector: 'app-datetime-datepicker-basic-example',
   templateUrl: './example.component.html',
   imports: [
-    CommonModule,
+    JsonPipe,
     ReactiveFormsModule,
     SkyCode,
     SkyDatepickerModule,
@@ -48,23 +43,19 @@ function validateDate(
   ],
 })
 export class DatetimeDatepickerBasicExampleComponent {
-  protected formGroup: FormGroup<DemoForm>;
-  protected startDate: FormControl<Date | string | null>;
+  protected readonly startDate = new FormControl<Date | string | null>(
+    new Date('10/12/2001'),
+    {
+      validators: [Validators.required, validateDate],
+    },
+  );
+
+  protected readonly formGroup = inject(FormBuilder).group({
+    startDate: this.startDate,
+  });
+
   protected hintText = 'Must be before your 1 year anniversary.';
 
-  public helpPopoverContent =
+  protected readonly helpPopoverContent =
     'If you need help with registration, choose a date at least 8 business days after you arrive. The process takes up to 7 business days from the start date.';
-
-  constructor() {
-    this.startDate = new FormControl<Date | string | null>(
-      new Date('10/12/2001'),
-      {
-        validators: [Validators.required, validateDate],
-      },
-    );
-
-    this.formGroup = inject(FormBuilder).group<DemoForm>({
-      startDate: this.startDate,
-    });
-  }
 }

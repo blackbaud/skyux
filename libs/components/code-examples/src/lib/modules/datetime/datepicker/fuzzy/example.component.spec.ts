@@ -35,7 +35,7 @@ describe('Fuzzy datepicker example', () => {
   });
 
   it('should have initial setup values', async () => {
-    const { inputHarness, datepickerHarness, fixture } = await setupTest({
+    const { inputHarness, datepickerHarness } = await setupTest({
       dataSkyId: 'fuzzy-datepicker-example',
     });
 
@@ -47,7 +47,7 @@ describe('Fuzzy datepicker example', () => {
 
     await inputHarness.clickHelpInline();
     await expectAsync(inputHarness.getHelpPopoverContent()).toBeResolvedTo(
-      fixture.componentInstance.helpPopoverContent,
+      'Your date of birth ensures that your benefits include the supplemental at-home services for your age group.',
     );
 
     await datepickerHarness.clickCalendarButton();
@@ -55,5 +55,20 @@ describe('Fuzzy datepicker example', () => {
     await expectAsync(calendarHarness.getSelectedValue()).toBeResolvedTo(
       'Saturday, November 5th 1955',
     );
+  });
+
+  it('should display the selected date', async () => {
+    const { datepickerHarness, fixture } = await setupTest({
+      dataSkyId: 'fuzzy-datepicker-example',
+    });
+
+    await datepickerHarness.clickCalendarButton();
+    const calendarHarness = await datepickerHarness.getDatepickerCalendar();
+    await calendarHarness.clickDate('Monday, November 7th 1955');
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('sky-code')
+        ?.textContent,
+    ).toBe('{"year":1955,"day":7,"month":11}');
   });
 });

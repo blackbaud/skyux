@@ -1,11 +1,6 @@
-import { CommonModule } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyCode } from '@skyux/code';
 import {
   SkyDatepickerCalendarChange,
@@ -24,7 +19,7 @@ import { delay } from 'rxjs/operators';
   selector: 'app-datetime-datepicker-custom-dates-example',
   templateUrl: './example.component.html',
   imports: [
-    CommonModule,
+    JsonPipe,
     ReactiveFormsModule,
     SkyCode,
     SkyDatepickerModule,
@@ -32,15 +27,9 @@ import { delay } from 'rxjs/operators';
   ],
 })
 export class DatetimeDatepickerCustomDatesExampleComponent {
-  protected formGroup: FormGroup;
-
-  #formBuilder = inject(FormBuilder);
-
-  constructor() {
-    this.formGroup = this.#formBuilder.group({
-      startDate: new FormControl(),
-    });
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    startDate: new FormControl<Date | string | null>(null),
+  });
 
   protected onCalendarDateRangeChange(
     event: SkyDatepickerCalendarChange,
