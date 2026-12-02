@@ -467,6 +467,24 @@ describe('Colorpicker Component', () => {
       expect(label?.textContent).toBe(labelText);
     });
 
+    it('should name the reset button after labelText', () => {
+      fixture.componentRef.setInput('labelText', 'Background color');
+
+      fixture.detectChanges();
+
+      expect(getResetButton()?.getAttribute('aria-label')).toBe(
+        'Reset Background color',
+      );
+    });
+
+    it('should give the reset button a generic name if labelText is not provided', () => {
+      fixture.detectChanges();
+
+      expect(getResetButton()?.getAttribute('aria-label')).toBe(
+        'Reset color value',
+      );
+    });
+
     it('should not display labelText if labelHidden is true', () => {
       fixture.componentRef.setInput('labelText', 'label text');
       component.labelHidden = true;
@@ -1969,6 +1987,16 @@ describe('Colorpicker Component', () => {
     }));
 
     it('should be accessible when closed', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const colorpicker = getColorPickerHost(nativeElement);
+
+      await expectAsync(colorpicker).toBeAccessible(axeConfig);
+    });
+
+    it('should be accessible when closed with label text', async () => {
+      fixture.componentRef.setInput('labelText', 'Background color');
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();

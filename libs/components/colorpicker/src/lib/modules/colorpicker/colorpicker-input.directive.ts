@@ -74,11 +74,10 @@ export class SkyColorpickerInputDirective
   public skyColorpickerInput!: SkyColorpickerComponent;
 
   /**
-   * The initial color to load in the colorpicker. Use a reactive or
-   * template-driven form to set this value. This property is deprecated. As an alternative,
-   * we recommend the `formControlName` property on reactive forms or `ngModel` on
-   * template-driven forms. See the demo for examples.
-   * @deprecated
+   * The color that the reset button applies. When the form control has no value,
+   * the colorpicker also starts with this color. If you do not set this property,
+   * the reset button returns the colorpicker to the form control's initial value, or
+   * clears it when the form control had no initial value.
    */
   @Input()
   public set initialColor(value: string | undefined) {
@@ -377,7 +376,7 @@ export class SkyColorpickerInputDirective
   }
 
   // Resets the input to its originally-empty state, without falling back to
-  // the deprecated `initialColor` input's white default.
+  // the `initialColor` getter's white default.
   #clearValue(): void {
     this.#clearInputDisplay();
 
