@@ -2,16 +2,10 @@ import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
-  FormControl,
-  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
 import { SkyRadioModule } from '@skyux/forms';
-
-interface DemoForm {
-  paymentMethod: FormControl<string | null>;
-}
 
 interface Item {
   name: string;
@@ -36,9 +30,9 @@ function validatePaymentMethod(
   imports: [ReactiveFormsModule, SkyRadioModule],
 })
 export class FormsRadioHelpKeyExampleComponent {
-  protected formGroup: FormGroup<DemoForm>;
+  readonly #formBuilder = inject(FormBuilder);
+
   protected hintText = 'Card methods require proof of identification.';
-  protected paymentMethod: FormControl<string | null>;
 
   protected paymentOptions: Item[] = [
     {
@@ -56,18 +50,14 @@ export class FormsRadioHelpKeyExampleComponent {
     { name: 'Debit', value: 'debit' },
   ];
 
-  readonly #formBuilder = inject(FormBuilder);
+  protected readonly paymentMethod = this.#formBuilder.control(
+    this.paymentOptions[0].name,
+    {
+      validators: [validatePaymentMethod],
+    },
+  );
 
-  constructor() {
-    this.paymentMethod = this.#formBuilder.control(
-      this.paymentOptions[0].name,
-      {
-        validators: [validatePaymentMethod],
-      },
-    );
-
-    this.formGroup = this.#formBuilder.group({
-      paymentMethod: this.paymentMethod,
-    });
-  }
+  protected readonly formGroup = this.#formBuilder.group({
+    paymentMethod: this.paymentMethod,
+  });
 }

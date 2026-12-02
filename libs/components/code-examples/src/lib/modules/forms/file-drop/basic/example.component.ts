@@ -4,7 +4,6 @@ import {
   AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -45,10 +44,10 @@ export class FormsFileDropBasicExampleComponent {
   protected maxFileSize = 5242880;
   protected stacked = 'true';
 
-  public fileDrop = new FormControl<
+  protected readonly fileDrop = new FormControl<
     (SkyFileItem | SkyFileLink)[] | null | undefined
   >(undefined, [Validators.required, customValidator]);
-  public formGroup: FormGroup = inject(FormBuilder).group({
+  protected readonly formGroup = inject(FormBuilder).group({
     fileDrop: this.fileDrop,
   });
 

@@ -3,7 +3,6 @@ import {
   AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -36,23 +35,17 @@ function customValidator(
   imports: [ReactiveFormsModule, SkyFileAttachmentModule],
 })
 export class FormsFileAttachmentBasicExampleComponent {
-  protected attachment: FormControl<SkyFileItem | null | undefined>;
+  protected readonly attachment = new FormControl<
+    SkyFileItem | null | undefined
+  >(undefined, {
+    validators: [Validators.required, customValidator],
+  });
 
-  protected formGroup: FormGroup<{
-    attachment: FormControl<SkyFileItem | null | undefined>;
-  }>;
+  protected readonly formGroup = inject(FormBuilder).group({
+    attachment: this.attachment,
+  });
 
   protected maxFileSize = 4000000;
-
-  constructor() {
-    this.attachment = new FormControl(undefined, {
-      validators: [Validators.required, customValidator],
-    });
-
-    this.formGroup = inject(FormBuilder).group({
-      attachment: this.attachment,
-    });
-  }
 
   protected onFileClick($event: SkyFileAttachmentClick): void {
     // Ensure we are only attempting to navigate to locally updated data for download.

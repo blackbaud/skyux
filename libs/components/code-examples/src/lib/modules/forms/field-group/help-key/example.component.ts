@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { SkyFieldGroupModule, SkyInputBoxModule } from '@skyux/forms';
 import { SkyFluidGridModule } from '@skyux/layout';
 
@@ -17,9 +17,15 @@ import { SkyFluidGridModule } from '@skyux/layout';
   ],
 })
 export class FormsFieldGroupHelpKeyExampleComponent {
-  #formBuilder: FormBuilder = inject(FormBuilder);
+  readonly #formBuilder = inject(FormBuilder);
 
-  protected formGroup: FormGroup;
+  protected readonly formGroup = this.#formBuilder.group({
+    streetAddress: this.#formBuilder.control<string | undefined>(undefined),
+    city: this.#formBuilder.control<string | undefined>(undefined),
+    state: this.#formBuilder.control<string | undefined>(undefined),
+    zipCode: this.#formBuilder.control<string | undefined>(undefined),
+  });
+
   protected states = [
     'AK',
     'AZ',
@@ -73,13 +79,4 @@ export class FormsFieldGroupHelpKeyExampleComponent {
     'WI',
     'WY',
   ];
-
-  constructor() {
-    this.formGroup = this.#formBuilder.group({
-      streetAddress: this.#formBuilder.control(undefined),
-      city: this.#formBuilder.control(undefined),
-      state: this.#formBuilder.control(undefined),
-      zipCode: this.#formBuilder.control(undefined),
-    });
-  }
 }

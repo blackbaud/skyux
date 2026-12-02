@@ -1,10 +1,5 @@
 import { Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
 
 /**
@@ -16,17 +11,13 @@ import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
   imports: [ReactiveFormsModule, SkyButton, SkyCheckboxModule],
 })
 export class FormsCheckboxIconGroupExampleComponent {
-  protected formGroup: FormGroup;
+  protected readonly formGroup = inject(FormBuilder).group({
+    bold: new FormControl(false),
+    italic: new FormControl(false),
+    underline: new FormControl(false),
+  });
 
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      bold: new FormControl(false),
-      italic: new FormControl(false),
-      underline: new FormControl(false),
-    });
-  }
-
-  public onSubmit(): void {
+  protected onSubmit(): void {
     console.log(this.formGroup.value);
   }
 }

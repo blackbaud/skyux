@@ -1,15 +1,6 @@
 import { Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyToggleSwitchModule } from '@skyux/forms';
-
-interface ToggleSwitchFormType {
-  registration: FormControl<boolean | null>;
-}
 
 /**
  * @title Toggle switch with help key
@@ -20,11 +11,7 @@ interface ToggleSwitchFormType {
   imports: [ReactiveFormsModule, SkyToggleSwitchModule],
 })
 export class FormsToggleSwitchHelpKeyExampleComponent {
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group<ToggleSwitchFormType>({
-      registration: new FormControl(false),
-    });
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    registration: new FormControl(false),
+  });
 }

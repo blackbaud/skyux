@@ -1,15 +1,6 @@
 import { Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyToggleSwitchModule } from '@skyux/forms';
-
-interface ToggleSwitchFormType {
-  registration: FormControl<boolean | null>;
-}
 
 /**
  * @title Toggle switch with basic setup
@@ -20,13 +11,10 @@ interface ToggleSwitchFormType {
   imports: [ReactiveFormsModule, SkyToggleSwitchModule],
 })
 export class FormsToggleSwitchBasicExampleComponent {
-  protected formGroup: FormGroup;
+  protected readonly formGroup = inject(FormBuilder).group({
+    registration: new FormControl(false),
+  });
+
   protected helpPopoverContent =
     'When you open an event, a registration page becomes available online, and admins are able to register people to attend.';
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group<ToggleSwitchFormType>({
-      registration: new FormControl(false),
-    });
-  }
 }
