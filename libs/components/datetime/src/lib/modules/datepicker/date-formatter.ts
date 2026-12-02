@@ -1,7 +1,7 @@
 import moment from 'moment';
 // Moment loads locale data on demand with a dynamic `require()`, which esbuild
 // does not bundle, so import the locales SKY UX provides translations for,
-// plus en-CA.
+// plus en-CA, which apps need for its YYYY-MM-DD short date format.
 import 'moment/locale/en-au';
 import 'moment/locale/en-ca';
 import 'moment/locale/en-gb';
