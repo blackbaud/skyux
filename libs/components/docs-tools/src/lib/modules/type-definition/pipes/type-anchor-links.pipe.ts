@@ -7,7 +7,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { SkyAppWindowRef, SkyLogService } from '@skyux/core';
 
 import { SkyDocsTypeDefinitionAnchorIdsService } from '../type-anchor-ids.service';
 
@@ -22,74 +21,28 @@ const WORD_REGEXP = /\w+/g;
   pure: false,
 })
 export class SkyTypeAnchorLinksPipe implements PipeTransform {
-  readonly #activatedRoute = inject(ActivatedRoute);
   readonly #anchorSvc = inject(SkyDocsTypeDefinitionAnchorIdsService);
-  readonly #changeDetector = inject(ChangeDetectorRef);
-  readonly #destroyRef = inject(DestroyRef);
-  readonly #logSvc = inject(SkyLogService);
-  readonly #windowRef = inject(SkyAppWindowRef);
-
-  readonly #cache: Record<string, { type: string; anchorEl: string }> = {};
 
   constructor() {
-    this.#activatedRoute.queryParams
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe(() => {
-        this.#refreshCache();
-        this.#changeDetector.markForCheck();
-      });
+    // Links include the current URL, so they're rebuilt when it changes.
+    const changeDetector = inject(ChangeDetectorRef);
+
+    inject(ActivatedRoute)
+      .queryParams.pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(() => changeDetector.markForCheck());
   }
 
   public transform(value: string, options?: { ignore: string[] }): string {
-    const typeWrappedWithAnchor = value?.replace(WORD_REGEXP, (maybeType) => {
+    return value?.replace(WORD_REGEXP, (maybeType) => {
       if (options?.ignore.includes(maybeType)) {
         return maybeType;
       }
 
-      const anchorId = this.#anchorSvc.getAnchorId(maybeType);
+      const href = this.#anchorSvc.getAnchorHref(maybeType, value);
 
-      if (anchorId) {
-        if (!(anchorId in this.#cache)) {
-          this.#saveToCache(anchorId, maybeType);
-        }
-
-        return this.#cache[anchorId].anchorEl;
-      } else if (
-        // Log error if the found type starts with "Sky" but its anchorId is
-        // unregistered. This usually means the type was not included in the
-        // `docsIds` array for this documentation group.
-        maybeType.startsWith('Sky')
-      ) {
-        this.#logSvc.error(
-          'The following type is referenced on the page but its docsId is not included in this documentation group. ' +
-            `(parsing: "${value}")\n` +
-            `[[ ${maybeType} ]]`,
-        );
-      }
-
-      return maybeType;
+      return href
+        ? `<a class="sky-docs-codespan-anchor" href="${href}">${maybeType}</a>`
+        : maybeType;
     });
-
-    if (typeWrappedWithAnchor !== value) {
-      return typeWrappedWithAnchor;
-    }
-
-    return value;
-  }
-
-  #refreshCache(): void {
-    for (const anchorId in this.#cache) {
-      this.#saveToCache(anchorId, this.#cache[anchorId].type);
-    }
-  }
-
-  #saveToCache(anchorId: string, typeName: string): void {
-    const href =
-      this.#windowRef.nativeWindow.location.href.split('#')[0] + `#${anchorId}`;
-
-    this.#cache[anchorId] = {
-      type: typeName,
-      anchorEl: `<a class="sky-docs-codespan-anchor" href="${href}">${typeName}</a>`,
-    };
   }
 }
