@@ -64,7 +64,7 @@ describe('Type definition component', () => {
   }
 
   function getSnippetText(): string | undefined {
-    return getTexts('sky-docs-code-snippet code')[0];
+    return getTexts('sky-code-block code')[0];
   }
 
   function getLinks(selector: string): string[] {
@@ -228,7 +228,7 @@ describe('Type definition component', () => {
       expect(getSnippetText()).toBe(
         'function openSkyExample(config?: SkyExampleConfig, timeout = 5000): SkyExampleInstance',
       );
-      expect(getLinks('sky-docs-code-snippet')).toEqual([
+      expect(getLinks('sky-code-block')).toEqual([
         'SkyExampleConfig#interface_sky-example-config',
         'SkyExampleInstance#class_sky-example-instance',
       ]);
@@ -509,7 +509,7 @@ describe('Type definition component', () => {
       expect(getSnippetText()).toBe(
         "type SkyExampleAppearance = 'info' | SkyExampleConfig",
       );
-      expect(getLinks('sky-docs-code-snippet')).toEqual([
+      expect(getLinks('sky-code-block')).toEqual([
         'SkyExampleConfig#interface_sky-example-config',
       ]);
     });
@@ -528,16 +528,64 @@ describe('Type definition component', () => {
       expect(errorSpy).toHaveBeenCalledWith(
         jasmine.stringContaining('[[ SkyExampleUnknown ]]'),
       );
-      expect(getLinks('sky-docs-code-snippet')).toEqual([]);
+      expect(getLinks('sky-code-block')).toEqual([]);
+    });
+
+    it('should log an error for an unregistered SKY UX property type', async () => {
+      const errorSpy = spyOn(TestBed.inject(SkyLogService), 'error');
+
+      await render(
+        createDefinition<Partial<SkyManifestInterfaceDefinition>>(
+          'interface',
+          'SkyExampleOptions',
+          {
+            children: [
+              {
+                kind: 'interface-property',
+                name: 'config',
+                type: 'SkyExampleUnknown',
+              },
+            ],
+          },
+        ),
+      );
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        jasmine.stringContaining('[[ SkyExampleUnknown ]]'),
+      );
+    });
+
+    it('should update links when the definition changes', async () => {
+      await render(
+        createDefinition('type-alias', 'SkyExampleAlias', {
+          type: 'SkyExampleConfig',
+        }),
+      );
+
+      await render(
+        createDefinition('type-alias', 'SkyExampleAlias', {
+          type: 'SkyExampleInstance | SkyExampleConfig',
+        }),
+      );
+
+      expect(getLinks('sky-code-block')).toEqual([
+        'SkyExampleInstance#class_sky-example-instance',
+        'SkyExampleConfig#interface_sky-example-config',
+      ]);
     });
 
     it('should update link URLs when query params change', async () => {
       const originalUrl = window.location.href;
 
       await render(
-        createDefinition('type-alias', 'SkyExampleAlias', {
-          type: 'SkyExampleConfig',
-        }),
+        createDefinition<Partial<SkyManifestFunctionDefinition>>(
+          'function',
+          'openSkyExample',
+          {
+            type: 'void',
+            parameters: [{ name: 'config', type: 'SkyExampleConfig' }],
+          },
+        ),
       );
 
       try {
@@ -546,12 +594,17 @@ describe('Type definition component', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        const link = getElement().querySelector<HTMLAnchorElement>(
-          'sky-docs-code-snippet a',
+        // The signature's link and the parameter's link.
+        const links = getElement().querySelectorAll<HTMLAnchorElement>(
+          'a.sky-docs-codespan-anchor',
         );
 
-        expect(link?.search).toBe('?docs-page=testing');
-        expect(link?.hash).toBe('#interface_sky-example-config');
+        expect(links.length).toBe(2);
+
+        for (const link of links) {
+          expect(link.search).toBe('?docs-page=testing');
+          expect(link.hash).toBe('#interface_sky-example-config');
+        }
       } finally {
         history.replaceState(null, '', originalUrl);
       }
@@ -575,6 +628,20 @@ describe('Type definition component', () => {
         },
       ),
       createDefinition('function', 'loadSkyExample', { type: 'void' }),
+      createDefinition<Partial<SkyManifestTypeAliasDefinition>>(
+        'type-alias',
+        'SkyExampleAppearance',
+        { type: "'info' | 'danger'" },
+      ),
+    ]) {
+      it(`should be accessible for the ${definition.name} ${definition.kind}`, async () => {
+        await render(definition);
+
+        await expectAsync(fixture.nativeElement).toBeAccessible();
+      });
+    }
+
+    for (const definition of [
       createDefinition<Partial<SkyManifestDirectiveDefinition>>(
         'component',
         'SkyExampleComponent',
@@ -620,17 +687,12 @@ describe('Type definition component', () => {
           ],
         },
       ),
-      createDefinition<Partial<SkyManifestTypeAliasDefinition>>(
-        'type-alias',
-        'SkyExampleAppearance',
-        { type: "'info' | 'danger'" },
-      ),
     ]) {
       it(`should be accessible for the ${definition.name} ${definition.kind}`, async () => {
         await render(definition);
 
-        // The code highlight theme and type link colors don't meet contrast
-        // requirements. Re-enable this rule when Code Block is migrated.
+        // Type links in the box headers (#0974a1 on #c1e8fb, 4.02:1) don't
+        // meet contrast requirements.
         await expectAsync(fixture.nativeElement).toBeAccessible({
           rules: { 'color-contrast': { enabled: false } },
         });
