@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
@@ -23,6 +24,7 @@ import {
   LineController,
   LineElement,
   LogarithmicScale,
+  PieController,
   type Plugin,
   PointElement,
   Tooltip,
@@ -39,6 +41,7 @@ import { SkyChartTableService } from '../chart-table/chart-table-service';
 import { SkyChartTimeScale } from './chart-js-time-scale';
 
 Chart.register(
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
@@ -46,6 +49,7 @@ Chart.register(
   LineController,
   LineElement,
   LogarithmicScale,
+  PieController,
   PointElement,
   SkyChartTimeScale,
   Tooltip,

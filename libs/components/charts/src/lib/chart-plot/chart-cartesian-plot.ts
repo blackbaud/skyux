@@ -11,11 +11,7 @@ import {
   signal,
   type Type,
 } from '@angular/core';
-import { outputFromObservable, toSignal } from '@angular/core/rxjs-interop';
 import { SkyLogService } from '@skyux/core';
-import { SkyAppLocaleProvider } from '@skyux/i18n';
-import { SkyThemeService } from '@skyux/theme';
-import { EMPTY, map, Subject } from 'rxjs';
 
 import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
 import { getTimeAxisError } from '../chart-axis/chart-axis-category-utils';
@@ -35,41 +31,23 @@ import { type SkyChartDateAdapterOptions } from '../chart-js/chart-js-date-adapt
 import { type SkyChartLegendItem } from '../chart-legend/chart-legend';
 import { SkyChartTable } from '../chart-table/chart-table';
 import { SkyChartAccessibleSummary } from '../chart-table/chart-table-service';
-import { type SkyChartDataPointClickArgs } from './chart-data-point-click-args';
 import { SkyChartPlot } from './chart-plot';
 
 /**
  * Base class for cartesian plot components (for example, `sky-chart-bar` and
  * `sky-chart-line`): plots that render one or more series against a category
  * axis and a value axis. Owns the axis content queries, the category axis
- * configuration error, the theme change signal, the accessible table and
- * summary, and the series/category length-mismatch warning. Subclasses declare
- * the category axes they support and supply the series content query, the
- * series selector, the summary resource key, and their own Chart.js config.
+ * configuration error, the accessible table and summary, and the
+ * series/category length-mismatch warning. Subclasses declare the category
+ * axes they support and supply the series content query, the series selector,
+ * the summary resource key, and their own Chart.js config.
  * @internal
  */
 @Directive()
 export abstract class SkyChartCartesianPlot<
   TSeries extends SkyChartCartesianSeries,
   TValue,
-> extends SkyChartPlot {
-  readonly #themeSettings = toSignal(
-    inject(SkyThemeService, { optional: true })?.settingsChange.pipe(
-      map((change) => change.currentSettings),
-    ) ?? EMPTY,
-    { initialValue: undefined },
-  );
-
-  /**
-   * The active theme's resolved chart styling. Resolving forces a style
-   * recalculation, so it is computed once per theme change and shared.
-   */
-  protected readonly themeStyles = computed(() => {
-    this.#themeSettings();
-
-    return this.getThemeStyles();
-  });
-
+> extends SkyChartPlot<TValue> {
   protected readonly categoryAxes = contentChildren(SKY_CHART_CATEGORY_AXIS, {
     descendants: true,
   });
@@ -118,18 +96,11 @@ export abstract class SkyChartCartesianPlot<
 
   protected readonly valueAxis = contentChild(SkyChartAxisValue);
 
-  readonly #localeProvider = inject(SkyAppLocaleProvider);
-
-  readonly #locale = toSignal(
-    this.#localeProvider.getLocaleInfo().pipe(map((info) => info.locale)),
-    { initialValue: this.#localeProvider.defaultLocale },
-  );
-
   /**
    * How a time scale formats dates for the current locale.
    */
   protected readonly dateAdapterOptions = computed(
-    (): SkyChartDateAdapterOptions => ({ locale: this.#locale() }),
+    (): SkyChartDateAdapterOptions => ({ locale: this.locale() }),
   );
 
   /**
@@ -149,18 +120,6 @@ export abstract class SkyChartCartesianPlot<
    * the series count and the category count as its arguments.
    */
   protected abstract readonly accessibleSummaryResourceKey: string;
-
-  protected readonly dataPointClickSource = new Subject<
-    SkyChartDataPointClickArgs<TValue>
-  >();
-
-  /**
-   * Fires when the user clicks a data point, or presses Enter or Space while a
-   * data point has focus.
-   */
-  public readonly dataPointClick = outputFromObservable(
-    this.dataPointClickSource,
-  );
 
   readonly #hiddenSeries = signal<ReadonlySet<TSeries>>(new Set());
 
