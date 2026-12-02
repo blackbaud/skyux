@@ -141,6 +141,22 @@ describe('Toast component', () => {
       expect(component.toastComponent?.isOpen).toBe(false);
     }));
 
+    it('should auto-close the toast after the duration set by the auto-dismiss token', fakeAsync(() => {
+      fixture.componentInstance.autoClose = true;
+      (fixture.nativeElement as HTMLElement).style.setProperty(
+        '--sky-duration-auto_dismiss',
+        '1500ms',
+      );
+
+      setupTest();
+
+      tick(1499);
+      expect(component.toastComponent?.isOpen).toBe(true);
+
+      tick(1);
+      expect(component.toastComponent?.isOpen).toBe(false);
+    }));
+
     describe('with toaster service', () => {
       let withServiceFixture: ComponentFixture<SkyToastWithToasterServiceTestComponent>;
       let withServiceComponent: SkyToastWithToasterServiceTestComponent;

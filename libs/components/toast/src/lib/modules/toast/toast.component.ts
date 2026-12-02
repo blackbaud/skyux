@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ElementRef,
   EnvironmentInjector,
   EventEmitter,
   Input,
@@ -26,7 +27,8 @@ import { SkyToastResourcesModule } from '../shared/sky-toast-resources.module';
 import { SkyToasterService } from './toaster.service';
 import { SkyToastType } from './types/toast-type';
 
-const AUTO_CLOSE_MILLISECONDS = 6000;
+// The default theme doesn't define the auto-dismiss duration token.
+const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 const SKY_TOAST_TYPE_DEFAULT = SkyToastType.Info;
 
 /**
@@ -91,6 +93,7 @@ export class SkyToastComponent implements OnInit, OnDestroy {
   #ngUnsubscribe = new Subject<void>();
 
   readonly #changeDetector = inject(ChangeDetectorRef);
+  readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #toasterService = inject(SkyToasterService, { optional: true });
   readonly #ngZone = inject(NgZone);
 
@@ -150,7 +153,7 @@ export class SkyToastComponent implements OnInit, OnDestroy {
       this.#ngZone.runOutsideAngular(() => {
         this.#autoCloseTimeoutId = setTimeout(() => {
           this.close();
-        }, AUTO_CLOSE_MILLISECONDS);
+        }, this.#getAutoDismissDuration());
       });
     }
   }
@@ -159,6 +162,17 @@ export class SkyToastComponent implements OnInit, OnDestroy {
     if (this.#autoCloseTimeoutId) {
       clearTimeout(this.#autoCloseTimeoutId as number);
     }
+  }
+
+  #getAutoDismissDuration(): number {
+    // The token is in milliseconds, such as `6000ms`.
+    const duration = parseFloat(
+      getComputedStyle(this.#elementRef.nativeElement).getPropertyValue(
+        '--sky-duration-auto_dismiss',
+      ),
+    );
+
+    return duration > 0 ? duration : DEFAULT_AUTO_DISMISS_DURATION;
   }
 
   #updateForToastType(): void {
