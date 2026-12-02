@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -16,13 +15,7 @@ import { SkyPhoneFieldModule } from '@skyux/phone-field';
 @Component({
   selector: 'app-phone-field-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyInputBoxModule,
-    SkyPhoneFieldModule,
-  ],
+  imports: [ReactiveFormsModule, SkyInputBoxModule, SkyPhoneFieldModule],
 })
 export class PhoneFieldBasicExampleComponent {
   public phoneForm: FormGroup;
