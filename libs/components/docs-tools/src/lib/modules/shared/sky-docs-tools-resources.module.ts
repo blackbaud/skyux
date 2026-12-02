@@ -15,10 +15,6 @@ import {
 
 const RESOURCES: Record<string, SkyLibResources> = {
   'EN-US': {
-    sky_docs_code_snippet_copy_to_clipboard_button_label: { message: 'Copy' },
-    sky_docs_code_snippet_copy_to_clipboard_success_message: {
-      message: 'Code copied',
-    },
     sky_docs_code_example_viewer_demo_hidden_message: {
       message: 'Open this code example in StackBlitz to view the demo.',
     },
@@ -33,10 +29,6 @@ const RESOURCES: Record<string, SkyLibResources> = {
     },
   },
   ES: {
-    sky_docs_code_snippet_copy_to_clipboard_button_label: { message: 'Copiar' },
-    sky_docs_code_snippet_copy_to_clipboard_success_message: {
-      message: 'Código copiado',
-    },
     sky_docs_code_example_viewer_demo_hidden_message: {
       message:
         'Abra este ejemplo de código en StackBlitz para ver la demostración.',
@@ -52,10 +44,6 @@ const RESOURCES: Record<string, SkyLibResources> = {
     },
   },
   'FR-CA': {
-    sky_docs_code_snippet_copy_to_clipboard_button_label: { message: 'Copier' },
-    sky_docs_code_snippet_copy_to_clipboard_success_message: {
-      message: 'Code copié',
-    },
     sky_docs_code_example_viewer_demo_hidden_message: {
       message: 'Ouvrez cet exemple de code dans StackBlitz pour voir la démo.',
     },

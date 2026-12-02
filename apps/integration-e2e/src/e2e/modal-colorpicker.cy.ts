@@ -25,7 +25,6 @@ describe('Modal Colorpicker', () => {
         cy.get('.sky-colorpicker-container[role="dialog"]')
           .should('exist')
           .should('be.visible')
-          .end()
           .get(
             '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-apply',
           )
@@ -35,7 +34,6 @@ describe('Modal Colorpicker', () => {
           '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-apply',
         )
           .should('be.visible')
-          .end()
           .get(
             '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-close',
           )
@@ -57,7 +55,6 @@ describe('Modal Colorpicker', () => {
         cy.get('.sky-colorpicker-container[role="dialog"]')
           .should('exist')
           .should('be.visible')
-          .end()
           .get(
             '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-apply',
           )
@@ -67,7 +64,6 @@ describe('Modal Colorpicker', () => {
           '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-apply',
         )
           .should('be.visible')
-          .end()
           .get(
             '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-close',
           )
@@ -87,7 +83,6 @@ describe('Modal Colorpicker', () => {
         cy.get('.sky-colorpicker-container[role="dialog"]')
           .should('exist')
           .should('be.visible')
-          .end()
           .get(
             '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-apply',
           )
@@ -97,7 +92,6 @@ describe('Modal Colorpicker', () => {
           '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-apply',
         )
           .should('be.visible')
-          .end()
           .get(
             '.sky-colorpicker-container[role="dialog"] button.sky-btn-colorpicker-close',
           )
