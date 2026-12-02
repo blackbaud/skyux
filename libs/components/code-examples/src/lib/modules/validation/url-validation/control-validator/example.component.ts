@@ -1,9 +1,7 @@
 import { Component, inject } from '@angular/core';
 import {
-  AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -19,20 +17,12 @@ import { SkyValidators } from '@skyux/validation';
   imports: [ReactiveFormsModule, SkyInputBoxModule],
 })
 export class ValidationUrlValidationControlValidatorExampleComponent {
-  protected get urlControl(): AbstractControl | null {
-    return this.formGroup.get('url');
-  }
-
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      url: new FormControl(undefined, [
-        Validators.required,
-        SkyValidators.url({
-          rulesetVersion: 2,
-        }),
-      ]),
-    });
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    url: new FormControl<string | undefined>(undefined, [
+      Validators.required,
+      SkyValidators.url({
+        rulesetVersion: 2,
+      }),
+    ]),
+  });
 }

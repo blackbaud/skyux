@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyEmailValidationModule } from '@skyux/validation';
 
@@ -9,12 +9,7 @@ import { SkyEmailValidationModule } from '@skyux/validation';
 @Component({
   selector: 'app-validation-email-validation-directive-example',
   templateUrl: './example.component.html',
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyEmailValidationModule,
-    SkyInputBoxModule,
-  ],
+  imports: [FormsModule, SkyEmailValidationModule, SkyInputBoxModule],
 })
 export class ValidationEmailValidationDirectiveExampleComponent {
   protected exampleModel: {

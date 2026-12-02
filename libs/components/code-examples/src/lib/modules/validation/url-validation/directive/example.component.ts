@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyUrlValidationModule,
@@ -12,12 +12,7 @@ import {
 @Component({
   selector: 'app-validation-url-validation-directive-example',
   templateUrl: './example.component.html',
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyInputBoxModule,
-    SkyUrlValidationModule,
-  ],
+  imports: [FormsModule, SkyInputBoxModule, SkyUrlValidationModule],
 })
 export class ValidationUrlValidationDirectiveExampleComponent {
   protected exampleModel: {

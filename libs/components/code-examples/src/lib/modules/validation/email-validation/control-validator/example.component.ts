@@ -1,9 +1,7 @@
 import { Component, inject } from '@angular/core';
 import {
-  AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -19,18 +17,10 @@ import { SkyValidators } from '@skyux/validation';
   imports: [ReactiveFormsModule, SkyInputBoxModule],
 })
 export class ValidationEmailValidationControlValidatorExampleComponent {
-  protected get emailControl(): AbstractControl | null {
-    return this.formGroup.get('email');
-  }
-
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      email: new FormControl(undefined, [
-        Validators.required,
-        SkyValidators.email,
-      ]),
-    });
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    email: new FormControl<string | undefined>(undefined, [
+      Validators.required,
+      SkyValidators.email,
+    ]),
+  });
 }
