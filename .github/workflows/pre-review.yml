@@ -41,6 +41,6 @@ jobs:
               console.log('Pre-review section found.');
             } else {
               core.setFailed(
-                'The PR description has no Pre-review section. Run the pre-review skill (.github/skills/pre-review/SKILL.md) before marking the PR ready for review.',
+                'The PR description needs a "## Pre-review" section whose first line is "Reviewed `<sha>`" or "Not run: <reason>". Run the pre-review skill (.github/skills/pre-review/SKILL.md) before marking the PR ready for review.',
               );
             }

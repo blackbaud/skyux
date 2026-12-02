@@ -64,9 +64,8 @@ finding with a reason the human reviewer can judge.
 
 ## Pre-review Section Format
 
-The `Pre-review` check requires the `## Pre-review` heading and, on the first
-non-blank line after it, either `Reviewed` followed by a commit SHA in backticks, or
-`Not run:` followed by a reason.
+The `Pre-review` check reads the first line under the heading. Keep it in the
+form shown, or `Not run: <reason>` (step 2).
 
 ```markdown
 ## Pre-review
