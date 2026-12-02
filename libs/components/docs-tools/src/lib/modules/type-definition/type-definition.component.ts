@@ -6,7 +6,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { SkyCode } from '@skyux/code';
+import { SkyCode, SkyCodeBlock } from '@skyux/code';
 import {
   SkyManifestChildDefinitionKind,
   SkyManifestClassMethodDefinition,
@@ -20,9 +20,8 @@ import {
 } from '@skyux/manifest';
 
 import { SkyDocsCategoryTagModule } from '../category-tag/category-tag.module';
-import { SkyDocsCodeHighlightPipe } from '../code-highlight/code-highlight.pipe';
-import { SkyDocsCodeSnippetModule } from '../code-snippet/code-snippet.module';
 import { SkyDocsHeadingAnchorModule } from '../heading-anchor/heading-anchor.module';
+import { CODE_BLOCK_LANGUAGE_TYPES } from '../shared/code-block-language-types';
 
 import { SkyDocsTypeDefinitionBoxComponent } from './box.component';
 import { SkyDocsDeprecationReasonComponent } from './deprecation-reason.component';
@@ -40,6 +39,7 @@ import { SkyTypeAnchorLinksPipe } from './pipes/type-anchor-links.pipe';
 import { SkyDocsTypeDefinitionKindToCategoryColorPipe } from './pipes/type-definition-kind-to-category-color.pipe';
 import { SkyDocsTypeDefinitionKindToLabelPipe } from './pipes/type-definition-kind-to-label.pipe';
 import { PropertyDefinition } from './property-definition';
+import { SkyDocsTypeAnchorLinks } from './type-anchor-links';
 
 /**
  * @internal
@@ -52,9 +52,8 @@ import { PropertyDefinition } from './property-definition';
   },
   imports: [
     SkyCode,
+    SkyCodeBlock,
     SkyDocsCategoryTagModule,
-    SkyDocsCodeHighlightPipe,
-    SkyDocsCodeSnippetModule,
     SkyDocsDeprecationReasonComponent,
     SkyDocsEnumerationSignaturePipe,
     SkyDocsHeadingAnchorModule,
@@ -65,6 +64,7 @@ import { PropertyDefinition } from './property-definition';
     SkyDocsPropertyNamePipe,
     SkyDocsPropertyTypeDefinitionDefaultValuePipe,
     SkyDocsTypeAliasSignaturePipe,
+    SkyDocsTypeAnchorLinks,
     SkyDocsTypeDefinitionBoxComponent,
     SkyDocsTypeDefinitionDescriptionComponent,
     SkyDocsTypeDefinitionKindToCategoryColorPipe,
@@ -82,6 +82,8 @@ export class SkyDocsTypeDefinitionComponent {
     input.required<SkyManifestDocumentationTypeDefinition>();
 
   public readonly stacked = input(false, { transform: booleanAttribute });
+
+  protected readonly languageTypes = CODE_BLOCK_LANGUAGE_TYPES;
 
   protected readonly inputs = computed<
     SkyManifestDirectiveInputDefinition[] | undefined

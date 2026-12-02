@@ -1,12 +1,4 @@
 {
-  "sky_docs_code_snippet_copy_to_clipboard_button_label": {
-    "_description": "L’étiquette ARIA du bouton copier le code dans le presse-papiers",
-    "message": "Copier"
-  },
-  "sky_docs_code_snippet_copy_to_clipboard_success_message": {
-    "_description": "Le message affiché à l’utilisateur lorsque le texte est enregistré avec succès dans le presse-papiers",
-    "message": "Code copié"
-  },
   "sky_docs_code_example_viewer_demo_hidden_message": {
     "_description": "Le message affiché à l’utilisateur lorsque la démo d’un exemple est masquée",
     "message": "Ouvrez cet exemple de code dans StackBlitz pour voir la démo."

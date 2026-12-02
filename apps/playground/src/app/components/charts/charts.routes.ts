@@ -29,6 +29,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'chart-pie',
+    loadComponent: () => import('./chart-pie/chart-pie-playground'),
+    data: {
+      name: 'Charts: Pie Chart',
+      icon: 'data-pie',
+      library: 'charts',
+    },
+  },
+  {
     path: 'chart-line-time-scale',
     loadComponent: () =>
       import('./chart-line-time-scale/chart-line-time-scale-playground'),
