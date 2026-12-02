@@ -1487,6 +1487,30 @@ describe('Repeater item component', () => {
       expect(items[2].getAttribute('aria-selected')).toBe('false');
     }));
 
+    it('should not emit isSelectedChange for items that render unselected', async () => {
+      const fixture = TestBed.createComponent(RepeaterTestComponent);
+      const isSelectedChangeSpy = spyOn(
+        fixture.componentInstance,
+        'onIsSelectedChange',
+      );
+      fixture.componentRef.setInput('showRepeaterWithNgFor', true);
+      fixture.componentRef.setInput('selectionMode', 'multiple');
+      fixture.componentRef.setInput('items', [
+        { id: 'item1', title: 'Item 1', selected: false },
+        { id: 'item2', title: 'Item 2' },
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(isSelectedChangeSpy).not.toHaveBeenCalled();
+
+      fixture.nativeElement.querySelector('sky-checkbox input').click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(isSelectedChangeSpy).toHaveBeenCalledOnceWith(true);
+    });
+
     it('should move tab focus to the next enabled item when the first item is disabled', async () => {
       const fixture = TestBed.createComponent(RepeaterTestComponent);
       fixture.componentRef.setInput('showRepeaterWithNgFor', true);
