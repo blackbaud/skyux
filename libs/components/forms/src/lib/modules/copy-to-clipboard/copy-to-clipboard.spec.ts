@@ -177,6 +177,14 @@ describe('Copy to clipboard', () => {
     validateAutoDismissDuration('1500', 6000);
   }));
 
+  it('should close the success message after 6 seconds when the theme auto-dismiss duration has an unrecognized unit', fakeAsync(() => {
+    validateAutoDismissDuration('2minutes', 6000);
+  }));
+
+  it('should close the success message after 6 seconds when the theme auto-dismiss duration is zero', fakeAsync(() => {
+    validateAutoDismissDuration('0ms', 6000);
+  }));
+
   it('should show a failure message that stays open', fakeAsync(() => {
     spyOn(navigator.clipboard, 'writeText').and.rejectWith(
       new DOMException('Denied', 'NotAllowedError'),
