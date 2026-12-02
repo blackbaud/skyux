@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -23,11 +22,7 @@ import { SkyInputBoxModule } from '@skyux/forms';
 export class AutonumericPresetExampleComponent {
   protected autonumericOptions: SkyAutonumericOptions = 'Chinese';
 
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      donationAmount: new FormControl(1234.5678, [Validators.required]),
-    });
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    donationAmount: new FormControl(1234.5678, [Validators.required]),
+  });
 }

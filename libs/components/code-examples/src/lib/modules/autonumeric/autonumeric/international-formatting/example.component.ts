@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -21,19 +20,13 @@ import { SkyInputBoxModule } from '@skyux/forms';
   imports: [ReactiveFormsModule, SkyAutonumericModule, SkyInputBoxModule],
 })
 export class AutonumericInternationalFormattingExampleComponent {
-  protected autonumericOptions: SkyAutonumericOptions | undefined;
+  protected readonly autonumericOptions: SkyAutonumericOptions = {
+    decimalCharacter: ',',
+    decimalPlaces: 4,
+    digitGroupSeparator: '',
+  };
 
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      donationAmount: new FormControl(1234.5678, [Validators.required]),
-    });
-
-    this.autonumericOptions = {
-      decimalCharacter: ',',
-      decimalPlaces: 4,
-      digitGroupSeparator: '',
-    };
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    donationAmount: new FormControl(1234.5678, [Validators.required]),
+  });
 }
