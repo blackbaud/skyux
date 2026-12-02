@@ -39,9 +39,6 @@ describe('Inline form basic demo', () => {
 
     // You can query inline form buttons when the form is open.
     const buttons = await harness.getButtons();
-    expect(fixture.componentInstance.formGroup.controls.firstName.value).toBe(
-      'Jane',
-    );
     await expectAsync(buttons[0].getText()).toBeResolvedTo('Save');
     await expectAsync(buttons[1].getStyleType()).toBeResolvedTo('link');
 
@@ -49,6 +46,7 @@ describe('Inline form basic demo', () => {
     const inputHarness = await (
       await harness.getTemplate()
     ).querySelector('input');
+    await expectAsync(inputHarness.getProperty('value')).toBeResolvedTo('Jane');
 
     await inputHarness.sendKeys('t');
     await inputHarness.blur();
@@ -61,9 +59,10 @@ describe('Inline form basic demo', () => {
     ).toContain('Janet');
 
     await editButton.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.formGroup.controls.firstName.value).toBe(
-      'Janet',
-    );
+    await expectAsync(
+      (await (await harness.getTemplate()).querySelector('input')).getProperty(
+        'value',
+      ),
+    ).toBeResolvedTo('Janet');
   });
 });

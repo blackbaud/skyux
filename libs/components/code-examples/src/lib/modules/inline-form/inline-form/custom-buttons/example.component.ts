@@ -1,11 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyInlineFormButtonLayout,
@@ -13,10 +8,6 @@ import {
   SkyInlineFormConfig,
   SkyInlineFormModule,
 } from '@skyux/inline-form';
-
-interface DemoForm {
-  firstName: FormControl<string>;
-}
 
 /**
  * @title Inline form with custom buttons
@@ -33,7 +24,7 @@ interface DemoForm {
 })
 export class InlineFormCustomButtonsExampleComponent {
   protected readonly firstName = signal('Jane');
-  public formGroup: FormGroup<DemoForm> = inject(FormBuilder).group({
+  protected readonly formGroup = inject(FormBuilder).group({
     firstName: new FormControl<string>('', { nonNullable: true }),
   });
 

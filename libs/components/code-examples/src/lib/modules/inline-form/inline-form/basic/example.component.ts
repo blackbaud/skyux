@@ -1,10 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyInlineFormButtonLayout,
@@ -12,10 +7,6 @@ import {
   SkyInlineFormConfig,
   SkyInlineFormModule,
 } from '@skyux/inline-form';
-
-interface DemoForm {
-  firstName: FormControl<string>;
-}
 
 /**
  * @title Inline form with basic setup
@@ -32,19 +23,15 @@ interface DemoForm {
 })
 export class InlineFormBasicExampleComponent {
   protected readonly firstName = signal('Jane');
-  public formGroup: FormGroup<DemoForm>;
+  protected readonly formGroup = inject(FormBuilder).group({
+    firstName: new FormControl<string>('', { nonNullable: true }),
+  });
 
   protected inlineFormConfig: SkyInlineFormConfig = {
     buttonLayout: SkyInlineFormButtonLayout.SaveCancel,
   };
 
   protected readonly showForm = signal(false);
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      firstName: new FormControl<string>('', { nonNullable: true }),
-    });
-  }
 
   protected onInlineFormClose(args: SkyInlineFormCloseArgs): void {
     if (args.reason === 'save') {

@@ -1,10 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyInlineFormButtonLayout,
@@ -12,12 +7,6 @@ import {
   SkyInlineFormConfig,
 } from '@skyux/inline-form';
 import { SkyRepeaterModule } from '@skyux/lists';
-
-interface DemoForm {
-  id: FormControl<string>;
-  note: FormControl<string>;
-  title: FormControl<string>;
-}
 
 interface Item {
   id: string;
@@ -40,7 +29,11 @@ interface Item {
 })
 export class InlineFormRepeatersExampleComponent {
   protected readonly activeInlineFormId = signal<string | undefined>(undefined);
-  protected formGroup: FormGroup<DemoForm>;
+  protected readonly formGroup = inject(FormBuilder).group({
+    id: new FormControl('', { nonNullable: true }),
+    title: new FormControl('', { nonNullable: true }),
+    note: new FormControl('', { nonNullable: true }),
+  });
 
   protected inlineFormConfig: SkyInlineFormConfig = {
     buttonLayout: SkyInlineFormButtonLayout.SaveCancel,
@@ -68,14 +61,6 @@ export class InlineFormRepeatersExampleComponent {
       note: 'Gala for friends and family',
     },
   ]);
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      id: new FormControl('', { nonNullable: true }),
-      title: new FormControl('', { nonNullable: true }),
-      note: new FormControl('', { nonNullable: true }),
-    });
-  }
 
   protected showInlineForm(item: Item): void {
     this.activeInlineFormId.set(item.id);
