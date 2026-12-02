@@ -74,6 +74,10 @@ after it, either `Reviewed` followed by a commit SHA in backticks, or
 Reviewed `<sha of the commit the last round reviewed>` with a fresh context ·
 <n> rounds · <verdict from the last report>
 
+**Design pass:**
+
+- <the Design pass lines from the last report>
+
 **Declined:**
 
 - `path/to/file.ts:42` — <finding> — <your reason>
