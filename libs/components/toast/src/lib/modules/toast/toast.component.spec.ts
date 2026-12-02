@@ -172,6 +172,14 @@ describe('Toast component', () => {
       validateAutoCloseDuration('1500', 6000);
     }));
 
+    it('should auto-close the toast after 6 seconds when the auto-dismiss token has an unrecognized unit', fakeAsync(() => {
+      validateAutoCloseDuration('2minutes', 6000);
+    }));
+
+    it('should auto-close the toast after 6 seconds when the auto-dismiss token is zero', fakeAsync(() => {
+      validateAutoCloseDuration('0ms', 6000);
+    }));
+
     describe('with toaster service', () => {
       let withServiceFixture: ComponentFixture<SkyToastWithToasterServiceTestComponent>;
       let withServiceComponent: SkyToastWithToasterServiceTestComponent;

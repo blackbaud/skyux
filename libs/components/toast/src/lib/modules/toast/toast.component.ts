@@ -168,19 +168,15 @@ export class SkyToastComponent implements OnInit, OnDestroy {
     const token = getComputedStyle(this.#elementRef.nativeElement)
       .getPropertyValue('--sky-duration-auto_dismiss')
       .trim();
-    const duration = parseFloat(token);
+    const match = /^(\d*\.?\d+)(ms|s)$/.exec(token);
 
-    if (duration > 0) {
-      if (token.endsWith('ms')) {
-        return duration;
-      }
-
-      if (token.endsWith('s')) {
-        return duration * 1000;
-      }
+    if (!match) {
+      return DEFAULT_AUTO_DISMISS_DURATION;
     }
 
-    return DEFAULT_AUTO_DISMISS_DURATION;
+    const duration = Number(match[1]) * (match[2] === 's' ? 1000 : 1);
+
+    return duration > 0 ? duration : DEFAULT_AUTO_DISMISS_DURATION;
   }
 
   #updateForToastType(): void {
