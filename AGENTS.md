@@ -164,8 +164,9 @@ what you find **before** handing it over:
 
 A reviewer with a fresh context must review every change before its pull
 request is ready for review. Follow the
-[pre-review](.github/skills/pre-review/SKILL.md) skill; the `Pre-review` check
-enforces it.
+[pre-review](.github/skills/pre-review/SKILL.md) skill. The `Pre-review` check
+requires the PR description section the skill writes; it cannot confirm that
+the review ran.
 
 ## Public API Discipline (blocking)
 

@@ -24,8 +24,8 @@ finding with a reason the human reviewer can judge.
    dependency is needed.
 
 2. **Start a reviewer with a fresh context.** Give it this prompt and nothing
-   else: `Review the current branch.` Never add a summary of the change, its
-   intent, what to look for, or findings from earlier rounds.
+   else: `Review the current branch.` Never include findings from earlier
+   rounds.
    - **Claude Code:** use the `skyux-reviewer` subagent.
    - **Other tools:** start a fresh context as the
      [review-pr](../review-pr/SKILL.md) skill's Procedure directs, in this
@@ -64,8 +64,8 @@ finding with a reason the human reviewer can judge.
 
 ## Pre-review Section Format
 
-The `Pre-review` check requires the `## Pre-review` heading and, on the line
-after it, either `Reviewed` followed by a commit SHA in backticks, or
+The `Pre-review` check requires the `## Pre-review` heading and, on the first
+non-blank line after it, either `Reviewed` followed by a commit SHA in backticks, or
 `Not run:` followed by a reason.
 
 ```markdown
