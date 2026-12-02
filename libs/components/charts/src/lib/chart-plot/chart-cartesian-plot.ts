@@ -186,7 +186,7 @@ export abstract class SkyChartCartesianPlot<
       this.categoryAxis(),
       this.valueAxis(),
       this.series(),
-      this.#locale(),
+      this.locale(),
     );
   }
 
