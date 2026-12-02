@@ -41,6 +41,7 @@ export class FontLoadingService {
       design.text.weight.light,
       design.text.weight.regular,
       design.text.weight.semibold,
+      design.text.weight.bold,
       design.text.weight.condensed.light,
       design.text.weight.condensed.semibold,
     ].map(
