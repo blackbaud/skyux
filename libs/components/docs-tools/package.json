@@ -28,19 +28,16 @@
     "@skyux/assets": "0.0.0-PLACEHOLDER",
     "@skyux/code": "0.0.0-PLACEHOLDER",
     "@skyux/core": "0.0.0-PLACEHOLDER",
-    "@skyux/forms": "0.0.0-PLACEHOLDER",
     "@skyux/i18n": "0.0.0-PLACEHOLDER",
     "@skyux/icon": "0.0.0-PLACEHOLDER",
     "@skyux/indicators": "0.0.0-PLACEHOLDER",
     "@skyux/layout": "0.0.0-PLACEHOLDER",
     "@skyux/tabs": "0.0.0-PLACEHOLDER",
-    "@skyux/theme": "0.0.0-PLACEHOLDER",
     "@skyux/toast": "0.0.0-PLACEHOLDER"
   },
   "dependencies": {
     "@skyux/manifest": "0.0.0-PLACEHOLDER",
     "@stackblitz/sdk": "1.11.1",
-    "highlight.js": "11.12.0",
     "marked": "18.0.6",
     "tslib": "^2.8.1"
   },
