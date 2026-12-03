@@ -75,14 +75,12 @@ export class SkyColorpickerInputDirective
 
   /**
    * The color that the reset button applies. When the form control has no value,
-   * the colorpicker sets the form control to this color. If you do not set this property,
+   * the colorpicker also starts with this color. If you do not set this property,
    * the reset button returns the colorpicker to the first color that your app sets on
    * the form control, or clears the colorpicker if your app has not set a color.
    */
   @Input()
   public set initialColor(value: string | undefined) {
-    this.#initialColorInput = value;
-
     /* istanbul ignore else */
     if (!this.#_initialColor && !this.#modelValue) {
       this.writeValue(value);
@@ -158,7 +156,6 @@ export class SkyColorpickerInputDirective
 
   #_disabled: boolean | undefined;
   #_initialColor: string | undefined;
-  #initialColorInput: string | undefined;
 
   readonly #colorpickerInputSvc = inject(SkyColorpickerInputService);
   readonly #ngUnsubscribe = new Subject<void>();
@@ -300,14 +297,6 @@ export class SkyColorpickerInputDirective
         this.#clearInputDisplay();
       }
 
-      // An empty form control takes the app's initial color so that its value
-      // matches the color the colorpicker displays. A color captured from the
-      // form control is only a reset target, so clearing the control still
-      // clears the colorpicker.
-      if (this.#initialColorInput) {
-        this.#applyValue(this.#initialColorInput, false);
-      }
-
       return;
     }
 
@@ -423,11 +412,10 @@ export class SkyColorpickerInputDirective
       return color;
     }
 
-    // Match the colorpicker, which also accepts a six-digit hex color when
-    // the alpha channel is hex8.
-    const hsva =
-      this.#svc.stringToHsva(color as string, this.alphaChannel === 'hex8') ??
-      this.#svc.stringToHsva(color as string, false);
+    const hsva = this.#svc.stringToHsva(
+      color as string,
+      this.alphaChannel === 'hex8',
+    );
 
     // TODO: This code assumed non-null pre-strict mode. Reevaluate in the future?
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
