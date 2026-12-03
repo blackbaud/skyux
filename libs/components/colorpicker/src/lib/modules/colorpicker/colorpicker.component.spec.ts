@@ -375,6 +375,17 @@ describe('Colorpicker Component', () => {
       });
     }));
 
+    it('should set an empty form control to the initial color', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const ngModel = debugElement
+        .query(By.directive(NgModel))
+        .injector.get(NgModel);
+
+      expect(ngModel.control.value?.hex).toBe('#2889e5');
+    });
+
     it('should populate correct information if model is given but an initial color is also given', fakeAsync(() => {
       component.colorModel = '#00f';
       fixture.detectChanges();
@@ -1508,6 +1519,30 @@ describe('Colorpicker Component', () => {
       expect(component.colorpickerComponent.initialColor).toBe('#2889e5');
       expect(component.colorpickerComponent.lastAppliedColor).toEqual('#00f');
     }));
+
+    it('should set an empty form control to the initial color', async () => {
+      component.colorControl.setValue(null);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.colorControl.value?.hex).toBe('#2889e5');
+    });
+
+    it('should set the form control to the initial color when the form control is reset', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.colorControl.value?.hex).toBe('#00f');
+
+      component.colorControl.reset();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.colorControl.value?.hex).toBe('#2889e5');
+      expect(colorpickerComponent.backgroundColorForDisplay).toBe(
+        'rgba(40,137,229,1)',
+      );
+    });
 
     it('should allow user to click cancel the color change.', fakeAsync(async () => {
       component.selectedOutputFormat = 'hex';
