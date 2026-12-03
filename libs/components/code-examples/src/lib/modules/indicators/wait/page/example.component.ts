@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  inject,
-} from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyWaitService } from '@skyux/indicators';
 
@@ -12,17 +7,18 @@ import { SkyWaitService } from '@skyux/indicators';
  */
 @Component({
   selector: 'app-indicators-wait-page-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './example.component.html',
   imports: [SkyButton],
 })
-export class IndicatorsWaitPageExampleComponent implements OnDestroy {
+export class IndicatorsWaitPageExampleComponent {
   protected isWaiting = false;
 
   readonly #waitSvc = inject(SkyWaitService);
 
-  public ngOnDestroy(): void {
-    this.#waitSvc.dispose();
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.#waitSvc.dispose();
+    });
   }
 
   protected togglePageWait(isBlocking: boolean): void {
