@@ -80,11 +80,19 @@ export class SkyCopyToClipboard {
 
   #popoverClosing: Promise<void> | undefined;
 
+  // Only the latest copy reports its result. Destroying the component also
+  // moves this on, so a copy still pending then reports nothing.
+  #latestCopy = 0;
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.#clearAutoClose());
+    inject(DestroyRef).onDestroy(() => {
+      this.#latestCopy++;
+      this.#clearAutoClose();
+    });
   }
 
   protected async copy(): Promise<void> {
+    const copy = ++this.#latestCopy;
     this.#clearAutoClose();
 
     // A click while a result is showing also closes that result's popover, so
@@ -111,9 +119,13 @@ export class SkyCopyToClipboard {
       this.#windowRef.nativeWindow.setTimeout(resolve),
     );
 
-    this.#liveAnnouncer.announce(resultMessage);
-
     await previousResultClosed;
+
+    if (copy !== this.#latestCopy) {
+      return;
+    }
+
+    this.#liveAnnouncer.announce(resultMessage);
     this.#showResult(copyFailed);
   }
 

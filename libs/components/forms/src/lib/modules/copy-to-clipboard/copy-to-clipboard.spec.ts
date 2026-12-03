@@ -344,7 +344,7 @@ describe('Copy to clipboard', () => {
     flush();
   }));
 
-  it('should show the latest result when clicked again while a message is closing', fakeAsync(() => {
+  it('should report only the latest result when clicked again while a message is closing', fakeAsync(() => {
     const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
       () =>
         writeTextSpy.calls.count() === 3
@@ -360,10 +360,39 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
 
     expect(writeTextSpy).toHaveBeenCalledTimes(3);
-    expect(announceSpy).toHaveBeenCalledTimes(3);
+    expect(announceSpy.calls.allArgs()).toEqual([
+      ['Copied to clipboard'],
+      ['Copy to clipboard failed. Try copying the text manually.'],
+    ]);
     expect(getPopover()).toHaveCssClass('sky-popover-danger');
 
     flush();
+  }));
+
+  it('should announce once when copies overlap', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    fixture.detectChanges();
+
+    getButton().click();
+    getButton().click();
+    detectChangesFakeAsync();
+
+    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
+    expect(getPopoverText()).toEqual(['Copied to clipboard']);
+
+    flush();
+  }));
+
+  it('should not report a pending result after it is destroyed', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    fixture.detectChanges();
+
+    getButton().click();
+    fixture.destroy();
+    flush();
+
+    expect(announceSpy).not.toHaveBeenCalled();
+    expect(getPopover()).toBeNull();
   }));
 
   it('should stop the close timer when destroyed', fakeAsync(() => {
