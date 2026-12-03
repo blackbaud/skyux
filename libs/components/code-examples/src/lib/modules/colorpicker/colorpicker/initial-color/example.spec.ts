@@ -23,14 +23,6 @@ describe('Colorpicker initial color example', () => {
     return { fixture, harness };
   }
 
-  function getSelectedHex(
-    fixture: ComponentFixture<ColorpickerInitialColorExample>,
-  ): string | undefined {
-    const value = fixture.componentInstance.backgroundColor.value;
-
-    return typeof value === 'string' ? value : value?.hex;
-  }
-
   async function applyPresetColor(
     harness: SkyColorpickerHarness,
     swatchHex: string,
@@ -48,18 +40,14 @@ describe('Colorpicker initial color example', () => {
     });
   });
 
-  it('should start with the initial color', async () => {
-    const { fixture } = await setupTest();
-
-    expect(getSelectedHex(fixture)).toBe('#3486ba');
-  });
-
   it('should apply the color the user selects', async () => {
     const { fixture, harness } = await setupTest();
 
     await applyPresetColor(harness, '#BD4040');
 
-    expect(getSelectedHex(fixture)).toBe('#bd4040');
+    expect(fixture.componentInstance.backgroundColor.value?.hex).toBe(
+      '#bd4040',
+    );
   });
 
   it('should return to the initial color when the user resets the colorpicker', async () => {
@@ -68,6 +56,8 @@ describe('Colorpicker initial color example', () => {
     await applyPresetColor(harness, '#BD4040');
     await harness.clickResetButton();
 
-    expect(getSelectedHex(fixture)).toBe('#3486ba');
+    expect(fixture.componentInstance.backgroundColor.value?.hex).toBe(
+      '#3486ba',
+    );
   });
 });

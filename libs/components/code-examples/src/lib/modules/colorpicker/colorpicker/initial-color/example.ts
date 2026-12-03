@@ -11,9 +11,8 @@ import { SkyColorpickerModule, SkyColorpickerOutput } from '@skyux/colorpicker';
   imports: [ReactiveFormsModule, SkyColorpickerModule],
 })
 export class ColorpickerInitialColorExample {
-  public readonly backgroundColor = new FormControl<
-    SkyColorpickerOutput | string | null
-  >(null);
+  public readonly backgroundColor =
+    new FormControl<SkyColorpickerOutput | null>(null);
 
   protected readonly swatches = ['#BD4040', '#617FC2', '#60AC68', '#E87134'];
 }
