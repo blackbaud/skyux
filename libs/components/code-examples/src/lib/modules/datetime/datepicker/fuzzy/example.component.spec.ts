@@ -57,6 +57,20 @@ describe('Fuzzy datepicker example', () => {
     );
   });
 
+  it('should display the initial value as a fuzzy date', async () => {
+    const { fixture } = await setupTest({
+      dataSkyId: 'fuzzy-datepicker-example',
+    });
+
+    fixture.detectChanges();
+
+    const text =
+      (fixture.nativeElement as HTMLElement).querySelector('sky-code')
+        ?.textContent ?? '';
+
+    expect(JSON.parse(text)).toEqual({ year: 1955, month: 11, day: 5 });
+  });
+
   it('should display the selected date', async () => {
     const { datepickerHarness, fixture } = await setupTest({
       dataSkyId: 'fuzzy-datepicker-example',
