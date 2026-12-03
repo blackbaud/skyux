@@ -107,6 +107,30 @@ describe('Programmatic colorpicker example', () => {
     expect(getDisplayedColor(fixture)).toBe('rgb(255, 0, 0)');
   });
 
+  it('should show an error for a color below 80% opacity', async () => {
+    const { colorpickerHarness, fixture } = await setupTest();
+
+    await colorpickerHarness.clickColorpickerButton();
+    let dropdownHarness = await colorpickerHarness.getColorpickerDropdown();
+    await dropdownHarness.setAlphaValue('.2');
+    await dropdownHarness.clickApplyButton();
+    fixture.detectChanges();
+
+    await expectAsync(colorpickerHarness.hasError('opaque')).toBeResolvedTo(
+      true,
+    );
+
+    await colorpickerHarness.clickColorpickerButton();
+    dropdownHarness = await colorpickerHarness.getColorpickerDropdown();
+    await dropdownHarness.setAlphaValue('1');
+    await dropdownHarness.clickApplyButton();
+    fixture.detectChanges();
+
+    await expectAsync(colorpickerHarness.hasError('opaque')).toBeResolvedTo(
+      false,
+    );
+  });
+
   it('should show and hide the reset button when the toggle button is clicked', async () => {
     const { colorpickerHarness, toggleResetButtonHarness } = await setupTest();
 
