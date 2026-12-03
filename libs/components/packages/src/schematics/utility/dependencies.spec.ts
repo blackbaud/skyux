@@ -1,6 +1,10 @@
 import { Tree } from '@angular-devkit/schematics';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import {
+  SKYUX_PEER_DEPENDENCIES,
   getProjectsUsingPackage,
   isPackageUsed,
   removeUnusedPackageDependency,
@@ -97,6 +101,45 @@ describe('dependencies', () => {
 
       expect(projects.map((project) => project.root)).toEqual(['']);
     });
+  });
+
+  describe('SKYUX_PEER_DEPENDENCIES', () => {
+    function getSkyuxPeers(packageName: string): string[] {
+      const packageJson = JSON.parse(
+        readFileSync(
+          join(
+            __dirname,
+            '../../../..',
+            packageName.replace('@skyux/', ''),
+            'package.json',
+          ),
+          'utf-8',
+        ),
+      );
+
+      return Object.keys(packageJson.peerDependencies ?? {}).filter((name) =>
+        name.startsWith('@skyux/'),
+      );
+    }
+
+    it.each(Object.entries(SKYUX_PEER_DEPENDENCIES))(
+      'should list the direct and transitive SKY UX peers of %s',
+      (packageName, peers) => {
+        const expected = new Set<string>();
+        const queue = [packageName];
+
+        for (const name of queue) {
+          for (const peer of getSkyuxPeers(name)) {
+            if (!expected.has(peer)) {
+              expected.add(peer);
+              queue.push(peer);
+            }
+          }
+        }
+
+        expect(peers).toEqual([...expected].sort());
+      },
+    );
   });
 
   describe('swapPackageDependency', () => {

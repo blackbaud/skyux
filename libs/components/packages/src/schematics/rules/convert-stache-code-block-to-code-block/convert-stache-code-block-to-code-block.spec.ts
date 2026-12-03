@@ -116,8 +116,32 @@ describe('Convert Stache code block to code block', () => {
     `);
     const dependencies = getDependencies(result);
     expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
     expect(warnings).toEqual([]);
+  });
+
+  it('should keep the version of a SKY UX peer the workspace already lists', async () => {
+    const tree = await setup(
+      {
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: '<sky-code-block [code]="code" />',
+          })
+          export class FooComponent {}
+        `,
+      },
+      { [STACHE_PACKAGE]: '14.0.0', '@skyux/core': '^15.0.0' },
+    );
+
+    const dependencies = getDependencies(await convert(tree));
+    expect(dependencies['@skyux/core']).toEqual('^15.0.0');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
   });
 
   it('should convert a multi-line inline template and a multi-line import', async () => {

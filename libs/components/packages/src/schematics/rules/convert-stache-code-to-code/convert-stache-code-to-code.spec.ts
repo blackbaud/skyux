@@ -88,6 +88,7 @@ describe('Convert Stache code to code', () => {
     `);
     const dependencies = getDependencies(result);
     expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
   });
 

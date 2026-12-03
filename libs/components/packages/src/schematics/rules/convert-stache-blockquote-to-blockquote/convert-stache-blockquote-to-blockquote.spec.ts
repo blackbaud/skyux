@@ -111,6 +111,7 @@ describe('Convert Stache blockquote to blockquote', () => {
     `);
     const dependencies = getDependencies(result);
     expect(dependencies['@skyux/layout']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
     expect(warnings).toEqual([]);
   });
