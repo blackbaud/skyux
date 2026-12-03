@@ -362,8 +362,12 @@ export class SkyColorpickerInputDirective
       this.#writeModelValue(formattedValue);
 
       if (captureInitial && !this.#_initialColor) {
-        this.#_initialColor = value;
-        this.skyColorpickerInput.initialColor = value;
+        // The colorpicker's reset expects a color string, not an output object.
+        const resetColor =
+          typeof value === 'string' ? value : formattedValue.rgbaText;
+
+        this.#_initialColor = resetColor;
+        this.skyColorpickerInput.initialColor = resetColor;
       }
       this.skyColorpickerInput.lastAppliedColor = value;
 

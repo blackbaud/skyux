@@ -1713,6 +1713,29 @@ describe('Colorpicker Component', () => {
       );
     }));
 
+    it('should reset to an initial colorpicker output that the app sets on the form control', async () => {
+      component.initialColor = undefined;
+      component.colorControl.setValue({
+        cmykText: 'cmyk(100%,100%,0%,0%)',
+        hslaText: 'hsla(240,100%,50%,1)',
+        rgbaText: 'rgba(0,0,255,1)',
+        hsva: { hue: 240, saturation: 100, value: 100, alpha: 1 },
+        rgba: { red: 0, green: 0, blue: 255, alpha: 1 },
+        hsla: { hue: 240, saturation: 100, lightness: 50, alpha: 1 },
+        cmyk: { cyan: 100, magenta: 100, yellow: 0, key: 0 },
+        hex: '#00f',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.colorControl.setValue('#f00');
+      component.sendMessage(SkyColorpickerMessageType.Reset);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.colorControl.value?.rgbaText).toBe('rgba(0,0,255,1)');
+    });
+
     it('should toggle reset button via messageStream', fakeAsync(() => {
       fixture.detectChanges();
       tick();
