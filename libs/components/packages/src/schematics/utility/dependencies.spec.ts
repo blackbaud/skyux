@@ -1,6 +1,7 @@
-import { Tree } from '@angular-devkit/schematics';
+import { SchematicContext, Tree } from '@angular-devkit/schematics';
 
 import {
+  ensurePeersInstalled,
   getProjectsUsingPackage,
   isPackageUsed,
   removeUnusedPackageDependency,
@@ -265,6 +266,23 @@ describe('dependencies', () => {
       );
 
       expect(tree.readText(LIBRARY_PACKAGE_JSON)).toEqual(packageJson);
+    });
+  });
+
+  describe('ensurePeersInstalled', () => {
+    it('should do nothing when the workspace does not install the package', () => {
+      const tree = setupTree({
+        '/package.json': JSON.stringify({
+          peerDependencies: { '@skyux/code': '^15.0.0' },
+        }),
+      });
+
+      expect(
+        ensurePeersInstalled('@skyux/code', ['@skyux/forms'])(
+          tree,
+          {} as SchematicContext,
+        ),
+      ).toBeUndefined();
     });
   });
 
