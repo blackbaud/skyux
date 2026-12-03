@@ -140,11 +140,25 @@ describe('dependencies', () => {
         expect(peers).toEqual([...expected].sort());
       },
     );
+
+    // `nx affected` runs these specs when a mapped package or its peers
+    // change only if `packages` implicitly depends on each mapped package.
+    it('should match the implicit dependencies of the packages project', () => {
+      const projectJson = JSON.parse(
+        readFileSync(join(__dirname, '../../../project.json'), 'utf-8'),
+      );
+
+      expect(projectJson.implicitDependencies).toEqual(
+        Object.keys(SKYUX_PEER_DEPENDENCIES).map((name) =>
+          name.replace('@skyux/', ''),
+        ),
+      );
+    });
   });
 
   describe('swapPackageDependency', () => {
     const OLD_PACKAGE = '@blackbaud/old';
-    const NEW_PACKAGE = '@skyux/new';
+    const NEW_PACKAGE = '@skyux/code';
     const LIBRARY_PACKAGE_JSON = '/projects/my-lib/package.json';
     const oldPackageUsage = `import { OldModule } from '${OLD_PACKAGE}';\n`;
 

@@ -193,7 +193,7 @@ const LIBRARY_DEPENDENCY_SECTIONS = ['peerDependencies', 'dependencies'];
  * `swapPackageDependency` adds. npm doesn't install missing peers when
  * `legacy-peer-deps` is set, as it is in SPAs that `skyux new` creates.
  */
-export const SKYUX_PEER_DEPENDENCIES: Record<string, string[]> = {
+export const SKYUX_PEER_DEPENDENCIES = {
   '@skyux/code': [
     '@skyux/assets',
     '@skyux/config',
@@ -268,7 +268,7 @@ export async function swapPackageDependency(
   tree: Tree,
   projectPath: string,
   oldPackage: string,
-  newPackage: string,
+  newPackage: keyof typeof SKYUX_PEER_DEPENDENCIES,
 ): Promise<Rule | void> {
   const packageJson = getLibraryPackageJson(tree, projectPath);
 
@@ -289,7 +289,7 @@ export async function swapPackageDependency(
   // `addDependency` only checks `dependencies`, so it would add a second
   // entry for a package already listed under `devDependencies`.
   return chain(
-    [newPackage, ...(SKYUX_PEER_DEPENDENCIES[newPackage] ?? [])]
+    [newPackage, ...SKYUX_PEER_DEPENDENCIES[newPackage]]
       .filter((packageName) => !getPackageJsonDependency(tree, packageName))
       .map((packageName) => addDependency(packageName, '0.0.0-PLACEHOLDER')),
   );
