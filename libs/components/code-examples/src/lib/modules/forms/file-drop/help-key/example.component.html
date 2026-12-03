@@ -12,7 +12,7 @@
   (filesChanged)="onFilesChanged($event)"
   (linkChanged)="onLinkChanged($event)"
 />
-@for (file of allItems; track file) {
+@for (file of allItems(); track file) {
   <div>
     <sky-file-item [fileItem]="file" (deleteFile)="deleteFile($event)" />
   </div>

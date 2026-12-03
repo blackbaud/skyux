@@ -1,12 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormArray,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { SkyCheckboxModule, SkySelectionBoxModule } from '@skyux/forms';
 import { SkyIconModule } from '@skyux/icon';
 
@@ -16,9 +9,7 @@ import { SkyIconModule } from '@skyux/icon';
 @Component({
   selector: 'app-forms-selection-box-checkbox-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyCheckboxModule,
     SkyIconModule,
@@ -26,8 +17,6 @@ import { SkyIconModule } from '@skyux/icon';
   ],
 })
 export class FormsSelectionBoxCheckboxExampleComponent {
-  protected checkboxControls: FormControl[] | undefined;
-
   protected selectionBoxes: {
     description: string;
     iconName: string;
@@ -53,24 +42,16 @@ export class FormsSelectionBoxCheckboxExampleComponent {
     },
   ];
 
-  protected formGroup: FormGroup;
-
   readonly #formBuilder = inject(FormBuilder);
 
-  constructor() {
-    const checkboxArray = this.#buildCheckboxes();
-    this.checkboxControls = checkboxArray.controls as FormControl[];
+  protected readonly formGroup = this.#formBuilder.group({
+    checkboxes: this.#formBuilder.array(
+      this.selectionBoxes.map((checkbox) =>
+        this.#formBuilder.control(checkbox.selected),
+      ),
+    ),
+  });
 
-    this.formGroup = this.#formBuilder.group({
-      checkboxes: checkboxArray,
-    });
-  }
-
-  #buildCheckboxes(): FormArray {
-    const checkboxArray = this.selectionBoxes.map((checkbox) =>
-      this.#formBuilder.control(checkbox.selected),
-    );
-
-    return this.#formBuilder.array(checkboxArray);
-  }
+  protected readonly checkboxControls =
+    this.formGroup.controls.checkboxes.controls;
 }

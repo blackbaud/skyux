@@ -1,8 +1,6 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { FormControl } from '@angular/forms';
-import { SkyFileItem, SkyFileLink } from '@skyux/forms';
 import {
   SkyFileDropHarness,
   SkyFileItemHarness,
@@ -14,7 +12,6 @@ import { FormsFileDropBasicExampleComponent } from './example.component';
 describe('Basic file drop example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
     harness: SkyFileDropHarness;
-    formControl: FormControl<(SkyFileItem | SkyFileLink)[] | null | undefined>;
     loader: HarnessLoader;
   }> {
     TestBed.configureTestingModule({
@@ -30,9 +27,13 @@ describe('Basic file drop example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const formControl = fixture.componentInstance.fileDrop;
+    return { harness, loader };
+  }
 
-    return { harness, formControl, loader };
+  async function getFileNames(loader: HarnessLoader): Promise<string[]> {
+    const fileItems = await loader.getAllHarnesses(SkyFileItemHarness);
+
+    return await Promise.all(fileItems.map((item) => item.getFileName()));
   }
 
   async function triggerMaxFilesReachedError(
@@ -78,7 +79,7 @@ describe('Basic file drop example', () => {
   });
 
   it('should not upload invalid files starting with `a`', async () => {
-    const { harness, formControl } = await setupTest({
+    const { harness, loader } = await setupTest({
       dataSkyId: 'logo-upload',
     });
 
@@ -89,37 +90,45 @@ describe('Basic file drop example', () => {
 
     await harness.loadFiles(filesToUpload);
 
-    expect(formControl.value?.length).toBe(1);
+    await expectAsync(getFileNames(loader)).toBeResolvedTo(['validFile']);
     await expectAsync(harness.hasValidateFnError()).toBeResolvedTo(true);
   });
 
   it('should not allow more than 3 files to be uploaded', async () => {
-    const { harness, formControl, loader } = await setupTest({
+    const { harness, loader } = await setupTest({
       dataSkyId: 'logo-upload',
     });
 
     await triggerMaxFilesReachedError(harness);
 
-    expect(formControl.value?.length).toBe(4);
-    expect(formControl.valid).toBe(false);
+    await expectAsync(getFileNames(loader)).toBeResolvedTo([
+      'validFile1',
+      'validFile2',
+      'validFile3',
+      'foo.bar',
+    ]);
 
     const validFileItemHarness = await loader.getHarness(
       SkyFileItemHarness.with({ fileName: 'validFile2' }),
     );
     await validFileItemHarness.clickDeleteButton();
 
-    expect(formControl.value?.length).toBe(3);
-    expect(formControl.valid).toBe(true);
+    await expectAsync(getFileNames(loader)).toBeResolvedTo([
+      'validFile1',
+      'validFile3',
+      'foo.bar',
+    ]);
+    await expectAsync(
+      harness.hasCustomError('maxNumberOfFilesReached'),
+    ).toBeResolvedTo(false);
   });
 
   it('should set custom form error details', async () => {
-    const { harness, formControl } = await setupTest({
+    const { harness } = await setupTest({
       dataSkyId: 'logo-upload',
     });
 
     await triggerMaxFilesReachedError(harness);
-
-    expect(formControl.value?.length).toBe(4);
 
     const customFormError = await harness.getCustomError(
       'maxNumberOfFilesReached',

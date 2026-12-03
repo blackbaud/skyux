@@ -1,10 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -34,27 +32,20 @@ function customValidator(
 @Component({
   selector: 'app-forms-file-attachment-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyFileAttachmentModule],
+  imports: [ReactiveFormsModule, SkyFileAttachmentModule],
 })
 export class FormsFileAttachmentBasicExampleComponent {
-  protected attachment: FormControl<SkyFileItem | null | undefined>;
+  protected readonly attachment = new FormControl<
+    SkyFileItem | null | undefined
+  >(undefined, {
+    validators: [Validators.required, customValidator],
+  });
 
-  protected formGroup: FormGroup<{
-    attachment: FormControl<SkyFileItem | null | undefined>;
-  }>;
+  protected readonly formGroup = inject(FormBuilder).group({
+    attachment: this.attachment,
+  });
 
   protected maxFileSize = 4000000;
-
-  constructor() {
-    this.attachment = new FormControl(undefined, {
-      validators: [Validators.required, customValidator],
-    });
-
-    this.formGroup = inject(FormBuilder).group({
-      attachment: this.attachment,
-    });
-  }
 
   protected onFileClick($event: SkyFileAttachmentClick): void {
     // Ensure we are only attempting to navigate to locally updated data for download.
