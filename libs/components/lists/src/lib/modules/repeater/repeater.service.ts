@@ -47,6 +47,7 @@ export class SkyRepeaterService implements OnDestroy {
   public get items(): SkyRepeaterItemComponent[] {
     return this.#items();
   }
+
   public set items(value: SkyRepeaterItemComponent[]) {
     this.#items.set(value);
   }
@@ -140,7 +141,9 @@ export class SkyRepeaterService implements OnDestroy {
   public reorderItem(oldIndex: number, newIndex: number): void {
     this.#items.update((items) => {
       const reordered = [...items];
+
       reordered.splice(newIndex, 0, reordered.splice(oldIndex, 1)[0]);
+
       return reordered;
     });
   }
