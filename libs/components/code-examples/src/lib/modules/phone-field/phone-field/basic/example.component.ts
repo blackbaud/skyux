@@ -1,12 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyPhoneFieldModule } from '@skyux/phone-field';
 
@@ -16,26 +9,19 @@ import { SkyPhoneFieldModule } from '@skyux/phone-field';
 @Component({
   selector: 'app-phone-field-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyInputBoxModule,
-    SkyPhoneFieldModule,
-  ],
+  imports: [ReactiveFormsModule, SkyInputBoxModule, SkyPhoneFieldModule],
 })
 export class PhoneFieldBasicExampleComponent {
-  public phoneForm: FormGroup;
-  public phoneControl: FormControl;
+  readonly #formBuilder = inject(FormBuilder);
 
-  #formBuilder = inject(FormBuilder);
-
-  constructor() {
-    this.phoneControl = this.#formBuilder.control(undefined, {
+  public readonly phoneControl = this.#formBuilder.control<string | undefined>(
+    undefined,
+    {
       validators: Validators.required,
-    });
-    this.phoneForm = this.#formBuilder.group({
-      phoneControl: this.phoneControl,
-    });
-  }
+    },
+  );
+
+  protected readonly phoneForm = this.#formBuilder.group({
+    phoneControl: this.phoneControl,
+  });
 }

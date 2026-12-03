@@ -1,16 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { SkyFileDropModule, SkyFileItem, SkyFileLink } from '@skyux/forms';
 import { SkyStatusIndicatorModule } from '@skyux/indicators';
+
+import { map } from 'rxjs';
 
 /**
  * Demonstrates how to create a custom validator function for your form control.
@@ -32,13 +33,7 @@ function customValidator(
 @Component({
   selector: 'app-forms-file-drop-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    SkyFileDropModule,
-    SkyStatusIndicatorModule,
-    FormsModule,
-    ReactiveFormsModule,
-  ],
+  imports: [SkyFileDropModule, SkyStatusIndicatorModule, ReactiveFormsModule],
 })
 export class FormsFileDropBasicExampleComponent {
   protected acceptedTypes = 'image/png,image/jpeg';
@@ -49,12 +44,19 @@ export class FormsFileDropBasicExampleComponent {
   protected maxFileSize = 5242880;
   protected stacked = 'true';
 
-  public fileDrop = new FormControl<
+  protected readonly fileDrop = new FormControl<
     (SkyFileItem | SkyFileLink)[] | null | undefined
   >(undefined, [Validators.required, customValidator]);
-  public formGroup: FormGroup = inject(FormBuilder).group({
+  protected readonly formGroup = inject(FormBuilder).group({
     fileDrop: this.fileDrop,
   });
+
+  // The file drop adds files to the same array after reading them, so copy the
+  // array to give the signal a new value.
+  protected readonly files = toSignal(
+    this.fileDrop.valueChanges.pipe(map((files) => [...(files ?? [])])),
+    { initialValue: [] },
+  );
 
   protected deleteFile(file: SkyFileItem | SkyFileLink): void {
     const index = this.fileDrop.value?.indexOf(file);
