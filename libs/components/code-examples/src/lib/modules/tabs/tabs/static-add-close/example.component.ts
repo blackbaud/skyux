@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyTabsModule } from '@skyux/tabs';
 
 /**
@@ -7,13 +7,12 @@ import { SkyTabsModule } from '@skyux/tabs';
 @Component({
   selector: 'app-tabs-static-add-close-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyTabsModule],
 })
 export class TabsStaticAddCloseExampleComponent {
-  protected showTab3 = true;
+  protected readonly showTab3 = signal(true);
 
-  public onNewTabClick(): void {
+  protected onNewTabClick(): void {
     alert('Add tab clicked!');
   }
 }

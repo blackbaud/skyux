@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
@@ -27,12 +27,12 @@ import { SkyTabIndex, SkyTabsModule } from '@skyux/tabs';
   ],
 })
 export class ModalComponent {
-  protected activeIndex: SkyTabIndex = 0;
+  protected readonly activeIndex = signal<SkyTabIndex>(0);
   protected title = 'New Member Sign-up';
 
   readonly #instance = inject(SkyModalInstance);
 
-  public formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = inject(FormBuilder).group({
     firstName: new FormControl('', Validators.required),
     middleName: new FormControl(''),
     lastName: new FormControl('', Validators.required),

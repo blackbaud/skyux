@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -24,26 +23,20 @@ import { SkySectionedFormService } from '@skyux/tabs';
 })
 export class InformationFormComponent {
   protected id = '5324901';
-  protected formGroup: FormGroup<{
-    name: FormControl<string>;
-    nameRequired: FormControl<boolean>;
-    id: FormControl<string>;
-  }>;
   protected name = '';
   protected nameRequired = false;
+  protected readonly formGroup = inject(FormBuilder).group({
+    name: new FormControl(this.name, { nonNullable: true }),
+    nameRequired: new FormControl(this.nameRequired, { nonNullable: true }),
+    id: new FormControl(this.id, {
+      nonNullable: true,
+      validators: [Validators.pattern('^[0-9]+$')],
+    }),
+  });
 
   readonly #sectionedFormSvc = inject(SkySectionedFormService);
 
   constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      name: new FormControl(this.name, { nonNullable: true }),
-      nameRequired: new FormControl(this.nameRequired, { nonNullable: true }),
-      id: new FormControl(this.id, {
-        nonNullable: true,
-        validators: [Validators.pattern('^[0-9]+$')],
-      }),
-    });
-
     this.formGroup.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((changes) => {

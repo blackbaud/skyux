@@ -3,8 +3,9 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyInputBoxHarness } from '@skyux/forms/testing';
+import { SkyCheckboxHarness, SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyModalInstance } from '@skyux/modals';
+import { SkyPhoneFieldHarness } from '@skyux/phone-field/testing';
 import {
   SkyTabsetHarness,
   SkyTabsetNavButtonHarness,
@@ -33,6 +34,18 @@ describe('Wizard tabset demo', () => {
       SkyTabsetHarness.with({ dataSkyId: options.dataSkyId }),
     );
     return { harness, fixture, loader };
+  }
+
+  async function enterText(
+    loader: HarnessLoader,
+    dataSkyId: string,
+    text: string,
+  ): Promise<void> {
+    const input = await (
+      await loader.getHarness(SkyInputBoxHarness.with({ dataSkyId }))
+    ).querySelector('input');
+
+    await input.sendKeys(text);
   }
 
   it('should set up the tabset wizard', async () => {
@@ -74,7 +87,7 @@ describe('Wizard tabset demo', () => {
   });
 
   it('should enable the second step once the first step is complete', async () => {
-    const { harness, loader, fixture } = await setupTest({
+    const { harness, loader } = await setupTest({
       dataSkyId: 'sign-up-wizard',
     });
 
@@ -86,9 +99,8 @@ describe('Wizard tabset demo', () => {
     )?.queryHarnesses(SkyInputBoxHarness);
     expect(inputHarnesses?.length).toBe(3);
 
-    fixture.componentInstance.formGroup.get('firstName')?.setValue('John');
-    fixture.componentInstance.formGroup.get('lastName')?.setValue('Doe');
-    fixture.detectChanges();
+    await enterText(loader, 'first-name', 'John');
+    await enterText(loader, 'last-name', 'Doe');
 
     // If changes in the test causes the tabset to swap to dropdown mode
     // open the dropdown to access tab button harnesses
@@ -111,7 +123,7 @@ describe('Wizard tabset demo', () => {
   });
 
   it('should enable the third step and the finish button as each step is completed', async () => {
-    const { loader, fixture } = await setupTest({
+    const { loader } = await setupTest({
       dataSkyId: 'sign-up-wizard',
     });
 
@@ -119,20 +131,21 @@ describe('Wizard tabset demo', () => {
       SkyTabsetNavButtonHarness.with({ buttonType: 'next' }),
     );
 
-    const formGroup = fixture.componentInstance.formGroup;
-    formGroup.patchValue({ firstName: 'John', lastName: 'Doe' });
-    fixture.detectChanges();
+    await enterText(loader, 'first-name', 'John');
+    await enterText(loader, 'last-name', 'Doe');
 
     await nextButton.click();
 
     // The next button is disabled until the third step is enabled.
     await expectAsync(nextButton.isDisabled()).toBeResolvedTo(true);
 
-    formGroup.patchValue({
-      phoneNumber: '6675555309',
-      email: 'john@example.com',
-    });
-    fixture.detectChanges();
+    const phoneField = await (
+      await loader.getHarness(
+        SkyInputBoxHarness.with({ dataSkyId: 'phone-number' }),
+      )
+    ).queryHarness(SkyPhoneFieldHarness);
+    await (await phoneField.getControl()).setValue('6675555309');
+    await enterText(loader, 'email', 'john@example.com');
 
     await expectAsync(nextButton.isDisabled()).toBeResolvedTo(false);
 
@@ -144,8 +157,11 @@ describe('Wizard tabset demo', () => {
     );
     await expectAsync(finishButton.isDisabled()).toBeResolvedTo(true);
 
-    formGroup.patchValue({ termsAccepted: true });
-    fixture.detectChanges();
+    await (
+      await loader.getHarness(
+        SkyCheckboxHarness.with({ dataSkyId: 'terms-accepted' }),
+      )
+    ).check();
 
     await expectAsync(finishButton.isDisabled()).toBeResolvedTo(false);
   });
