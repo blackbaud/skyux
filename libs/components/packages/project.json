@@ -3,7 +3,6 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/components/packages/src",
   "projectType": "library",
-  "implicitDependencies": ["code", "layout"],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint",

@@ -1,10 +1,7 @@
-import { Tree } from '@angular-devkit/schematics';
-
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { SchematicContext, Tree } from '@angular-devkit/schematics';
 
 import {
-  SKYUX_PEER_DEPENDENCIES,
+  ensurePeersInstalled,
   getProjectsUsingPackage,
   isPackageUsed,
   removeUnusedPackageDependency,
@@ -103,62 +100,9 @@ describe('dependencies', () => {
     });
   });
 
-  describe('SKYUX_PEER_DEPENDENCIES', () => {
-    function getSkyuxPeers(packageName: string): string[] {
-      const packageJson = JSON.parse(
-        readFileSync(
-          join(
-            __dirname,
-            '../../../..',
-            packageName.replace('@skyux/', ''),
-            'package.json',
-          ),
-          'utf-8',
-        ),
-      );
-
-      return Object.keys(packageJson.peerDependencies ?? {}).filter((name) =>
-        name.startsWith('@skyux/'),
-      );
-    }
-
-    it.each(Object.entries(SKYUX_PEER_DEPENDENCIES))(
-      'should list the direct and transitive SKY UX peers of %s',
-      (packageName, peers) => {
-        const expected = new Set<string>();
-        const queue = [packageName];
-
-        for (const name of queue) {
-          for (const peer of getSkyuxPeers(name)) {
-            if (!expected.has(peer)) {
-              expected.add(peer);
-              queue.push(peer);
-            }
-          }
-        }
-
-        expect(peers).toEqual([...expected].sort());
-      },
-    );
-
-    // `nx affected` runs these specs when a mapped package or its peers
-    // change only if `packages` implicitly depends on each mapped package.
-    it('should match the implicit dependencies of the packages project', () => {
-      const projectJson = JSON.parse(
-        readFileSync(join(__dirname, '../../../project.json'), 'utf-8'),
-      );
-
-      expect(projectJson.implicitDependencies).toEqual(
-        Object.keys(SKYUX_PEER_DEPENDENCIES).map((name) =>
-          name.replace('@skyux/', ''),
-        ),
-      );
-    });
-  });
-
   describe('swapPackageDependency', () => {
     const OLD_PACKAGE = '@blackbaud/old';
-    const NEW_PACKAGE = '@skyux/code';
+    const NEW_PACKAGE = '@skyux/new';
     const LIBRARY_PACKAGE_JSON = '/projects/my-lib/package.json';
     const oldPackageUsage = `import { OldModule } from '${OLD_PACKAGE}';\n`;
 
@@ -322,6 +266,23 @@ describe('dependencies', () => {
       );
 
       expect(tree.readText(LIBRARY_PACKAGE_JSON)).toEqual(packageJson);
+    });
+  });
+
+  describe('ensurePeersInstalled', () => {
+    it('should do nothing when the workspace does not install the package', () => {
+      const tree = setupTree({
+        '/package.json': JSON.stringify({
+          peerDependencies: { '@skyux/code': '^15.0.0' },
+        }),
+      });
+
+      expect(
+        ensurePeersInstalled('@skyux/code', ['@skyux/forms'])(
+          tree,
+          {} as SchematicContext,
+        ),
+      ).toBeUndefined();
     });
   });
 
