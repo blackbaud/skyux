@@ -1,10 +1,17 @@
+import { JsonPipe } from '@angular/common';
+import { Component, ViewChild } from '@angular/core';
 import {
   ComponentFixture,
   TestBed,
   fakeAsync,
   tick,
 } from '@angular/core/testing';
-import { NgModel } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  NgModel,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { SkyAppTestUtility, expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLogService } from '@skyux/core';
@@ -19,7 +26,42 @@ import { SkyLookupInputBoxTestComponent } from './fixtures/lookup-input-box.comp
 import { SkyLookupTemplateTestComponent } from './fixtures/lookup-template.component.fixture';
 import { SkyLookupTestComponent } from './fixtures/lookup.component.fixture';
 import { SkyLookupComponent } from './lookup.component';
+import { SkyLookupModule } from './lookup.module';
+import { SkyLookupAddClickEventArgs } from './types/lookup-add-click-event-args';
 import { SkyLookupSelectModeType } from './types/lookup-select-mode-type';
+
+@Component({
+  imports: [JsonPipe, ReactiveFormsModule, SkyLookupModule],
+  template: `
+    <form [formGroup]="form">
+      <sky-lookup
+        ariaLabel="Name"
+        formControlName="name"
+        selectMode="single"
+        [data]="data"
+        [showAddButton]="true"
+        (addClick)="onAddClick($event)"
+      />
+    </form>
+    <pre data-sky-id="form-value">{{ form.value | json }}</pre>
+  `,
+})
+class SkyLookupOnPushTestComponent {
+  @ViewChild(SkyLookupComponent, { static: true })
+  public lookupComponent!: SkyLookupComponent;
+
+  public addClickArgs: SkyLookupAddClickEventArgs | undefined;
+
+  public data = [{ name: 'Andy' }];
+
+  public form = new FormGroup({
+    name: new FormControl<{ name: string }[]>([]),
+  });
+
+  public onAddClick(args: SkyLookupAddClickEventArgs): void {
+    this.addClickArgs = args;
+  }
+}
 
 describe('Lookup component', function () {
   //#region helpers
@@ -7526,6 +7568,39 @@ describe('Lookup component', function () {
         expect(document.activeElement).not.toEqual(input);
       }));
     });
+  });
+
+  describe('OnPush host', () => {
+    it('should refresh the host after an item is added asynchronously in single select mode', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SkyLookupOnPushTestComponent);
+      const host = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Select an item first so the form is already dirty; otherwise the
+      // form's own pristine-to-dirty signal change refreshes the host.
+      performSearch('a', fixture);
+      selectSearchResult(0, fixture);
+      fixture.detectChanges();
+
+      performSearch('a', fixture);
+      clickAddButton();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      // Complete the add after the click's own change detection has run, as a
+      // consumer does when it waits on an async save.
+      const item = { name: 'New item' };
+      host.addClickArgs?.itemAdded({ item, data: [item, ...host.data] });
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('[data-sky-id="form-value"]')
+          .textContent,
+      ).toContain('New item');
+
+      fixture.destroy();
+    }));
   });
 
   describe('inside input box', () => {

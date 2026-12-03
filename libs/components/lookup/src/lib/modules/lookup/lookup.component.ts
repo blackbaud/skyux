@@ -906,6 +906,7 @@ export class SkyLookupComponent
             : [args.item];
 
         this.#setValue(newValue, { emitEvent: true });
+        this.#changeDetector.markForCheck();
       }
     }
   }
