@@ -58,11 +58,10 @@ export class SkyCopyToClipboard {
   public readonly copyTarget = input.required<HTMLElement>();
 
   /**
-   * The button's label. It's visible when `buttonStyle` is `default` and is
-   * the accessible label when `buttonStyle` is `icon-borderless`. Use a label
-   * that describes what the button copies when a page has more than one copy
-   * to clipboard button.
-   * @default "Copy" for the `default` style; "Copy to clipboard" for the `icon-borderless` style
+   * The label of the content that the button copies, such as `event link`.
+   * It completes the button's accessible label, "Copy {labelText} to
+   * clipboard", so screen reader users can tell copy to clipboard buttons
+   * apart. The visible label is always "Copy".
    */
   public readonly labelText = input<string>();
 

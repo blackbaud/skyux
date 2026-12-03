@@ -1,13 +1,14 @@
 <sky-button
   iconName="clipboard-multiple"
+  [ariaLabel]="
+    labelText()
+      ? ('skyux_copy_to_clipboard_label_with_content'
+        | skyLibResources: labelText())
+      : ('skyux_copy_to_clipboard_label' | skyLibResources)
+  "
   [buttonStyle]="buttonStyle()"
   [labelHidden]="buttonStyle() === 'icon-borderless'"
-  [labelText]="
-    labelText() ||
-    (buttonStyle() === 'icon-borderless'
-      ? ('skyux_copy_to_clipboard_label' | skyLibResources)
-      : ('skyux_copy_to_clipboard_visible_label' | skyLibResources))
-  "
+  [labelText]="'skyux_copy_to_clipboard_visible_label' | skyLibResources"
   [skyPopover]="popoverAttached() ? resultPopover : undefined"
   [skyPopoverMessageStream]="popoverMessageStream"
   (buttonClick)="copy()"

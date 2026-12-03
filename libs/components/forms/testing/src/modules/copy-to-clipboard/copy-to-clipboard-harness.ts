@@ -37,10 +37,10 @@ export class SkyCopyToClipboardHarness extends SkyComponentHarness {
   }
 
   /**
-   * Gets the button's accessible label.
+   * Gets the button's accessible label, such as "Copy event link to clipboard".
    */
-  public async getLabelText(): Promise<string> {
-    return await (await this.#getButton()).getLabelText();
+  public async getAriaLabel(): Promise<string | null> {
+    return await (await this.#getButton()).getAriaLabel();
   }
 
   /**

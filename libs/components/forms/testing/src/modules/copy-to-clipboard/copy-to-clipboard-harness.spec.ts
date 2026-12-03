@@ -12,7 +12,7 @@ import { SkyCopyToClipboardHarness } from './copy-to-clipboard-harness';
     <span #eventLink>https://www.example.com/events/annual-gala</span>
     <sky-copy-to-clipboard
       data-sky-id="test-copy-button"
-      labelText="Copy URL"
+      labelText="URL"
       [copyTarget]="eventLink"
     />
     <span #confirmationCode>GALA-2026-0412</span>
@@ -56,16 +56,20 @@ describe('Copy to clipboard harness', () => {
     ).toBeRejected();
   });
 
-  it('should get the label text', async () => {
+  it('should get the accessible label', async () => {
     const { harness } = await setupTest();
 
-    await expectAsync(harness.getLabelText()).toBeResolvedTo('Copy URL');
+    await expectAsync(harness.getAriaLabel()).toBeResolvedTo(
+      'Copy URL to clipboard',
+    );
   });
 
-  it('should get the default visible label text', async () => {
+  it('should get the default accessible label', async () => {
     const { harness } = await setupTest('other-copy-button');
 
-    await expectAsync(harness.getLabelText()).toBeResolvedTo('Copy');
+    await expectAsync(harness.getAriaLabel()).toBeResolvedTo(
+      'Copy to clipboard',
+    );
   });
 
   it('should copy the text and get the success message', async () => {

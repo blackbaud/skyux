@@ -32,8 +32,8 @@ describe('Copy to clipboard buttons beside values example', () => {
       'writeText',
     ).and.resolveTo();
 
-    await expectAsync(copyButtonHarness.getLabelText()).toBeResolvedTo(
-      'Copy event link',
+    await expectAsync(copyButtonHarness.getAriaLabel()).toBeResolvedTo(
+      'Copy event link to clipboard',
     );
 
     await copyButtonHarness.click();

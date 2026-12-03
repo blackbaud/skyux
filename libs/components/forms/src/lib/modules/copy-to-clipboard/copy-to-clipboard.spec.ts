@@ -26,10 +26,8 @@ describe('Copy to clipboard', () => {
     );
   }
 
-  function getAccessibleLabel(): string | null | undefined {
-    const labelId = getButton().getAttribute('aria-labelledby');
-
-    return labelId && document.getElementById(labelId)?.textContent;
+  function getAccessibleLabel(): string | null {
+    return getButton().getAttribute('aria-label');
   }
 
   function getPopover(): HTMLElement | null {
@@ -77,11 +75,11 @@ describe('Copy to clipboard', () => {
     expect(getAccessibleLabel()).toBe('Copy to clipboard');
   });
 
-  it('should use the label text as the accessible label', () => {
-    fixture.componentInstance.labelText.set('Copy URL');
+  it('should include the label text in the accessible label', () => {
+    fixture.componentInstance.labelText.set('URL');
     fixture.detectChanges();
 
-    expect(getAccessibleLabel()).toBe('Copy URL');
+    expect(getAccessibleLabel()).toBe('Copy URL to clipboard');
   });
 
   it('should show a secondary button by default', () => {
@@ -119,11 +117,12 @@ describe('Copy to clipboard', () => {
       expect(getButton().textContent?.trim()).toBe('Copy');
     });
 
-    it('should show the label text', () => {
-      fixture.componentInstance.labelText.set('Copy event link');
+    it('should keep the visible label and include the label text in the accessible label', () => {
+      fixture.componentInstance.labelText.set('event link');
       fixture.detectChanges();
 
-      expect(getButton().textContent?.trim()).toBe('Copy event link');
+      expect(getButton().textContent?.trim()).toBe('Copy');
+      expect(getAccessibleLabel()).toBe('Copy event link to clipboard');
     });
 
     it('should show the result without changing its label', fakeAsync(() => {

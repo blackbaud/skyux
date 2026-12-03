@@ -25,10 +25,12 @@ describe('Copy to clipboard as a secondary button example', () => {
     return { copyButtonHarness };
   }
 
-  it('should show a Copy button beside the event link', async () => {
+  it('should label the Copy button for the event link', async () => {
     const { copyButtonHarness } = await setupTest();
 
-    await expectAsync(copyButtonHarness.getLabelText()).toBeResolvedTo('Copy');
+    await expectAsync(copyButtonHarness.getAriaLabel()).toBeResolvedTo(
+      'Copy event link to clipboard',
+    );
   });
 
   it('should copy the event link and confirm it was copied', async () => {
