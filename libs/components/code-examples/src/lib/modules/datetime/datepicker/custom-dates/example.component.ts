@@ -1,12 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { JsonPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyCode } from '@skyux/code';
 import {
   SkyDatepickerCalendarChange,
@@ -24,10 +18,8 @@ import { delay } from 'rxjs/operators';
 @Component({
   selector: 'app-datetime-datepicker-custom-dates-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    CommonModule,
-    FormsModule,
+    JsonPipe,
     ReactiveFormsModule,
     SkyCode,
     SkyDatepickerModule,
@@ -35,15 +27,9 @@ import { delay } from 'rxjs/operators';
   ],
 })
 export class DatetimeDatepickerCustomDatesExampleComponent {
-  protected formGroup: FormGroup;
-
-  #formBuilder = inject(FormBuilder);
-
-  constructor() {
-    this.formGroup = this.#formBuilder.group({
-      startDate: new FormControl(),
-    });
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    startDate: new FormControl<Date | string | null>(null),
+  });
 
   protected onCalendarDateRangeChange(
     event: SkyDatepickerCalendarChange,

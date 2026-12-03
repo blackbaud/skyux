@@ -55,5 +55,9 @@ describe('Basic date range picker example', () => {
     await harness.setEndDateValue('05/22/2022');
 
     await expectAsync(harness.hasError('dateWeekend')).toBeResolvedTo(true);
+
+    await harness.setEndDateValue('05/23/2022');
+
+    await expectAsync(harness.hasError('dateWeekend')).toBeResolvedTo(false);
   });
 });

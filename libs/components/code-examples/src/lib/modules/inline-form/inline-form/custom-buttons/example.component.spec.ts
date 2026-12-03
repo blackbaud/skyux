@@ -41,9 +41,6 @@ describe('Inline form custom button demo', () => {
 
     // You can query inline form buttons when the form is open.
     const buttons = await harness.getButtons();
-    expect(fixture.componentInstance.formGroup.controls.firstName.value).toBe(
-      'Jane',
-    );
     await expectAsync(buttons[0].getText()).toBeResolvedTo('Save');
     await expectAsync(buttons[1].getStyleType()).toBeResolvedTo('default');
 
@@ -51,6 +48,7 @@ describe('Inline form custom button demo', () => {
     const inputHarness = await (
       await harness.getTemplate()
     ).querySelector('input');
+    await expectAsync(inputHarness.getProperty('value')).toBeResolvedTo('Jane');
 
     await inputHarness.sendKeys('t');
     await inputHarness.blur();
@@ -60,10 +58,11 @@ describe('Inline form custom button demo', () => {
     await expectAsync(harness.isFormExpanded()).toBeResolvedTo(false);
 
     await editButton.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.formGroup.controls.firstName.value).toBe(
-      'Janet',
-    );
+    await expectAsync(
+      (await (await harness.getTemplate()).querySelector('input')).getProperty(
+        'value',
+      ),
+    ).toBeResolvedTo('Janet');
   });
 
   it('should disable the save button when the first name is empty', async () => {

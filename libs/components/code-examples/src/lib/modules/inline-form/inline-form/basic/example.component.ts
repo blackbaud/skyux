@@ -1,11 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyInlineFormButtonLayout,
@@ -14,19 +8,13 @@ import {
   SkyInlineFormModule,
 } from '@skyux/inline-form';
 
-interface DemoForm {
-  firstName: FormControl<string>;
-}
-
 /**
  * @title Inline form with basic setup
  */
 @Component({
   selector: 'app-inline-form-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyButton,
     SkyInlineFormModule,
@@ -34,36 +22,32 @@ interface DemoForm {
   ],
 })
 export class InlineFormBasicExampleComponent {
-  protected firstName = 'Jane';
-  public formGroup: FormGroup<DemoForm>;
+  protected readonly firstName = signal('Jane');
+  protected readonly formGroup = inject(FormBuilder).group({
+    firstName: new FormControl<string>('', { nonNullable: true }),
+  });
 
   protected inlineFormConfig: SkyInlineFormConfig = {
     buttonLayout: SkyInlineFormButtonLayout.SaveCancel,
   };
 
-  protected showForm = false;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      firstName: new FormControl<string>('', { nonNullable: true }),
-    });
-  }
+  protected readonly showForm = signal(false);
 
   protected onInlineFormClose(args: SkyInlineFormCloseArgs): void {
     if (args.reason === 'save') {
-      this.firstName = this.formGroup.value.firstName ?? '';
+      this.firstName.set(this.formGroup.value.firstName ?? '');
     }
 
-    this.showForm = false;
+    this.showForm.set(false);
     this.formGroup.patchValue({
       firstName: undefined,
     });
   }
 
   protected onInlineFormOpen(): void {
-    this.showForm = true;
+    this.showForm.set(true);
     this.formGroup.patchValue({
-      firstName: this.firstName,
+      firstName: this.firstName(),
     });
   }
 }
