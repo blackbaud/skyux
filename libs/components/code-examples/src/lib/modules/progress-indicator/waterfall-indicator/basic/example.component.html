@@ -1,3 +1,5 @@
+@let index = activeIndex();
+
 <sky-progress-indicator
   #progressIndicator
   data-sky-id="example-progress-indicator"
@@ -15,7 +17,7 @@
     title="Configure connection"
   >
     <div>
-      @if (activeIndex === 0) {
+      @if (index === 0) {
         <sky-button
           buttonStyle="primary"
           ariaHasPopup="dialog"
@@ -23,7 +25,7 @@
           (buttonClick)="configureConnection(true)"
         />
       }
-      @if (activeIndex && activeIndex > 0) {
+      @if (index && index > 0) {
         <sky-button
           buttonStyle="link"
           ariaHasPopup="dialog"
@@ -39,9 +41,9 @@
     helpPopoverTitle="Which server is right for me?"
     title="Select remote server"
   >
-    @if (activeIndex && activeIndex >= 1) {
+    @if (index && index >= 1) {
       <div>
-        @if (activeIndex === 1) {
+        @if (index === 1) {
           <sky-button
             buttonStyle="primary"
             ariaHasPopup="dialog"
@@ -64,12 +66,13 @@
     data-sky-id="test-connection"
     title="Test connection"
   >
-    @if (activeIndex && activeIndex >= 2) {
+    @if (index && index >= 2) {
       <div>
-        @if (activeIndex === 2) {
+        @if (index === 2) {
           <sky-button
             buttonStyle="primary"
             ariaHasPopup="dialog"
+            data-sky-id="test-connection-button"
             labelText="Test connection"
             (buttonClick)="testConnection(true)"
           />
@@ -86,9 +89,9 @@
   </sky-progress-indicator-item>
 
   <sky-progress-indicator-item title="Turn on connection">
-    @if (activeIndex && activeIndex >= 3) {
+    @if (index && index >= 3) {
       <div>
-        @if (activeIndex === 3) {
+        @if (index === 3) {
           <sky-button
             buttonStyle="primary"
             labelText="Turn on"
