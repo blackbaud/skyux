@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SkySummaryActionBarHarness } from '@skyux/action-bars/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
@@ -10,7 +10,6 @@ import { ActionBarsSummaryActionBarTabExampleComponent } from './example.compone
 describe('Basic summary action bar example', () => {
   async function setupTest(): Promise<{
     harness: SkySummaryActionBarHarness;
-    fixture: ComponentFixture<ActionBarsSummaryActionBarTabExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       ActionBarsSummaryActionBarTabExampleComponent,
@@ -21,7 +20,7 @@ describe('Basic summary action bar example', () => {
       SkySummaryActionBarHarness.with({ dataSkyId: 'donation-summary' }),
     );
 
-    return { harness, fixture };
+    return { harness };
   }
 
   beforeEach(() => {
@@ -32,36 +31,35 @@ describe('Basic summary action bar example', () => {
   });
 
   it('should set up primary actions', async () => {
-    const { harness, fixture } = await setupTest();
+    const { harness } = await setupTest();
 
     const primaryActionHarness = await harness.getPrimaryAction();
     await expectAsync(primaryActionHarness.getText()).toBeResolvedTo(
       'Primary action',
     );
 
-    const spy = spyOn(fixture.componentInstance, 'onPrimaryActionClick');
+    const alertSpy = spyOn(window, 'alert');
     await primaryActionHarness.click();
-    expect(spy).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('Primary action button clicked.');
   });
 
   it('should set up secondary actions', async () => {
-    const { harness, fixture } = await setupTest();
+    const { harness } = await setupTest();
 
     const secondaryActions = await harness.getSecondaryActions();
     const actions = await secondaryActions.getActions();
     expect(actions.length).toBe(2);
 
-    const spy1 = spyOn(fixture.componentInstance, 'onSecondaryActionClick');
-    const spy2 = spyOn(fixture.componentInstance, 'onSecondaryAction2Click');
+    const alertSpy = spyOn(window, 'alert');
 
     await actions[1].click();
-    expect(spy2).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('Secondary action 2 button clicked.');
 
     const secondaryAction = await secondaryActions.getAction({
       dataSkyId: 'secondary-action',
     });
     await secondaryAction.click();
-    expect(spy1).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('Secondary action button clicked.');
   });
 
   it('should set up the summary', async () => {
