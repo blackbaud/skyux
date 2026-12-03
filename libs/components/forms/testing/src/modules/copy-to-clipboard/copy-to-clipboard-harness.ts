@@ -56,7 +56,7 @@ export class SkyCopyToClipboardHarness extends SkyComponentHarness {
 
     const text = await (await popover.getPopoverContent()).getBodyText();
 
-    // The failure message spans two paragraphs; join them with one space.
+    // The failure message spans two lines; join them with one space.
     return text.replace(/\s+/g, ' ');
   }
 }

@@ -24,6 +24,9 @@ import { SkyFormsResourcesModule } from '../shared/sky-forms-resources.module';
 // The default theme doesn't define the auto-dismiss duration token.
 const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 
+// Comfortably longer than the popover's close transition.
+const POPOVER_CLOSE_TIMEOUT = 1000;
+
 /**
  * Displays a button that copies text to the clipboard and shows whether the
  * copy succeeded.
@@ -73,6 +76,8 @@ export class SkyCopyToClipboard {
 
   protected readonly popoverMessageStream = new Subject<SkyPopoverMessage>();
 
+  #announced = false;
+
   #autoCloseTimeout: number | undefined;
 
   #notifyPopoverClosed: (() => void) | undefined;
@@ -105,26 +110,46 @@ export class SkyCopyToClipboard {
 
     const previousResultClosed = this.#popoverClosing;
 
-    this.#liveAnnouncer.clear();
+    // Read the content outside the clipboard error handling so a target that
+    // isn't an element fails loudly instead of reporting a failed copy.
+    const content = getContentToCopy(this.copyTarget());
 
-    const copyFailed = !(await this.#tryWriteToClipboard());
+    // The announcer is shared, so only clear a message this component set.
+    if (this.#announced) {
+      this.#liveAnnouncer.clear();
+    }
+
+    const copyFailed = !(await this.#tryWriteToClipboard(content));
     const resultMessage = await this.#getResultMessage(copyFailed);
 
     // Wait for a later task before announcing and showing the result. Screen
     // readers only re-read a repeated message when it's cleared and set again
     // in separate tasks, and the popover trigger toggles the popover when the
     // click reaches it, which can happen after the copy finishes.
-    await new Promise((resolve) =>
-      this.#windowRef.nativeWindow.setTimeout(resolve),
-    );
-
-    await previousResultClosed;
+    await this.#delay(0);
 
     if (copy !== this.#latestCopy) {
       return;
     }
 
     this.#liveAnnouncer.announce(resultMessage);
+    this.#announced = true;
+
+    // A popover closed while it's still opening never reports that it closed,
+    // so don't wait for the previous result's popover indefinitely.
+    if (previousResultClosed) {
+      await Promise.race([
+        previousResultClosed,
+        this.#delay(POPOVER_CLOSE_TIMEOUT),
+      ]);
+      this.#notifyPopoverClosed = undefined;
+      this.#popoverClosing = undefined;
+    }
+
+    if (copy !== this.#latestCopy) {
+      return;
+    }
+
     this.#showResult(copyFailed);
   }
 
@@ -136,11 +161,15 @@ export class SkyCopyToClipboard {
     this.#popoverClosing = undefined;
   }
 
-  async #tryWriteToClipboard(): Promise<boolean> {
+  #delay(milliseconds: number): Promise<void> {
+    return new Promise((resolve) =>
+      this.#windowRef.nativeWindow.setTimeout(resolve, milliseconds),
+    );
+  }
+
+  async #tryWriteToClipboard(content: string): Promise<boolean> {
     try {
-      await this.#windowRef.nativeWindow.navigator.clipboard.writeText(
-        getContentToCopy(this.copyTarget()),
-      );
+      await this.#windowRef.nativeWindow.navigator.clipboard.writeText(content);
 
       return true;
     } catch {

@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import {
   ComponentFixture,
   TestBed,
@@ -6,6 +7,7 @@ import {
   flushMicrotasks,
   tick,
 } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLiveAnnouncerService, provideNoopSkyAnimations } from '@skyux/core';
 
@@ -210,10 +212,26 @@ describe('Copy to clipboard', () => {
     expect(getButtonHost().getAttribute('aria-expanded')).toBe('true');
   }));
 
-  it('should clear the announcement before announcing the result in a later task', fakeAsync(() => {
+  it('should not clear the shared announcement before it has announced anything', fakeAsync(() => {
     spyOn(navigator.clipboard, 'writeText').and.resolveTo();
     const clearSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'clear');
     fixture.detectChanges();
+
+    clickButton();
+
+    expect(clearSpy).not.toHaveBeenCalled();
+    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
+
+    flush();
+  }));
+
+  it('should clear its announcement before announcing again in a later task', fakeAsync(() => {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    const clearSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'clear');
+    fixture.detectChanges();
+
+    clickButton();
+    announceSpy.calls.reset();
 
     getButton().click();
     flushMicrotasks();
@@ -226,6 +244,70 @@ describe('Copy to clipboard', () => {
     expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
 
     flush();
+  }));
+
+  describe('when the previous result never reports that it closed', () => {
+    beforeEach(() => {
+      fixture.detectChanges();
+      const component = fixture.debugElement.query(
+        By.directive(SkyCopyToClipboard),
+      ).componentInstance;
+      spyOn(component, 'onPopoverClosed');
+    });
+
+    it('should still show the new result', fakeAsync(() => {
+      const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
+        () =>
+          writeTextSpy.calls.count() === 1
+            ? Promise.resolve()
+            : Promise.reject(new DOMException('Denied', 'NotAllowedError')),
+      );
+
+      clickButton();
+      clickButton();
+
+      expect(announceSpy).toHaveBeenCalledTimes(2);
+
+      tick(1000);
+      detectChangesFakeAsync();
+      TestBed.inject(ApplicationRef).tick();
+      detectChangesFakeAsync();
+
+      expect(
+        document.querySelector('.sky-popover-container.sky-popover-danger'),
+      ).toExist();
+
+      flush();
+    }));
+
+    it('should not show the new result after it is destroyed', fakeAsync(() => {
+      spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+
+      clickButton();
+      clickButton();
+      fixture.destroy();
+      tick(1000);
+
+      expect(getPopover()).toBeNull();
+
+      flush();
+    }));
+  });
+
+  it('should throw instead of reporting a failed copy when the target is not an element', fakeAsync(() => {
+    const writeTextSpy = spyOn(
+      navigator.clipboard,
+      'writeText',
+    ).and.resolveTo();
+    const targetlessFixture = TestBed.createComponent(SkyCopyToClipboard);
+    targetlessFixture.componentRef.setInput('copyTarget', {} as HTMLElement);
+    targetlessFixture.detectChanges();
+
+    targetlessFixture.nativeElement.querySelector('button').click();
+
+    expect(() => flushMicrotasks()).toThrowError(/TypeError/);
+    expect(writeTextSpy).not.toHaveBeenCalled();
+    expect(announceSpy).not.toHaveBeenCalled();
   }));
 
   it('should close the success message after 6 seconds when the theme has no auto-dismiss duration', fakeAsync(() => {
