@@ -6,10 +6,6 @@ import {
 
 @Injectable()
 export class DemoAutonumericOptionsProvider extends SkyAutonumericOptionsProvider {
-  constructor() {
-    super();
-  }
-
   public override getConfig(): SkyAutonumericOptions {
     return {
       currencySymbol: ' €',

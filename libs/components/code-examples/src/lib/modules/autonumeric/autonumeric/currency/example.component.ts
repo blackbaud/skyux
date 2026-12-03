@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -18,25 +17,18 @@ import { SkyInputBoxModule } from '@skyux/forms';
 @Component({
   selector: 'app-autonumeric-currency-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, SkyAutonumericModule, SkyInputBoxModule],
 })
 export class AutonumericCurrencyExampleComponent {
-  protected autonumericOptions: SkyAutonumericOptions | undefined;
+  protected readonly autonumericOptions: SkyAutonumericOptions = {
+    currencySymbol: ' €',
+    currencySymbolPlacement: 's',
+    decimalPlaces: 2,
+    decimalCharacter: ',',
+    digitGroupSeparator: '',
+  };
 
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      donationAmount: new FormControl(1234.5678, [Validators.required]),
-    });
-
-    this.autonumericOptions = {
-      currencySymbol: ' €',
-      currencySymbolPlacement: 's',
-      decimalPlaces: 2,
-      decimalCharacter: ',',
-      digitGroupSeparator: '',
-    };
-  }
+  protected readonly formGroup = inject(FormBuilder).group({
+    donationAmount: new FormControl(1234.5678, [Validators.required]),
+  });
 }
