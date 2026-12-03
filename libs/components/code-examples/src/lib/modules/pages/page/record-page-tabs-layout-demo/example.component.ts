@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyAvatarModule } from '@skyux/avatar';
 import { SkyButton } from '@skyux/forms';
 import { SkyAlertModule, SkyLabelModule } from '@skyux/indicators';
@@ -13,7 +13,6 @@ import { RecordPageContentComponent } from './record-page-content.component';
 @Component({
   selector: 'app-pages-page-record-page-tabs-layout-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RecordPageContentComponent,
     SkyAlertModule,
