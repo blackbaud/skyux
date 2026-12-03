@@ -158,17 +158,14 @@ export class SkyRepeaterItemComponent
    */
   @Input()
   public set isSelected(value: boolean | undefined) {
-    if (!this.disabled && value !== this.#_isSelected()) {
-      // `undefined` and `false` both mean "not selected", so moving between
-      // them (e.g. the initial input binding) is not a selection change.
-      const selectionChanged = !!value !== !!this.#_isSelected();
+    // `undefined` and `false` both mean "not selected", so moving between
+    // them (e.g. the initial input binding) is not a selection change.
+    const isSelected = !!value;
 
-      this.#_isSelected.set(value);
-
-      if (selectionChanged) {
-        this.isSelectedChange.emit(value);
-        this.#repeaterService.onItemSelectStateChange(this);
-      }
+    if (!this.disabled && isSelected !== !!this.#_isSelected()) {
+      this.#_isSelected.set(isSelected);
+      this.isSelectedChange.emit(isSelected);
+      this.#repeaterService.onItemSelectStateChange(this);
     }
   }
 

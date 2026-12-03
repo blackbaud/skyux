@@ -73,17 +73,27 @@ export class SkyRepeaterService implements OnDestroy {
    * also shows a checkbox. Computed once here so each item doesn't scan the
    * whole list.
    */
-  public readonly tabbableItem = computed(() => {
-    const enabledItems = this.#items().filter((item) => !item.disabled);
+  public readonly tabbableItem = computed(
+    (): SkyRepeaterItemComponent | undefined => {
+      const items = this.#items();
+      const firstEnabledItem = items.find((item) => !item.disabled);
 
-    if (this.selectionMode() === 'single') {
-      return enabledItems.find((item) => item.isSelected) ?? enabledItems[0];
-    }
+      if (this.selectionMode() === 'single') {
+        return (
+          items.find((item) => !item.disabled && item.isSelected) ??
+          firstEnabledItem
+        );
+      }
 
-    return enabledItems[0];
+      return firstEnabledItem;
+    },
+  );
+
+  // Items are mutated in place to avoid copying the array on every
+  // registration, so every update must notify.
+  readonly #items = signal<SkyRepeaterItemComponent[]>([], {
+    equal: () => false,
   });
-
-  readonly #items = signal<SkyRepeaterItemComponent[]>([]);
 
   #_expandMode = DEFAULT_EXPAND_MODE;
   public ngOnDestroy(): void {
@@ -119,11 +129,20 @@ export class SkyRepeaterService implements OnDestroy {
   }
 
   public registerItem(item: SkyRepeaterItemComponent): void {
-    this.#items.update((items) => [...items, item]);
+    this.#items.update((items) => {
+      items.push(item);
+      return items;
+    });
   }
 
   public unregisterItem(item: SkyRepeaterItemComponent): void {
-    this.#items.update((items) => items.filter((i) => i !== item));
+    const indexOfDestroyedItem = this.items.indexOf(item);
+    if (indexOfDestroyedItem > -1) {
+      this.#items.update((items) => {
+        items.splice(indexOfDestroyedItem, 1);
+        return items;
+      });
+    }
   }
 
   public onItemCollapseStateChange(item: SkyRepeaterItemComponent): void {
@@ -140,11 +159,8 @@ export class SkyRepeaterService implements OnDestroy {
 
   public reorderItem(oldIndex: number, newIndex: number): void {
     this.#items.update((items) => {
-      const reordered = [...items];
-
-      reordered.splice(newIndex, 0, reordered.splice(oldIndex, 1)[0]);
-
-      return reordered;
+      items.splice(newIndex, 0, items.splice(oldIndex, 1)[0]);
+      return items;
     });
   }
 }
