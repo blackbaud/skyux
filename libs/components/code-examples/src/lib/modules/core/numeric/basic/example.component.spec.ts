@@ -12,15 +12,15 @@ describe('Basic numeric options', () => {
     const fixture = TestBed.createComponent(CoreNumericBasicExampleComponent);
 
     if (options?.defaultValue !== undefined) {
-      fixture.componentInstance.defaultValue = options.defaultValue;
+      fixture.componentRef.setInput('defaultValue', options.defaultValue);
     }
 
     if (options?.configuredValue !== undefined) {
-      fixture.componentInstance.configuredValue = options.configuredValue;
+      fixture.componentRef.setInput('configuredValue', options.configuredValue);
     }
 
     if (options?.config !== undefined) {
-      fixture.componentInstance.numericOptions = options.config;
+      fixture.componentRef.setInput('numericOptions', options.config);
     }
 
     fixture.detectChanges();

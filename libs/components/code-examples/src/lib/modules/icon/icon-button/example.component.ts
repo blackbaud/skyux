@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 
 /**
@@ -7,7 +7,6 @@ import { SkyButton } from '@skyux/forms';
 @Component({
   selector: 'app-icon-icon-button-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton],
 })
 export class IconIconButtonExampleComponent {
