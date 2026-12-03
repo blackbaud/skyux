@@ -75,8 +75,9 @@ export class SkyColorpickerInputDirective
 
   /**
    * The color that the reset button applies. When the form control has no value,
-   * the colorpicker displays this color, but the form control stays empty until the user
-   * applies a color or selects the reset button. If you do not set this property,
+   * the colorpicker displays this color, but the form control might not receive it until
+   * the user applies a color or selects the reset button. If your form needs a value before
+   * then, set it on the form control. If you do not set this property,
    * the reset button returns the colorpicker to the first color that your app sets on
    * the form control, or clears the colorpicker if your app has not set a color.
    */
