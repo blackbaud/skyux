@@ -18,5 +18,5 @@ import { SkyFluidGridGutterSizeType, SkyFluidGridModule } from '@skyux/layout';
   imports: [SkyFluidGridModule],
 })
 export class LayoutFluidGridBasicExampleComponent {
-  protected readonly gutterSize: SkyFluidGridGutterSizeType | undefined;
+  protected readonly gutterSize: SkyFluidGridGutterSizeType = 'large';
 }
