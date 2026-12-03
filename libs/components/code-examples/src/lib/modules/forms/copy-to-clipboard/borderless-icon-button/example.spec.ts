@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyCopyToClipboardHarness } from '@skyux/forms/testing';
 
-import { FormsCopyToClipboardBesideValuesExample } from './example';
+import { FormsCopyToClipboardBorderlessIconButtonExample } from './example';
 
-describe('Copy to clipboard buttons beside values example', () => {
+describe('Copy to clipboard as a borderless icon button example', () => {
   async function setupTest(dataSkyId: string): Promise<{
     copyButtonHarness: SkyCopyToClipboardHarness;
   }> {
@@ -14,7 +14,7 @@ describe('Copy to clipboard buttons beside values example', () => {
     });
 
     const fixture = TestBed.createComponent(
-      FormsCopyToClipboardBesideValuesExample,
+      FormsCopyToClipboardBorderlessIconButtonExample,
     );
     const loader = TestbedHarnessEnvironment.loader(fixture);
 

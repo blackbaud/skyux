@@ -602,10 +602,10 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'FormsCopyToClipboardBesideValuesExample',
+    path: 'FormsCopyToClipboardBorderlessIconButtonExample',
     loadComponent: () =>
       import('@skyux/code-examples').then(
-        ({ FormsCopyToClipboardBesideValuesExample: c }) => c,
+        ({ FormsCopyToClipboardBorderlessIconButtonExample: c }) => c,
       ),
   },
   {
