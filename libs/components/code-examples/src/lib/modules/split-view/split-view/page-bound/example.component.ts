@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkySummaryActionBarModule } from '@skyux/action-bars';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyAlertModule } from '@skyux/indicators';
@@ -22,11 +17,6 @@ import { Subject } from 'rxjs';
 
 import { Record } from './record';
 
-interface DemoForm {
-  approvedAmount: FormControl<number>;
-  comments: FormControl<string>;
-}
-
 /**
  * @title Page bound split view in a page component with fit layout
  * @docsDemoHidden
@@ -35,9 +25,7 @@ interface DemoForm {
   selector: 'app-split-view-page-bound-example',
   templateUrl: './example.component.html',
   styleUrls: ['./example.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyAlertModule,
     SkyDescriptionListModule,
@@ -50,17 +38,7 @@ interface DemoForm {
   ],
 })
 export class SplitViewPageBoundExampleComponent {
-  protected set activeIndex(value: number) {
-    this.#_activeIndex = value;
-    this.activeRecord = this.items[this.#_activeIndex];
-    this.#loadFormGroup(this.activeRecord);
-  }
-
-  protected get activeIndex(): number {
-    return this.#_activeIndex;
-  }
-
-  protected items: Record[] = [
+  protected readonly items = signal<Record[]>([
     {
       id: 1,
       amount: 73.19,
@@ -142,35 +120,33 @@ export class SplitViewPageBoundExampleComponent {
       approvedAmount: 38.29,
       comments: '',
     },
-  ];
+  ]);
 
-  protected activeRecord: Record;
-  protected splitViewDemoForm: FormGroup<DemoForm>;
+  // Start with the first item selected.
+  protected readonly activeIndex = signal(0);
+  protected readonly activeRecord = computed(
+    () => this.items()[this.activeIndex()],
+  );
+
+  protected readonly splitViewDemoForm = new FormGroup({
+    approvedAmount: new FormControl(this.activeRecord().approvedAmount, {
+      nonNullable: true,
+    }),
+    comments: new FormControl(this.activeRecord().comments, {
+      nonNullable: true,
+    }),
+  });
+
   protected splitViewStream = new Subject<SkySplitViewMessage>();
-  protected unapprovedTransaction = true;
-
-  #_activeIndex = 0;
+  protected readonly unapprovedTransaction = computed(() =>
+    this.items().some((item) => item.amount !== item.approvedAmount),
+  );
 
   readonly #confirmSvc = inject(SkyConfirmService);
 
-  constructor() {
-    // Start with the first item selected.
-    this.activeIndex = 0;
-    this.activeRecord = this.items[this.activeIndex];
-
-    this.splitViewDemoForm = new FormGroup({
-      approvedAmount: new FormControl(this.activeRecord.approvedAmount, {
-        nonNullable: true,
-      }),
-      comments: new FormControl(this.activeRecord.comments, {
-        nonNullable: true,
-      }),
-    });
-  }
-
   protected onItemClick(index: number): void {
     // Prevent workspace from loading new data if the current workspace form is dirty.
-    if (this.splitViewDemoForm.dirty && index !== this.activeIndex) {
+    if (this.splitViewDemoForm.dirty && index !== this.activeIndex()) {
       this.#openConfirmModal(index);
     } else {
       this.#loadWorkspace(index);
@@ -186,17 +162,9 @@ export class SplitViewPageBoundExampleComponent {
     console.log('Denied clicked!');
   }
 
-  #loadFormGroup(record: Record): void {
-    this.splitViewDemoForm = new FormGroup({
-      approvedAmount: new FormControl(record.approvedAmount, {
-        nonNullable: true,
-      }),
-      comments: new FormControl(record.comments, { nonNullable: true }),
-    });
-  }
-
   #loadWorkspace(index: number): void {
-    this.activeIndex = index;
+    this.activeIndex.set(index);
+    this.splitViewDemoForm.reset(this.activeRecord());
     this.#setFocusInWorkspace();
   }
 
@@ -229,14 +197,20 @@ export class SplitViewPageBoundExampleComponent {
   }
 
   #saveForm(): void {
-    this.activeRecord.approvedAmount = parseFloat(
-      `${this.splitViewDemoForm.value.approvedAmount ?? 0}`,
+    const { approvedAmount, comments } = this.splitViewDemoForm.value;
+    const { id } = this.activeRecord();
+
+    this.items.update((items) =>
+      items.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              approvedAmount: parseFloat(`${approvedAmount ?? 0}`),
+              comments: comments ?? '',
+            }
+          : item,
+      ),
     );
-
-    this.activeRecord.comments = this.splitViewDemoForm.value.comments ?? '';
-
-    this.unapprovedTransaction =
-      this.items.findIndex((item) => item.amount !== item.approvedAmount) >= 0;
 
     this.splitViewDemoForm.reset(this.splitViewDemoForm.value);
   }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SkyFlyoutInstance, SkyFlyoutService } from '@skyux/flyout';
 import { SkyButton } from '@skyux/forms';
 
@@ -9,13 +9,12 @@ import { FlyoutComponent } from './flyout.component';
  */
 @Component({
   selector: 'app-flyout-custom-headers-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './example.component.html',
   imports: [SkyButton],
 })
 export class FlyoutCustomHeadersExampleComponent {
-  public recordNumber = 0;
-  public primaryActionCallback(): void {
+  protected readonly recordNumber = signal(0);
+  protected primaryActionCallback(): void {
     alert('Primary action clicked!');
   }
 
@@ -23,7 +22,7 @@ export class FlyoutCustomHeadersExampleComponent {
 
   readonly #flyoutSvc = inject(SkyFlyoutService);
 
-  public openFlyoutWithIterators(): void {
+  protected openFlyoutWithIterators(): void {
     this.#flyout = this.#flyoutSvc.open(FlyoutComponent, {
       ariaLabelledBy: 'flyout-title',
       showIterator: true,
@@ -33,7 +32,7 @@ export class FlyoutCustomHeadersExampleComponent {
 
     this.#flyout.iteratorNextButtonClick.subscribe(() => {
       alert('Next iterator button clicked!');
-      this.recordNumber += 1;
+      this.recordNumber.update((recordNumber) => recordNumber + 1);
       this.#flyout!.iteratorNextButtonDisabled = this.#nextButtonDisabled();
       this.#flyout!.iteratorPreviousButtonDisabled =
         this.#previousButtonDisabled();
@@ -41,7 +40,7 @@ export class FlyoutCustomHeadersExampleComponent {
 
     this.#flyout.iteratorPreviousButtonClick.subscribe(() => {
       alert('Previous iterator button clicked!');
-      this.recordNumber -= 1;
+      this.recordNumber.update((recordNumber) => recordNumber - 1);
       this.#flyout!.iteratorNextButtonDisabled = this.#nextButtonDisabled();
       this.#flyout!.iteratorPreviousButtonDisabled =
         this.#previousButtonDisabled();
@@ -52,7 +51,7 @@ export class FlyoutCustomHeadersExampleComponent {
     });
   }
 
-  public openFlyoutWithPrimaryAction(): void {
+  protected openFlyoutWithPrimaryAction(): void {
     this.#flyout = this.#flyoutSvc.open(FlyoutComponent, {
       ariaLabelledBy: 'flyout-title',
       primaryAction: {
@@ -64,7 +63,7 @@ export class FlyoutCustomHeadersExampleComponent {
     });
   }
 
-  public openFlyoutWithRoutePermalink(): void {
+  protected openFlyoutWithRoutePermalink(): void {
     this.#flyout = this.#flyoutSvc.open(FlyoutComponent, {
       ariaLabelledBy: 'flyout-title',
       permalink: {
@@ -86,7 +85,7 @@ export class FlyoutCustomHeadersExampleComponent {
     });
   }
 
-  public openFlyoutWithUrlPermalink(): void {
+  protected openFlyoutWithUrlPermalink(): void {
     this.#flyout = this.#flyoutSvc.open(FlyoutComponent, {
       ariaLabelledBy: 'flyout-title',
       permalink: {
@@ -101,10 +100,10 @@ export class FlyoutCustomHeadersExampleComponent {
   }
 
   #nextButtonDisabled(): boolean {
-    return this.recordNumber >= 3;
+    return this.recordNumber() >= 3;
   }
 
   #previousButtonDisabled(): boolean {
-    return this.recordNumber <= 0;
+    return this.recordNumber() <= 0;
   }
 }
