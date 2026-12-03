@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  inject,
-} from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyModalInstance, SkyModalService } from '@skyux/modals';
 
@@ -14,7 +9,6 @@ import { ModalComponent } from './modal.component';
  */
 @Component({
   selector: 'app-modals-modal-basic-with-controller-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton],
   template: `<sky-button
     ariaHasPopup="dialog"
@@ -22,17 +16,19 @@ import { ModalComponent } from './modal.component';
     (buttonClick)="openModal()"
   />`,
 })
-export class ModalsModalBasicWithBannerExampleComponent implements OnDestroy {
+export class ModalsModalBasicWithBannerExampleComponent {
   readonly #instances: SkyModalInstance[] = [];
   readonly #modalSvc = inject(SkyModalService);
 
-  public ngOnDestroy(): void {
-    this.#instances.forEach((i) => {
-      i.close();
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.#instances.forEach((i) => {
+        i.close();
+      });
     });
   }
 
-  public openModal(): void {
+  protected openModal(): void {
     const instance = this.#modalSvc.open(ModalComponent);
 
     this.#instances.push(instance);

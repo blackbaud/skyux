@@ -1,4 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SkyButtonHarness } from '@skyux/forms/testing';
 import {
   SkyModalTestingController,
   SkyModalTestingModule,
@@ -29,11 +31,14 @@ describe('Modal example using testing controller', () => {
     });
   });
 
-  it('should expect a modal to be open, close it, and expect none', () => {
+  it('should expect a modal to be open, close it, and expect none', async () => {
     const { fixture, modalController } = setupTest();
 
-    fixture.componentInstance.openModal();
-    fixture.detectChanges();
+    const openButton =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        SkyButtonHarness,
+      );
+    await openButton.click();
 
     modalController.expectCount(1);
     modalController.expectOpen(ModalComponent);

@@ -1,5 +1,9 @@
 import { ModalDemoData } from './data';
 
 export class ModalDemoContext {
-  constructor(public data: ModalDemoData) {}
+  public readonly data: ModalDemoData;
+
+  constructor(data: ModalDemoData) {
+    this.data = data;
+  }
 }

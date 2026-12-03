@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  inject,
-} from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { SkyHelpService } from '@skyux/core';
 import { SkyButton } from '@skyux/forms';
 import {
@@ -21,7 +16,6 @@ import { ModalComponent } from './modal.component';
  */
 @Component({
   selector: 'app-modals-modal-basic-with-controller-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton],
   template: `<sky-button
     ariaHasPopup="dialog"
@@ -29,21 +23,23 @@ import { ModalComponent } from './modal.component';
     (buttonClick)="openModal()"
   />`,
 })
-export class ModalsModalBasicWithControllerExampleComponent implements OnDestroy {
+export class ModalsModalBasicWithControllerExampleComponent {
   public hasErrors = false;
 
-  protected errors: SkyModalError[] = [];
+  protected readonly errors = signal<SkyModalError[]>([]);
 
   readonly #instances: SkyModalInstance[] = [];
   readonly #modalSvc = inject(SkyModalService);
 
-  public ngOnDestroy(): void {
-    this.#instances.forEach((i) => {
-      i.close();
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.#instances.forEach((i) => {
+        i.close();
+      });
     });
   }
 
-  public openModal(): void {
+  protected openModal(): void {
     const instance = this.#modalSvc.open(ModalComponent, {
       providers: [
         {
@@ -62,11 +58,11 @@ export class ModalsModalBasicWithControllerExampleComponent implements OnDestroy
 
     instance.beforeClose.subscribe((handler) => {
       if (this.hasErrors && handler.closeArgs.reason !== 'cancel') {
-        this.errors = [
+        this.errors.set([
           {
             message: 'Something bad happened.',
           },
-        ];
+        ]);
       } else {
         handler.closeModal();
       }
