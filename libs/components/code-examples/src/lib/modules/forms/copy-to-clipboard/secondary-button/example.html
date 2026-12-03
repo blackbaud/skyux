@@ -1,8 +1,8 @@
 <p>
-  <span>{{ eventUrl }}</span>
+  <span #eventLink>{{ eventUrl }}</span>
   <sky-copy-to-clipboard
     class="sky-theme-margin-left-s"
     data-sky-id="copy-event-link"
-    [copyText]="eventUrl"
+    [copyTarget]="eventLink"
   />
 </p>

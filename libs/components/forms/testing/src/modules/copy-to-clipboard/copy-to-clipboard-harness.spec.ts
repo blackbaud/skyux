@@ -9,14 +9,16 @@ import { SkyCopyToClipboardHarness } from './copy-to-clipboard-harness';
 @Component({
   imports: [SkyCopyToClipboard],
   template: `
+    <span #eventLink>https://www.example.com/events/annual-gala</span>
     <sky-copy-to-clipboard
-      copyText="https://www.example.com/events/annual-gala"
       data-sky-id="test-copy-button"
       labelText="Copy URL"
+      [copyTarget]="eventLink"
     />
+    <span #confirmationCode>GALA-2026-0412</span>
     <sky-copy-to-clipboard
-      copyText="GALA-2026-0412"
       data-sky-id="other-copy-button"
+      [copyTarget]="confirmationCode"
     />
   `,
 })

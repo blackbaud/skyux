@@ -50,9 +50,12 @@ export class SkyCopyToClipboard {
   public readonly buttonStyle = input<'default' | 'icon-borderless'>('default');
 
   /**
-   * The text to copy to the clipboard.
+   * The element that contains the content to copy. For an `input` or `textarea`
+   * element, its current value is copied; for any other element, its text
+   * content is copied without leading or trailing whitespace. The content is
+   * read when the button is clicked.
    */
-  public readonly copyText = input.required<string>();
+  public readonly copyTarget = input.required<HTMLElement>();
 
   /**
    * The button's label. It's visible when `buttonStyle` is `default` and is
@@ -125,7 +128,7 @@ export class SkyCopyToClipboard {
   async #tryWriteToClipboard(): Promise<boolean> {
     try {
       await this.#windowRef.nativeWindow.navigator.clipboard.writeText(
-        this.copyText(),
+        getContentToCopy(this.copyTarget()),
       );
 
       return true;
@@ -202,4 +205,17 @@ export class SkyCopyToClipboard {
 
     return `${failure} ${hint}`;
   }
+}
+
+function getContentToCopy(target: HTMLElement): string {
+  if (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement
+  ) {
+    return target.value;
+  }
+
+  // An element's text content is never null; only documents and document
+  // types return null.
+  return (target.textContent as string).trim();
 }

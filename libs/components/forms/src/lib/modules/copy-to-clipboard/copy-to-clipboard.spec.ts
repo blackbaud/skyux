@@ -86,7 +86,10 @@ describe('Copy to clipboard', () => {
 
   it('should show a secondary button by default', () => {
     const defaultFixture = TestBed.createComponent(SkyCopyToClipboard);
-    defaultFixture.componentRef.setInput('copyText', 'GALA-2026-0412');
+    defaultFixture.componentRef.setInput(
+      'copyTarget',
+      document.createElement('span'),
+    );
     defaultFixture.detectChanges();
 
     const button: HTMLButtonElement =
@@ -150,7 +153,47 @@ describe('Copy to clipboard', () => {
     expect(getButtonHost().hasAttribute('aria-controls')).toBeFalse();
   });
 
-  it('should copy the text and show a success message', fakeAsync(() => {
+  it('should copy the current value of an input target', fakeAsync(() => {
+    const writeTextSpy = spyOn(
+      navigator.clipboard,
+      'writeText',
+    ).and.resolveTo();
+    fixture.componentInstance.target.set('input');
+    fixture.detectChanges();
+
+    const input: HTMLInputElement =
+      fixture.nativeElement.querySelector('input');
+    input.value = 'https://www.example.com/events/edited';
+
+    clickButton();
+
+    expect(writeTextSpy).toHaveBeenCalledOnceWith(
+      'https://www.example.com/events/edited',
+    );
+
+    flush();
+  }));
+
+  it('should copy the current value of a textarea target', fakeAsync(() => {
+    const writeTextSpy = spyOn(
+      navigator.clipboard,
+      'writeText',
+    ).and.resolveTo();
+    fixture.componentInstance.target.set('textarea');
+    fixture.detectChanges();
+
+    const textarea: HTMLTextAreaElement =
+      fixture.nativeElement.querySelector('textarea');
+    textarea.value = '  Doors open at 6 PM.\n';
+
+    clickButton();
+
+    expect(writeTextSpy).toHaveBeenCalledOnceWith('  Doors open at 6 PM.\n');
+
+    flush();
+  }));
+
+  it('should copy the target text without surrounding whitespace and show a success message', fakeAsync(() => {
     const writeTextSpy = spyOn(
       navigator.clipboard,
       'writeText',
@@ -282,7 +325,7 @@ describe('Copy to clipboard', () => {
     fixture.detectChanges();
 
     clickButton();
-    fixture.componentInstance.copyText.set('GALA-2026-0412');
+    fixture.componentInstance.text.set('GALA-2026-0412');
     fixture.detectChanges();
     clickButton();
     detectChangesFakeAsync();
