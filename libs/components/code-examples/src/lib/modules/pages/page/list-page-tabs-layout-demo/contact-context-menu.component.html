@@ -1,15 +1,15 @@
 <sky-dropdown
   buttonType="context-menu"
-  [label]="'context menu for ' + contactName"
+  [label]="'context menu for ' + contactName()"
 >
   <sky-dropdown-menu>
     <sky-dropdown-item>
-      <button type="button" [attr.aria-label]="'Edit ' + contactName">
+      <button type="button" [attr.aria-label]="'Edit ' + contactName()">
         Edit
       </button>
     </sky-dropdown-item>
     <sky-dropdown-item>
-      <button type="button" [attr.aria-label]="'Delete ' + contactName">
+      <button type="button" [attr.aria-label]="'Delete ' + contactName()">
         Delete
       </button>
     </sky-dropdown-item>
