@@ -7,6 +7,7 @@ import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
   imports: [SkyButton, SkyIconModule, SkyModalModule],
   template: `
     <sky-modal
+      data-sky-id="modal-with-banner-example"
       headingHidden
       headingText="New feature: Modal with banner support"
     >
@@ -25,6 +26,7 @@ import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
       <sky-modal-footer>
         <sky-button
           buttonStyle="primary"
+          data-sky-id="modal-close-button"
           labelText="Close"
           (buttonClick)="closeForm()"
         />
