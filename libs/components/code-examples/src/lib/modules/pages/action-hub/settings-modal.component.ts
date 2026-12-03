@@ -1,11 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { SkyColorpickerModule } from '@skyux/colorpicker';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
@@ -15,9 +9,7 @@ import { MODAL_TITLE } from './modal-title-token';
 @Component({
   selector: 'app-settings-modal',
   templateUrl: './settings-modal.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyButton,
     SkyColorpickerModule,
@@ -26,24 +18,19 @@ import { MODAL_TITLE } from './modal-title-token';
   ],
 })
 export class SettingsModalComponent {
-  protected formGroup: FormGroup;
-  protected fields: string[] = [];
-
   protected readonly modalInstance = inject(SkyModalInstance);
   protected readonly title = inject(MODAL_TITLE);
   readonly #formBuilder = inject(FormBuilder);
 
+  protected readonly fields = [1, 2, 3, 4, 5].map((i) => `${this.title} ${i}`);
+
+  protected readonly formGroup = this.#formBuilder.group(
+    Object.fromEntries(
+      this.fields.map((field) => [field, this.#formBuilder.control('')]),
+    ),
+  );
+
   constructor() {
-    const controls: Record<string, AbstractControl> = {};
-
-    for (let i = 1; i <= 5; i++) {
-      const field = `${this.title} ${i}`;
-      this.fields.push(field);
-      controls[field] = this.#formBuilder.control('');
-    }
-
-    this.formGroup = this.#formBuilder.group(controls);
-
     this.modalInstance.closed.subscribe((args) => {
       if (args.reason === 'save') {
         console.log(this.formGroup.value);

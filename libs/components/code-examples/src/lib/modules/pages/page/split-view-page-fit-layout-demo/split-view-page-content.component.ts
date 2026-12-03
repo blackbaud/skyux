@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { SkySummaryActionBarModule } from '@skyux/action-bars';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyDescriptionListModule } from '@skyux/layout';
@@ -26,9 +26,7 @@ interface WorkspaceItem {
 @Component({
   selector: 'app-split-view-page-content',
   templateUrl: './split-view-page-content.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyDescriptionListModule,
     SkyInputBoxModule,
@@ -38,16 +36,6 @@ interface WorkspaceItem {
   ],
 })
 export class SplitViewPageContentComponent {
-  protected set activeIndex(value: number) {
-    this.#_activeIndex = value;
-    this.activeRecord = this.items[this.#_activeIndex];
-    this.#loadFormGroup(this.activeRecord);
-  }
-
-  protected get activeIndex(): number {
-    return this.#_activeIndex;
-  }
-
   protected items: WorkspaceItem[] = [
     {
       id: 1,
@@ -132,22 +120,23 @@ export class SplitViewPageContentComponent {
     },
   ];
 
-  protected activeRecord = this.items[0];
+  protected readonly activeIndex = signal(0);
+  protected readonly activeRecord = computed(
+    () => this.items[this.activeIndex()],
+  );
   protected listWidth: number | undefined;
   protected splitViewStream = new Subject<SkySplitViewMessage>();
 
-  protected splitViewDemoForm = inject(FormBuilder).group({
-    approvedAmount: [this.activeRecord.approvedAmount],
-    comments: [this.activeRecord.comments],
+  protected readonly splitViewDemoForm = inject(FormBuilder).group({
+    approvedAmount: [this.activeRecord().approvedAmount],
+    comments: [this.activeRecord().comments],
   });
-
-  #_activeIndex = 0;
 
   #confirmSvc = inject(SkyConfirmService);
 
   protected onItemClick(index: number): void {
     // Prevent workspace from loading new data if the current workspace form is dirty.
-    if (this.splitViewDemoForm.dirty && index !== this.activeIndex) {
+    if (this.splitViewDemoForm.dirty && index !== this.activeIndex()) {
       this.#openConfirmModal(index);
     } else {
       this.#loadWorkspace(index);
@@ -171,7 +160,8 @@ export class SplitViewPageContentComponent {
   }
 
   #loadWorkspace(index: number): void {
-    this.activeIndex = index;
+    this.activeIndex.set(index);
+    this.#loadFormGroup(this.activeRecord());
     this.#setFocusInWorkspace();
   }
 
@@ -204,10 +194,7 @@ export class SplitViewPageContentComponent {
   }
 
   #saveForm(): void {
-    this.activeRecord = Object.assign(
-      this.activeRecord,
-      this.splitViewDemoForm.value,
-    );
+    Object.assign(this.activeRecord(), this.splitViewDemoForm.value);
 
     this.splitViewDemoForm.markAsPristine();
   }
