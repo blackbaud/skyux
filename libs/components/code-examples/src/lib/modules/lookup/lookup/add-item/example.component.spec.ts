@@ -29,6 +29,16 @@ describe('Lookup asynchronous search example', () => {
     return { lookupHarness, fixture };
   }
 
+  function getFormModel(
+    fixture: ComponentFixture<LookupAddItemExampleComponent>,
+  ): unknown {
+    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
+      'pre',
+    )?.textContent;
+
+    return JSON.parse(formModel ?? '');
+  }
+
   beforeEach(() => {
     // Create a mock search service. In a real-world application, the search
     // service would make a web request which should be avoided in unit tests.
@@ -86,12 +96,12 @@ describe('Lookup asynchronous search example', () => {
       text: 'Bernard',
     });
 
-    expect(fixture.componentInstance.favoritesForm.value.favoriteNames).toEqual(
-      [
+    expect(getFormModel(fixture)).toEqual({
+      favoriteNames: [
         { id: '16', name: 'Shirley' },
         { id: '21', name: 'Bernard' },
       ],
-    );
+    });
   });
 
   it('should respect the selection descriptor', async () => {

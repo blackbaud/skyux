@@ -27,6 +27,16 @@ describe('Lookup multi-select example', () => {
     return { lookupHarness, fixture };
   }
 
+  function getFormModel(
+    fixture: ComponentFixture<LookupMultiSelectExampleComponent>,
+  ): unknown {
+    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
+      'pre',
+    )?.textContent;
+
+    return JSON.parse(formModel ?? '');
+  }
+
   beforeEach(() => {
     // Create a mock search service. In a real-world application, the search
     // service would make a web request which should be avoided in unit tests.
@@ -74,9 +84,9 @@ describe('Lookup multi-select example', () => {
       text: 'Bernard',
     });
 
-    expect(fixture.componentInstance.favoritesForm.value.favoriteNames).toEqual(
-      [{ name: 'Shirley' }, { name: 'Bernard' }],
-    );
+    expect(getFormModel(fixture)).toEqual({
+      favoriteNames: [{ name: 'Shirley' }, { name: 'Bernard' }],
+    });
   });
 
   it('should respect the selection descriptor', async () => {

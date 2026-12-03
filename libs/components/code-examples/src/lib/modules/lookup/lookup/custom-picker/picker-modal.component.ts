@@ -1,11 +1,6 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import {
-  FormArray,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import {
   SkyButton,
   SkyCheckboxModule,
@@ -16,7 +11,7 @@ import { SkyWaitModule } from '@skyux/indicators';
 import { SkyLookupShowMoreCustomPickerContext } from '@skyux/lookup';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
 
-import { take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 import { DemoService } from './example.service';
 import { Person } from './person';
@@ -36,47 +31,42 @@ import { Person } from './person';
   ],
 })
 export class PickerModalComponent {
-  protected peopleForm?: FormGroup<{
-    people: FormArray<FormControl<boolean>>;
-  }>;
-
-  protected people: Person[] = [];
-
   protected readonly context = inject(SkyLookupShowMoreCustomPickerContext);
-  readonly #changeDetector = inject(ChangeDetectorRef);
   readonly #formBuilder = inject(FormBuilder);
   readonly #modalInstance = inject(SkyModalInstance);
   readonly #svc = inject(DemoService);
 
-  constructor() {
-    // This list of people will be rendered as selection boxes.
-    this.#svc
-      .search('')
-      .pipe(take(1))
-      .subscribe((results) => {
-        this.people = results.people;
+  // This list of people will be rendered as selection boxes.
+  protected readonly people = toSignal(
+    this.#svc.search('').pipe(map((results) => results.people)),
+  );
 
-        // Create a control for each selection box.
-        this.peopleForm = this.#formBuilder.group({
-          people: this.#formBuilder.array(
-            this.people.map((item: Person) =>
-              this.#formBuilder.control(
-                (this.context.initialValue as Person[]).findIndex(
-                  (initialItem) => initialItem.name === item.name,
-                ) >= 0,
-                { nonNullable: true },
-              ),
-            ),
+  // Create a control for each selection box once the people are loaded.
+  protected readonly peopleForm = computed(() => {
+    const people = this.people();
+
+    if (!people) {
+      return undefined;
+    }
+
+    return this.#formBuilder.group({
+      people: this.#formBuilder.array(
+        people.map((item: Person) =>
+          this.#formBuilder.control(
+            (this.context.initialValue as Person[]).findIndex(
+              (initialItem) => initialItem.name === item.name,
+            ) >= 0,
+            { nonNullable: true },
           ),
-        });
-        this.#changeDetector.markForCheck();
-      });
-  }
+        ),
+      ),
+    });
+  });
 
   protected save(): void {
     // Return a list of selected people to the lookup component.
-    const selectedPeople = this.people.filter(
-      (_, index) => this.peopleForm?.value.people?.[index],
+    const selectedPeople = (this.people() ?? []).filter(
+      (_, index) => this.peopleForm()?.value.people?.[index],
     );
 
     this.#modalInstance.save(selectedPeople);

@@ -30,6 +30,16 @@ describe('Lookup result templates example', () => {
     return { lookupHarness, fixture };
   }
 
+  function getFormModel(
+    fixture: ComponentFixture<LookupResultTemplatesExampleComponent>,
+  ): unknown {
+    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
+      'pre',
+    )?.textContent;
+
+    return JSON.parse(formModel ?? '');
+  }
+
   beforeEach(() => {
     // Create a mock search service. In a real-world application, the search
     // service would make a web request which should be avoided in unit tests.
@@ -135,12 +145,12 @@ describe('Lookup result templates example', () => {
     const firstResultHarness = allResultHarnesses[0];
     await firstResultHarness.select();
 
-    expect(
-      fixture.componentInstance.favoritesForm.controls.favoriteNames.value,
-    ).toEqual([
-      { name: 'Shirley', formal: 'Ms. Bennett' },
-      { name: 'Abed', formal: 'Mr. Nadir' },
-    ]);
+    expect(getFormModel(fixture)).toEqual({
+      favoriteNames: [
+        { name: 'Shirley', formal: 'Ms. Bennett' },
+        { name: 'Abed', formal: 'Mr. Nadir' },
+      ],
+    });
   });
 
   it('should respect the selection descriptor', async () => {

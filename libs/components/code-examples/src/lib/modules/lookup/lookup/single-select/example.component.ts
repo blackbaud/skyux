@@ -1,11 +1,10 @@
 import { JsonPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
   FormControl,
-  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -18,7 +17,7 @@ import {
   SkyLookupShowMoreConfig,
 } from '@skyux/lookup';
 
-import { map } from 'rxjs/operators';
+import { map, startWith } from 'rxjs/operators';
 
 import { DemoService } from './example.service';
 import { Person } from './person';
@@ -39,21 +38,8 @@ import { Person } from './person';
   ],
 })
 export class LookupSingleSelectExampleComponent {
-  public favoritesForm: FormGroup<{
-    favoriteName: FormControl<Person[] | null>;
-  }>;
-
-  public showMoreConfig: SkyLookupShowMoreConfig = {
-    nativePickerConfig: {
-      selectionDescriptor: 'names',
-    },
-  };
-
-  readonly #svc = inject(DemoService);
-  readonly #waitSvc = inject(SkyWaitService);
-
-  constructor() {
-    const name = new FormControl<Person[]>([{ name: 'Shirley' }], {
+  protected readonly favoritesForm = inject(FormBuilder).group({
+    favoriteName: new FormControl<Person[]>([{ name: 'Shirley' }], {
       validators: [
         (control: AbstractControl<Person[] | null>): ValidationErrors => {
           if (
@@ -65,12 +51,34 @@ export class LookupSingleSelectExampleComponent {
           return {};
         },
       ],
-    });
+    }),
+  });
 
-    this.favoritesForm = inject(FormBuilder).group({
-      favoriteName: name,
-    });
+  // In single select mode, the lookup updates its value after an item is added
+  // without marking the view for check, so read form state through signals.
+  protected readonly formValue = toSignal(
+    this.favoritesForm.valueChanges.pipe(startWith(this.favoritesForm.value)),
+    { requireSync: true },
+  );
 
+  protected readonly hasLetterEError = toSignal(
+    this.favoritesForm.statusChanges.pipe(
+      startWith(this.favoritesForm.status),
+      map(() => this.favoritesForm.controls.favoriteName.hasError('letterE')),
+    ),
+    { requireSync: true },
+  );
+
+  protected readonly showMoreConfig: SkyLookupShowMoreConfig = {
+    nativePickerConfig: {
+      selectionDescriptor: 'names',
+    },
+  };
+
+  readonly #svc = inject(DemoService);
+  readonly #waitSvc = inject(SkyWaitService);
+
+  constructor() {
     // If you need to execute some logic after the lookup values change,
     // subscribe to Angular's built-in value changes observable.
     this.favoritesForm.valueChanges

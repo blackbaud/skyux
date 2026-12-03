@@ -21,7 +21,7 @@
       (searchAsync)="searchAsync($event)"
       (addClick)="addClick($event)"
     />
-    @if (favoritesForm.controls.favoriteName.errors?.['letterE']) {
+    @if (hasLetterEError()) {
       <sky-form-error
         errorName="letterE"
         errorText="Please only choose a name that contain the letter E"
@@ -32,7 +32,7 @@
     class="sky-theme-border-container-default sky-theme-border-radius-s sky-theme-padding-inset-balanced-m sky-theme-margin-bottom-l"
   >
     <strong>Form model:</strong>
-    <pre>{{ favoritesForm.value | json }}</pre>
+    <pre>{{ formValue() | json }}</pre>
   </div>
   <sky-button buttonType="submit" labelText="Submit" />
 </form>

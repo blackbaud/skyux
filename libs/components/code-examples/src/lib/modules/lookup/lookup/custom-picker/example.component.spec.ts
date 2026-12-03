@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyLookupHarness } from '@skyux/lookup/testing';
 
-import { of } from 'rxjs';
+import { delay, of } from 'rxjs';
 
 import { LookupCustomPickerExampleComponent } from './example.component';
 import { DemoService } from './example.service';
@@ -112,6 +112,16 @@ describe('Lookup custom picker example', () => {
     return { lookupHarness, fixture };
   }
 
+  function getFormModel(
+    fixture: ComponentFixture<LookupCustomPickerExampleComponent>,
+  ): unknown {
+    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
+      'pre',
+    )?.textContent;
+
+    return JSON.parse(formModel ?? '');
+  }
+
   beforeEach(() => {
     // Create a mock search service. In a real-world application, the search
     // service would make a web request which should be avoided in unit tests.
@@ -161,23 +171,24 @@ describe('Lookup custom picker example', () => {
       await firstResultHarness.select();
     }
 
-    expect(fixture.componentInstance.favoritesForm.value.favoriteNames).toEqual(
-      [
+    expect(getFormModel(fixture)).toEqual({
+      favoriteNames: [
         { name: 'Shirley', formal: 'Ms. Bennett' },
         { name: 'Abed', formal: 'Mr. Nadir' },
       ],
-    );
+    });
   });
 
   it('should use a custom picker', async () => {
     const { lookupHarness, fixture } = await setupTest();
 
+    // Respond asynchronously, like a web request.
     mockSvc.search.and.callFake(() =>
       of({
         hasMore: false,
         people: people,
         totalCount: 20,
-      }),
+      }).pipe(delay(10)),
     );
 
     // Show the custom picker.
@@ -194,11 +205,11 @@ describe('Lookup custom picker example', () => {
 
     await customPickerHarness.save();
 
-    expect(fixture.componentInstance.favoritesForm.value.favoriteNames).toEqual(
-      [
+    expect(getFormModel(fixture)).toEqual({
+      favoriteNames: [
         { name: 'Ben', formal: 'Mr. Chang' },
         { name: 'Garrett', formal: 'Mr. Lambert' },
       ],
-    );
+    });
   });
 });

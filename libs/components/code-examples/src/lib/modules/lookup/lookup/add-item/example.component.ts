@@ -1,12 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyIdModule } from '@skyux/core';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyWaitService } from '@skyux/indicators';
@@ -40,11 +35,11 @@ import { Person } from './person';
   ],
 })
 export class LookupAddItemExampleComponent {
-  public favoritesForm: FormGroup<{
-    favoriteNames: FormControl<Person[] | null>;
-  }>;
+  protected readonly favoritesForm = inject(FormBuilder).group({
+    favoriteNames: new FormControl<Person[]>([{ id: '16', name: 'Shirley' }]),
+  });
 
-  public showMoreConfig: SkyLookupShowMoreConfig = {
+  protected readonly showMoreConfig: SkyLookupShowMoreConfig = {
     nativePickerConfig: {
       selectionDescriptor: 'names',
     },
@@ -56,12 +51,6 @@ export class LookupAddItemExampleComponent {
   readonly #waitSvc = inject(SkyWaitService);
 
   constructor() {
-    const names = new FormControl<Person[]>([{ id: '16', name: 'Shirley' }]);
-
-    this.favoritesForm = inject(FormBuilder).group({
-      favoriteNames: names,
-    });
-
     // If you need to execute some logic after the lookup values change,
     // subscribe to Angular's built-in value changes observable.
     this.favoritesForm.valueChanges
@@ -71,11 +60,11 @@ export class LookupAddItemExampleComponent {
       });
   }
 
-  public onSubmit(): void {
+  protected onSubmit(): void {
     alert('Form submitted with: ' + JSON.stringify(this.favoritesForm.value));
   }
 
-  public searchAsync(args: SkyAutocompleteSearchAsyncArgs): void {
+  protected searchAsync(args: SkyAutocompleteSearchAsyncArgs): void {
     // In a real-world application the search service might return an Observable
     // created by calling HttpClient.get(). Assigning that Observable to the result
     // allows the lookup component to cancel the web request if it does not complete
@@ -89,7 +78,7 @@ export class LookupAddItemExampleComponent {
     );
   }
 
-  public addClick(args: SkyLookupAddClickEventArgs): void {
+  protected addClick(args: SkyLookupAddClickEventArgs): void {
     const modal = this.#modalSvc.open(AddItemModalComponent);
 
     modal.closed
