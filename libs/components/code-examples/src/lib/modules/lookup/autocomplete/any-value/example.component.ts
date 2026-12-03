@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyAutocompleteModule,
@@ -22,13 +17,7 @@ import { LookupAutocompleteAnyValueExampleService } from './example.service';
 @Component({
   selector: 'app-lookup-autocomplete-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyAutocompleteModule,
-    SkyInputBoxModule,
-  ],
+  imports: [ReactiveFormsModule, SkyAutocompleteModule, SkyInputBoxModule],
 })
 export class LookupAutocompleteAnyValueExampleComponent {
   readonly #svc = inject(LookupAutocompleteAnyValueExampleService);
@@ -37,7 +26,7 @@ export class LookupAutocompleteAnyValueExampleComponent {
     undefined,
   );
 
-  public readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = inject(FormBuilder).group({
     favoriteColor: this.favoriteColor,
   });
 

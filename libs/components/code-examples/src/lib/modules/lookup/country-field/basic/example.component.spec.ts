@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyCountryFieldHarness } from '@skyux/lookup/testing';
 
@@ -8,23 +8,22 @@ import { LookupCountryFieldBasicExampleComponent } from './example.component';
 describe('Basic country field example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
     harness: SkyCountryFieldHarness;
-    fixture: ComponentFixture<LookupCountryFieldBasicExampleComponent>;
+    inputBoxHarness: SkyInputBoxHarness;
   }> {
     const fixture = TestBed.createComponent(
       LookupCountryFieldBasicExampleComponent,
     );
     const loader = TestbedHarnessEnvironment.loader(fixture);
 
-    const harness = await (
-      await loader.getHarness(
-        SkyInputBoxHarness.with({ dataSkyId: options.dataSkyId }),
-      )
-    ).queryHarness(SkyCountryFieldHarness);
+    const inputBoxHarness = await loader.getHarness(
+      SkyInputBoxHarness.with({ dataSkyId: options.dataSkyId }),
+    );
+    const harness = await inputBoxHarness.queryHarness(SkyCountryFieldHarness);
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { harness, fixture };
+    return { harness, inputBoxHarness };
   }
 
   beforeEach(() => {
@@ -34,9 +33,11 @@ describe('Basic country field example', () => {
   });
 
   it('should set up country field input', async () => {
-    const { harness, fixture } = await setupTest({
+    const { harness } = await setupTest({
       dataSkyId: 'country-field',
     });
+
+    await expectAsync(harness.getValue()).toBeResolvedTo('Australia');
 
     await harness.focus();
     await harness.enterText('ger');
@@ -52,7 +53,21 @@ describe('Basic country field example', () => {
     await expectAsync(searchResults[1].getText()).toBeResolvedTo('Canada');
 
     await searchResults[1].select();
-    const value = fixture.componentInstance.countryForm.get('country')?.value;
-    expect(value?.name).toBe('Canada');
+
+    await expectAsync(harness.getValue()).toBeResolvedTo('Canada');
+  });
+
+  it('should show an error when an unavailable country is selected', async () => {
+    const { harness, inputBoxHarness } = await setupTest({
+      dataSkyId: 'country-field',
+    });
+
+    await harness.focus();
+    await harness.enterText('mex');
+    await harness.selectSearchResult({ text: 'Mexico' });
+
+    await expectAsync(
+      inputBoxHarness.hasCustomFormError('invalidCountry'),
+    ).toBeResolvedTo(true);
   });
 });

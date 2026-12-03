@@ -52,8 +52,12 @@ describe('Basic autocomplete example', () => {
     await expectAsync(searchResults[0].getText()).toBeResolvedTo('Blue');
 
     await searchResults[0].select();
-    const value =
-      fixture.componentInstance.formGroup.get('favoriteColor')?.value;
-    expect(value?.name).toBe('Blue');
+
+    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
+      'pre',
+    )?.textContent;
+    expect(JSON.parse(formModel ?? '')).toEqual({
+      favoriteColor: { name: 'Blue' },
+    });
   });
 });
