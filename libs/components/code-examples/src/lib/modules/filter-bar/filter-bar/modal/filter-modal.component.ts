@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import {
   SkyFilterItemModal,
   SkyFilterItemModalInstance,
@@ -16,19 +11,17 @@ import { SkyModalModule } from '@skyux/modals';
   selector: 'app-filter-modal',
   templateUrl: './filter-modal.component.html',
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyButton,
     SkyInputBoxModule,
     SkyModalModule,
     SkyRadioModule,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterModalComponent implements SkyFilterItemModal {
   public readonly modalInstance = inject(SkyFilterItemModalInstance);
   readonly #context = this.modalInstance.context;
-  readonly #formBuilder: FormBuilder = inject(FormBuilder);
+  readonly #formBuilder = inject(FormBuilder);
   protected headingText = this.#context.filterLabelText;
   protected options = [
     { value: null, displayValue: 'All' },
@@ -37,7 +30,7 @@ export class FilterModalComponent implements SkyFilterItemModal {
   ];
   protected selectedValue = this.#context.filterValue;
 
-  protected formGroup: FormGroup = this.#formBuilder.group({
+  protected readonly formGroup = this.#formBuilder.group({
     selectedOption: this.#formBuilder.control(
       this.selectedValue?.value ?? null,
     ),
