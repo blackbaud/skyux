@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SkyIdModule } from '@skyux/core';
 import { SkyCheckboxModule, SkyInputBoxModule } from '@skyux/forms';
@@ -22,7 +22,6 @@ interface Fruit {
 @Component({
   selector: 'app-lists-filter-inline-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     SkyCheckboxModule,
@@ -34,11 +33,8 @@ interface Fruit {
   ],
 })
 export class ListsFilterInlineExampleComponent {
-  protected appliedFilters: Filter[] = [];
-  protected filteredItems: Fruit[];
-  protected filtersActive = false;
-  protected fruitType = 'any';
-  protected hideOrange = false;
+  protected readonly fruitType = signal('any');
+  protected readonly hideOrange = signal(false);
 
   protected items: Fruit[] = [
     {
@@ -68,45 +64,45 @@ export class ListsFilterInlineExampleComponent {
     },
   ];
 
-  protected showInlineFilters = false;
+  protected readonly showInlineFilters = signal(false);
 
-  constructor() {
-    this.filteredItems = this.items.slice();
-  }
+  readonly #appliedFilters = computed(() => {
+    const appliedFilters: Filter[] = [];
 
-  protected filterButtonClicked(): void {
-    this.showInlineFilters = !this.showInlineFilters;
-  }
-
-  protected fruitTypeChange(newValue: string): void {
-    this.fruitType = newValue;
-    this.#setFilterActiveState();
-  }
-
-  protected hideOrangeChange(newValue: boolean): void {
-    this.hideOrange = newValue;
-    this.#setFilterActiveState();
-  }
-
-  #setFilterActiveState(): void {
-    this.appliedFilters = [];
-
-    if (this.fruitType !== 'any') {
-      this.appliedFilters.push({
+    if (this.fruitType() !== 'any') {
+      appliedFilters.push({
         name: 'fruitType',
-        value: this.fruitType,
+        value: this.fruitType(),
       });
     }
 
-    if (this.hideOrange) {
-      this.appliedFilters.push({
+    if (this.hideOrange()) {
+      appliedFilters.push({
         name: 'hideOrange',
         value: true,
       });
     }
 
-    this.filtersActive = this.appliedFilters.length > 0;
-    this.filteredItems = this.#filterItems(this.items, this.appliedFilters);
+    return appliedFilters;
+  });
+
+  protected readonly filtersActive = computed(
+    () => this.#appliedFilters().length > 0,
+  );
+  protected readonly filteredItems = computed(() =>
+    this.#filterItems(this.items, this.#appliedFilters()),
+  );
+
+  protected filterButtonClicked(): void {
+    this.showInlineFilters.update((show) => !show);
+  }
+
+  protected fruitTypeChange(newValue: string): void {
+    this.fruitType.set(newValue);
+  }
+
+  protected hideOrangeChange(newValue: boolean): void {
+    this.hideOrange.set(newValue);
   }
 
   #orangeFilterFailed(filter: Filter, item: Fruit): boolean {

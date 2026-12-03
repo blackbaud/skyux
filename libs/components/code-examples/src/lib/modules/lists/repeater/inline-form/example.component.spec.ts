@@ -1,12 +1,15 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SkyRepeaterHarness } from '@skyux/lists/testing';
+import { SkyButtonHarness, SkyInputBoxHarness } from '@skyux/forms/testing';
+import {
+  SkyRepeaterHarness,
+  SkyRepeaterItemHarness,
+} from '@skyux/lists/testing';
 
 import { ListsRepeaterInlineFormExampleComponent } from './example.component';
 
 describe('ListsRepeaterInlineFormExampleComponent', () => {
   async function setupTest(): Promise<{
-    component: ListsRepeaterInlineFormExampleComponent;
     fixture: ComponentFixture<ListsRepeaterInlineFormExampleComponent>;
     repeaterHarness: SkyRepeaterHarness;
   }> {
@@ -17,13 +20,20 @@ describe('ListsRepeaterInlineFormExampleComponent', () => {
     const fixture = TestBed.createComponent(
       ListsRepeaterInlineFormExampleComponent,
     );
-    const component = fixture.componentInstance;
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const repeaterHarness = await loader.getHarness(SkyRepeaterHarness);
 
     fixture.detectChanges();
 
-    return { component, fixture, repeaterHarness };
+    return { fixture, repeaterHarness };
+  }
+
+  async function clickEditButton(item: SkyRepeaterItemHarness): Promise<void> {
+    await (
+      await item.queryHarness(
+        SkyButtonHarness.with({ dataSkyId: 'edit-button' }),
+      )
+    ).click();
   }
 
   beforeEach(() => {
@@ -92,12 +102,12 @@ describe('ListsRepeaterInlineFormExampleComponent', () => {
 
   describe('Inline form functionality', () => {
     it('should show inline form when edit button is clicked', async () => {
-      const { repeaterHarness, fixture, component } = await setupTest();
+      const { repeaterHarness, fixture } = await setupTest();
 
       const items = await repeaterHarness.getRepeaterItems();
       const firstItem = items[0];
 
-      component.showInlineForm(component.items[0]);
+      await clickEditButton(firstItem);
 
       fixture.detectChanges();
       await fixture.whenStable();
@@ -108,12 +118,12 @@ describe('ListsRepeaterInlineFormExampleComponent', () => {
     });
 
     it('should have save and cancel buttons in inline form', async () => {
-      const { repeaterHarness, fixture, component } = await setupTest();
+      const { repeaterHarness, fixture } = await setupTest();
 
       const items = await repeaterHarness.getRepeaterItems();
       const firstItem = items[0];
 
-      component.showInlineForm(component.items[0]);
+      await clickEditButton(firstItem);
 
       fixture.detectChanges();
       await fixture.whenStable();
@@ -135,12 +145,12 @@ describe('ListsRepeaterInlineFormExampleComponent', () => {
     });
 
     it('should have template when inline form is expanded', async () => {
-      const { repeaterHarness, fixture, component } = await setupTest();
+      const { repeaterHarness, fixture } = await setupTest();
 
       const items = await repeaterHarness.getRepeaterItems();
       const firstItem = items[0];
 
-      component.showInlineForm(component.items[0]);
+      await clickEditButton(firstItem);
 
       fixture.detectChanges();
       await fixture.whenStable();
@@ -149,6 +159,32 @@ describe('ListsRepeaterInlineFormExampleComponent', () => {
       const template = await inlineForm.getTemplate();
 
       expect(template).toBeTruthy();
+    });
+
+    it('should save changes to the item', async () => {
+      const { repeaterHarness } = await setupTest();
+
+      const items = await repeaterHarness.getRepeaterItems();
+      await clickEditButton(items[1]);
+
+      const inlineForm = await items[1].getInlineForm();
+      const template = await inlineForm.getTemplate();
+      const noteInputBox = await template.queryHarness(
+        SkyInputBoxHarness.with({ dataSkyId: 'note' }),
+      );
+      const noteInput = await noteInputBox.querySelector('input');
+      await noteInput.clear();
+      await noteInput.sendKeys('An updated event');
+
+      await (await inlineForm.getButton({ text: 'Save' })).click();
+
+      await expectAsync(inlineForm.isFormExpanded()).toBeResolvedTo(false);
+      await expectAsync(items[1].getContentText()).toBeResolvedTo(
+        'An updated event',
+      );
+      await expectAsync(items[1].getTitleText()).toBeResolvedTo(
+        '2019 Special Winter Event',
+      );
     });
   });
 
