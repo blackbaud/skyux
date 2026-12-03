@@ -3,6 +3,8 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SkyDataGridHarness } from '@skyux/data-grid/testing';
 import { SkyDataManagerHarness } from '@skyux/data-manager/testing';
+import { SkyFilterBarHarness } from '@skyux/filter-bar/testing';
+import { SkyButtonHarness, SkyCheckboxHarness } from '@skyux/forms/testing';
 import { SkyRepeaterHarness } from '@skyux/lists/testing';
 
 import { provideSkyAgGridTesting } from '@skyux/ag-grid/testing';
@@ -70,6 +72,40 @@ describe('Data manager basic example', () => {
     const columnPicker = await toolbarHarness.openColumnPicker();
     const columns = await columnPicker.getColumns();
     expect(columns.length).toBe(2);
+  });
+
+  it('should show orange fruits after the Hide orange filter is turned off', async () => {
+    const { dataManagerHarness, fixture, loader } = await setupTest();
+    const docLoader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+
+    const repeaterView = await dataManagerHarness.getView({
+      viewId: 'repeaterView',
+    });
+    const repeaterHarness = await repeaterView.queryHarness(SkyRepeaterHarness);
+    expect((await repeaterHarness.getRepeaterItems()).length).toBe(4);
+
+    const filterBarHarness = await loader.getHarness(SkyFilterBarHarness);
+    await (await filterBarHarness.getItem({ filterId: 'hideOrange' })).click();
+
+    for (const checkbox of await docLoader.getAllHarnesses(
+      SkyCheckboxHarness,
+    )) {
+      if ((await checkbox.getLabelText()) === 'Hide orange fruits') {
+        await expectAsync(checkbox.isChecked()).toBeResolvedTo(true);
+        await checkbox.uncheck();
+      }
+    }
+
+    for (const button of await docLoader.getAllHarnesses(SkyButtonHarness)) {
+      if ((await button.getLabelText()) === 'Apply') {
+        await button.click();
+      }
+    }
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect((await repeaterHarness.getRepeaterItems()).length).toBe(6);
   });
 
   it('should remember a column that is deselected in the column picker', async () => {
