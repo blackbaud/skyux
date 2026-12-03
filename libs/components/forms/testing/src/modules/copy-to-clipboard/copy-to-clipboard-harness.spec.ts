@@ -12,7 +12,7 @@ import { SkyCopyToClipboardHarness } from './copy-to-clipboard-harness';
     <span #eventLink>https://www.example.com/events/annual-gala</span>
     <sky-copy-to-clipboard
       data-sky-id="test-copy-button"
-      labelText="URL"
+      copyTargetDescriptor="URL"
       [copyTarget]="eventLink"
     />
     <span #confirmationCode>GALA-2026-0412</span>

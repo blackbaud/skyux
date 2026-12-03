@@ -1,9 +1,9 @@
 <sky-button
   iconName="clipboard-multiple"
   [ariaLabel]="
-    labelText()
+    copyTargetDescriptor()
       ? ('skyux_copy_to_clipboard_label_with_content'
-        | skyLibResources: labelText())
+        | skyLibResources: copyTargetDescriptor())
       : ('skyux_copy_to_clipboard_label' | skyLibResources)
   "
   [buttonStyle]="buttonStyle()"

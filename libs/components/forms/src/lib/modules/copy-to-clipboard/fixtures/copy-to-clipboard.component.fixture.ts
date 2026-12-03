@@ -17,7 +17,7 @@ import { SkyCopyToClipboard } from '../copy-to-clipboard';
             ? textareaTarget
             : textTarget
       "
-      [labelText]="labelText()"
+      [copyTargetDescriptor]="copyTargetDescriptor()"
     />
   `,
   imports: [SkyCopyToClipboard],
@@ -26,7 +26,7 @@ export class CopyToClipboardFixtureComponent {
   public readonly buttonStyle = signal<'default' | 'icon-borderless'>(
     'icon-borderless',
   );
-  public readonly labelText = signal<string | undefined>(undefined);
+  public readonly copyTargetDescriptor = signal<string | undefined>(undefined);
   public readonly target = signal<'input' | 'text' | 'textarea'>('text');
   public readonly text = signal('https://www.example.com/events/annual-gala');
 }

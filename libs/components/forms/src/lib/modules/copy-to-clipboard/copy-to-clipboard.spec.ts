@@ -75,8 +75,8 @@ describe('Copy to clipboard', () => {
     expect(getAccessibleLabel()).toBe('Copy to clipboard');
   });
 
-  it('should include the label text in the accessible label', () => {
-    fixture.componentInstance.labelText.set('URL');
+  it('should include the copy target descriptor in the accessible label', () => {
+    fixture.componentInstance.copyTargetDescriptor.set('URL');
     fixture.detectChanges();
 
     expect(getAccessibleLabel()).toBe('Copy URL to clipboard');
@@ -117,8 +117,8 @@ describe('Copy to clipboard', () => {
       expect(getButton().textContent?.trim()).toBe('Copy');
     });
 
-    it('should keep the visible label and include the label text in the accessible label', () => {
-      fixture.componentInstance.labelText.set('event link');
+    it('should keep the visible label and include the copy target descriptor in the accessible label', () => {
+      fixture.componentInstance.copyTargetDescriptor.set('event link');
       fixture.detectChanges();
 
       expect(getButton().textContent?.trim()).toBe('Copy');
