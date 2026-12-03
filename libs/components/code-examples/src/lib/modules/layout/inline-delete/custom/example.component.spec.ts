@@ -46,9 +46,12 @@ describe('Custom component inline delete example', () => {
     const alertSpy = spyOn(window, 'alert');
 
     jasmine.clock().install();
-    await deleteHarness.clickDeleteButton();
-    jasmine.clock().tick(3000);
-    jasmine.clock().uninstall();
+    try {
+      await deleteHarness.clickDeleteButton();
+      jasmine.clock().tick(3000);
+    } finally {
+      jasmine.clock().uninstall();
+    }
     await fixture.whenStable();
 
     expect(alertSpy).toHaveBeenCalled();
