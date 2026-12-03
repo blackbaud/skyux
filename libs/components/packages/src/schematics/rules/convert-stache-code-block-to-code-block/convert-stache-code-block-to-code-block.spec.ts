@@ -121,7 +121,7 @@ describe('Convert Stache code block to code block', () => {
     expect(warnings).toEqual([]);
   });
 
-  it('should keep the version of a SKY UX peer the workspace already lists', async () => {
+  it('should keep the version of a SKY UX peer the workspace already installs', async () => {
     const tree = await setup(
       {
         'src/app/foo.component.ts': stripIndents`
@@ -138,6 +138,10 @@ describe('Convert Stache code block to code block', () => {
       },
       { [STACHE_PACKAGE]: '14.0.0', '@skyux/core': '^15.0.0' },
     );
+    // npm doesn't install a peer-only entry when `legacy-peer-deps` is set.
+    const packageJson = JSON.parse(tree.readText('package.json'));
+    packageJson.peerDependencies = { '@skyux/forms': '^15.0.0' };
+    tree.overwrite('package.json', JSON.stringify(packageJson, null, 2));
 
     const dependencies = getDependencies(await convert(tree));
     expect(dependencies['@skyux/core']).toEqual('^15.0.0');

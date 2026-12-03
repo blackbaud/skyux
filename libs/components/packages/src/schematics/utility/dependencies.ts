@@ -2,10 +2,7 @@ import { join, normalize } from '@angular-devkit/core';
 import { Rule, Tree, chain } from '@angular-devkit/schematics';
 import { ProjectDefinition, addDependency } from '@schematics/angular/utility';
 import { findNodes } from '@schematics/angular/utility/ast-utils';
-import {
-  getPackageJsonDependency,
-  removePackageJsonDependency,
-} from '@schematics/angular/utility/dependencies';
+import { removePackageJsonDependency } from '@schematics/angular/utility/dependencies';
 import { getWorkspace } from '@schematics/angular/utility/workspace';
 import ts from 'typescript';
 
@@ -287,10 +284,19 @@ export async function swapPackageDependency(
   await removeUnusedPackageDependency(tree, projectPath, oldPackage);
 
   // `addDependency` only checks `dependencies`, so it would add a second
-  // entry for a package already listed under `devDependencies`.
+  // entry for a package already listed under `devDependencies`. A package
+  // listed only under `peerDependencies` isn't installed when
+  // `legacy-peer-deps` is set, so it still needs adding.
+  const workspacePackageJson = new JsonFile(tree, '/package.json');
+
   return chain(
     [newPackage, ...SKYUX_PEER_DEPENDENCIES[newPackage]]
-      .filter((packageName) => !getPackageJsonDependency(tree, packageName))
+      .filter((packageName) =>
+        ['dependencies', 'devDependencies'].every(
+          (section) =>
+            workspacePackageJson.get([section, packageName]) === undefined,
+        ),
+      )
       .map((packageName) => addDependency(packageName, '0.0.0-PLACEHOLDER')),
   );
 }
