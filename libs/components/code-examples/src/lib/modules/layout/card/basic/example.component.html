@@ -1,8 +1,8 @@
-<sky-card [selectable]="showCheckbox">
-  @if (showTitle) {
+<sky-card [selectable]="showCheckbox()">
+  @if (showTitle()) {
     <sky-card-title> Large card </sky-card-title>
   }
-  @if (showContent) {
+  @if (showContent()) {
     <sky-card-content>
       This card examplenstrates the amount of space that is available for a card
       that uses the default large size. If the content does not require this
@@ -11,23 +11,23 @@
       whether it prompts users to action.
     </sky-card-content>
   }
-  @if (showAction) {
+  @if (showAction()) {
     <sky-card-actions>
       <sky-button labelText="Action" (buttonClick)="triggerAlert()" />
     </sky-card-actions>
   }
 </sky-card>
-<sky-card size="small" [selectable]="showCheckbox">
-  @if (showTitle) {
+<sky-card size="small" [selectable]="showCheckbox()">
+  @if (showTitle()) {
     <sky-card-title> Small card </sky-card-title>
   }
-  @if (showContent) {
+  @if (showContent()) {
     <sky-card-content>
       This card examplenstrates the reduced amount of space that is available
       when you set the card size to small.
     </sky-card-content>
   }
-  @if (showAction) {
+  @if (showAction()) {
     <sky-card-actions>
       <sky-dropdown buttonType="context-menu">
         <sky-dropdown-menu>
