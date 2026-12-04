@@ -22,7 +22,7 @@ import { SkyCopyToClipboard } from '../copy-to-clipboard';
   `,
   imports: [SkyCopyToClipboard],
 })
-export class CopyToClipboardFixtureComponent {
+export class CopyToClipboardFixture {
   public readonly buttonStyle = signal<'default' | 'icon-borderless'>(
     'icon-borderless',
   );

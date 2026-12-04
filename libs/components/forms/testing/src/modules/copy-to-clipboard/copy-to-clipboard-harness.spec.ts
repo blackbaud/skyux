@@ -1,6 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyCopyToClipboard } from '@skyux/forms';
 
@@ -26,7 +26,6 @@ class TestComponent {}
 
 describe('Copy to clipboard harness', () => {
   async function setupTest(dataSkyId = 'test-copy-button'): Promise<{
-    fixture: ComponentFixture<TestComponent>;
     harness: SkyCopyToClipboardHarness;
   }> {
     TestBed.configureTestingModule({
@@ -39,21 +38,11 @@ describe('Copy to clipboard harness', () => {
       SkyCopyToClipboardHarness.with({ dataSkyId }),
     );
 
-    return { fixture, harness };
+    return { harness };
   }
 
   it('should throw when no copy to clipboard component matches the data-sky-id', async () => {
-    TestBed.configureTestingModule({
-      providers: [provideNoopSkyAnimations()],
-    });
-    const fixture = TestBed.createComponent(TestComponent);
-    const loader = TestbedHarnessEnvironment.loader(fixture);
-
-    await expectAsync(
-      loader.getHarness(
-        SkyCopyToClipboardHarness.with({ dataSkyId: 'missing-copy-button' }),
-      ),
-    ).toBeRejected();
+    await expectAsync(setupTest('missing-copy-button')).toBeRejected();
   });
 
   it('should get the accessible label', async () => {

@@ -12,10 +12,10 @@ import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLiveAnnouncerService, provideNoopSkyAnimations } from '@skyux/core';
 
 import { SkyCopyToClipboard } from './copy-to-clipboard';
-import { CopyToClipboardFixtureComponent } from './fixtures/copy-to-clipboard.component.fixture';
+import { CopyToClipboardFixture } from './fixtures/copy-to-clipboard-fixture';
 
 describe('Copy to clipboard', () => {
-  let fixture: ComponentFixture<CopyToClipboardFixtureComponent>;
+  let fixture: ComponentFixture<CopyToClipboardFixture>;
   let announceSpy: jasmine.Spy;
 
   function getButton(): HTMLButtonElement {
@@ -58,13 +58,35 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
   }
 
+  function validateAutoDismissDuration(
+    token: string,
+    expectedDuration: number,
+  ): void {
+    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    fixture.nativeElement
+      .querySelector('sky-copy-to-clipboard')
+      .style.setProperty('--sky-duration-auto_dismiss', token);
+    fixture.detectChanges();
+
+    clickButton();
+    tick(expectedDuration - 100);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toExist();
+
+    tick(100);
+    detectChangesFakeAsync();
+
+    expect(getPopover()).toBeNull();
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideNoopSkyAnimations()],
     });
 
     announceSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'announce');
-    fixture = TestBed.createComponent(CopyToClipboardFixtureComponent);
+    fixture = TestBed.createComponent(CopyToClipboardFixture);
   });
 
   afterEach(() => {
@@ -138,13 +160,6 @@ describe('Copy to clipboard', () => {
 
       flush();
     }));
-
-    it('should be accessible', async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-
-      await expectAsync(fixture.nativeElement).toBeAccessible();
-    });
   });
 
   it('should not attach the popover before text is copied', () => {
@@ -326,28 +341,6 @@ describe('Copy to clipboard', () => {
     expect(getPopover()).toBeNull();
     expect(getButtonHost().hasAttribute('aria-expanded')).toBeFalse();
   }));
-
-  function validateAutoDismissDuration(
-    token: string,
-    expectedDuration: number,
-  ): void {
-    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
-    fixture.nativeElement
-      .querySelector('sky-copy-to-clipboard')
-      .style.setProperty('--sky-duration-auto_dismiss', token);
-    fixture.detectChanges();
-
-    clickButton();
-    tick(expectedDuration - 100);
-    detectChangesFakeAsync();
-
-    expect(getPopover()).toExist();
-
-    tick(100);
-    detectChangesFakeAsync();
-
-    expect(getPopover()).toBeNull();
-  }
 
   it('should close the success message after a theme auto-dismiss duration in milliseconds', fakeAsync(() => {
     validateAutoDismissDuration('1500ms', 1500);
@@ -539,6 +532,14 @@ describe('Copy to clipboard', () => {
   }));
 
   describe('a11y', () => {
+    it('should be accessible with the default button style', async () => {
+      fixture.componentInstance.buttonStyle.set('default');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await expectAsync(fixture.nativeElement).toBeAccessible();
+    });
+
     it('should be accessible while a failure message is showing', async () => {
       spyOn(navigator.clipboard, 'writeText').and.rejectWith(
         new DOMException('Denied', 'NotAllowedError'),
