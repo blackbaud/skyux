@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyCode } from '@skyux/code';
 import { SkyButton } from '@skyux/forms';
 import { SkyWaitModule } from '@skyux/indicators';
@@ -16,9 +16,8 @@ import { SkyWaitModule } from '@skyux/indicators';
     }
   `,
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton, SkyCode, SkyWaitModule],
 })
 export class IndicatorsWaitElementExampleComponent {
-  protected isWaiting = false;
+  protected readonly isWaiting = signal(false);
 }

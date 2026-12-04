@@ -14,7 +14,7 @@ describe('Basic alert', () => {
     );
 
     if (options?.days !== undefined) {
-      fixture.componentInstance.days = options.days;
+      fixture.componentRef.setInput('days', options.days);
     }
 
     const loader = TestbedHarnessEnvironment.loader(fixture);
