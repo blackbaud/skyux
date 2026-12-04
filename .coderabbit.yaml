@@ -203,4 +203,4 @@ knowledge_base:
       - files: '.github/instructions/component-harnesses.instructions.md'
         applyTo: '**/libs/components/**/testing/src/modules/**'
       - files: '.github/instructions/visual-testing.instructions.md'
-        applyTo: '**/apps/e2e/*-storybook/src/app/**/*.stories.ts'
+        applyTo: '**/apps/e2e/*-storybook/src/app/**, **/apps/e2e/*-storybook-e2e/src/e2e/**/*.cy.ts'
