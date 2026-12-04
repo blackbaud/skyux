@@ -337,6 +337,8 @@ jobs:
       - name: npm install
         if: ${{ matrix.project != 'skip' }}
         run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
       - name: Cache e2e-schematics
         if: ${{ matrix.project != 'skip' }}
         uses: actions/cache/restore@v5
