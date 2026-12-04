@@ -30,10 +30,19 @@ export class SkyCopyToClipboardHarness extends SkyComponentHarness {
   }
 
   /**
-   * Clicks the button to copy its text to the clipboard.
+   * Clicks the button to copy the content of the copy target to the clipboard.
    */
   public async click(): Promise<void> {
     await (await this.#getButton()).click();
+  }
+
+  /**
+   * Gets the display style of the button.
+   */
+  public async getButtonStyle(): Promise<'default' | 'icon-borderless'> {
+    // The component only renders these two of the button's styles.
+    return (await (await this.#getButton()).getButtonStyle()) as
+      'default' | 'icon-borderless';
   }
 
   /**

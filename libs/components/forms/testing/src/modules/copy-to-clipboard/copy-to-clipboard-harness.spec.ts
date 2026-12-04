@@ -17,6 +17,7 @@ import { SkyCopyToClipboardHarness } from './copy-to-clipboard-harness';
     />
     <span #confirmationCode>GALA-2026-0412</span>
     <sky-copy-to-clipboard
+      buttonStyle="icon-borderless"
       data-sky-id="other-copy-button"
       [copyTarget]="confirmationCode"
     />
@@ -43,6 +44,20 @@ describe('Copy to clipboard harness', () => {
 
   it('should throw when no copy to clipboard component matches the data-sky-id', async () => {
     await expectAsync(setupTest('missing-copy-button')).toBeRejected();
+  });
+
+  it('should get the default button style', async () => {
+    const { harness } = await setupTest();
+
+    await expectAsync(harness.getButtonStyle()).toBeResolvedTo('default');
+  });
+
+  it('should get the icon-borderless button style', async () => {
+    const { harness } = await setupTest('other-copy-button');
+
+    await expectAsync(harness.getButtonStyle()).toBeResolvedTo(
+      'icon-borderless',
+    );
   });
 
   it('should get the accessible label', async () => {

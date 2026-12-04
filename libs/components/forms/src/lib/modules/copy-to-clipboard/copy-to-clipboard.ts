@@ -76,7 +76,7 @@ export class SkyCopyToClipboard {
 
   protected readonly popoverMessageStream = new Subject<SkyPopoverMessage>();
 
-  #announced = false;
+  #hasAnnounced = false;
 
   #autoCloseTimeout: number | undefined;
 
@@ -112,8 +112,9 @@ export class SkyCopyToClipboard {
     // isn't an element fails loudly instead of reporting a failed copy.
     const content = getContentToCopy(this.copyTarget());
 
-    // The announcer is shared, so only clear a message this component set.
-    if (this.#announced) {
+    // The announcer is shared, so don't clear it before this component has
+    // announced anything; after that, clear it so a repeated result is re-read.
+    if (this.#hasAnnounced) {
       this.#liveAnnouncer.clear();
     }
 
@@ -131,7 +132,7 @@ export class SkyCopyToClipboard {
     }
 
     this.#liveAnnouncer.announce(resultMessage);
-    this.#announced = true;
+    this.#hasAnnounced = true;
 
     // A popover closed while it's still opening never reports that it closed,
     // so don't wait for the previous result's popover indefinitely.
