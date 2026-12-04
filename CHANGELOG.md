@@ -11,6 +11,7 @@
 * **components/icon:** skip fetching the icon sprite when SKY_ICON_SVG_URL is empty ([#5034](https://github.com/blackbaud/skyux/issues/5034)) ([540207f](https://github.com/blackbaud/skyux/commit/540207f443a49bca154f37645bc839adb1966dd7))
 * **components/lookup:** update OnPush parent views after an item is added in single select mode ([#5038](https://github.com/blackbaud/skyux/issues/5038)) ([df5c6e6](https://github.com/blackbaud/skyux/commit/df5c6e60e15a7ad3f53ec940b8a9e7f49540d6e2))
 * **components/packages:** add missing SKY UX peer dependencies when converting Stache code components ([#5032](https://github.com/blackbaud/skyux/issues/5032)) ([a9a036b](https://github.com/blackbaud/skyux/commit/a9a036b57e798047bd54f26ac79be55ac159b95c))
+* **components/popovers:** emit `popoverClosed` when a popover is closed before it finishes opening ([#5035](https://github.com/blackbaud/skyux/issues/5035)) ([f8a6ee1](https://github.com/blackbaud/skyux/commit/f8a6ee1ece96864a8257b229bbf19cfe4eef7ec0))
 * reduce main-thread blocking when rendering long repeaters ([#5005](https://github.com/blackbaud/skyux/issues/5005)) ([b5a61a9](https://github.com/blackbaud/skyux/commit/b5a61a9affeb0cb8ca6f2bf057c308b124102d99))
 
 ## [15.16.0](https://github.com/blackbaud/skyux/compare/15.15.0...15.16.0) (2026-12-02)
