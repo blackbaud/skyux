@@ -73,7 +73,7 @@ The generated Cypress spec visits the story in each theme
 (`E2eVariations.forEachTheme`) and captures it with a named `.screenshot()`
 paired with `cy.percySnapshot()`. This is the default; add a visit and capture
 for each named story, and give each story's captures their own name (Percy
-keeps only the first snapshot with a given name). Keep the `.screenshot()`
+drops one of two snapshots with the same name). Keep the `.screenshot()`
 call: it is used during local development even though Percy uploads only the
 DOM snapshot.
 
