@@ -73,25 +73,29 @@ Example.args = {};
 The generated Cypress spec visits the story in each theme
 (`E2eVariations.forEachTheme`) and captures it with a named `.screenshot()`
 paired with `cy.percySnapshot()`. This is the default; add a visit and capture
-for each named story. Keep the `.screenshot()` call: it is used during local
-development even though Percy uploads only the DOM snapshot.
+for each named story, and give each story's captures their own name (Percy
+keeps only the first snapshot with a given name). Keep the `.screenshot()`
+call: it is used during local development even though Percy uploads only the
+DOM snapshot.
 
 ```typescript
 it('should render the component', () => {
   cy.get('app-example')
     .should('exist')
     .should('be.visible')
-    .screenshot(`example-${theme}`);
-  cy.percySnapshot(`example-${theme}`, {
+    .screenshot(`example-default-${theme}`);
+  cy.percySnapshot(`example-default-${theme}`, {
     widths: E2eVariations.DISPLAY_WIDTHS,
   });
 });
 ```
 
 Use `cy.skyVisualTest` instead only when a Percy DOM snapshot does not render
-the component correctly (for example canvas content or portaled overlays); the
+the component correctly (for example canvas content, virtualized grids, or
+focus states). The
 [add-component-visual-tests](../skills/add-component-visual-tests/SKILL.md)
-skill covers that path.
+skill covers that path, plus waiting for late-rendering content and capturing
+portaled overlays.
 
 ## Verification
 

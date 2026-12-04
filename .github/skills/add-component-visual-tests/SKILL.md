@@ -77,7 +77,9 @@ those into new stories.
    that visits the story in each theme (`E2eVariations.forEachTheme`) and
    captures it with a named `.screenshot()` paired with `cy.percySnapshot`.
    This is the default: add a visit and capture per named story you added, and
-   keep the `.screenshot()` call, which is used during local development.
+   keep the `.screenshot()` call, which is used during local development. Give
+   each story's captures their own name, such as `<name>-<story>-${theme}`;
+   Percy keeps only the first snapshot with a given name.
 
    ```typescript
    import { E2eVariations } from '@skyux-sdk/e2e-schematics';
@@ -95,8 +97,8 @@ those into new stories.
            cy.get('app-<name>')
              .should('exist')
              .should('be.visible')
-             .screenshot(`<name>-${theme}`);
-           cy.percySnapshot(`<name>-${theme}`, {
+             .screenshot(`<name>-<story>-${theme}`);
+           cy.percySnapshot(`<name>-<story>-${theme}`, {
              widths: E2eVariations.DISPLAY_WIDTHS,
            });
          });
@@ -105,21 +107,26 @@ those into new stories.
    });
    ```
 
-   Only when a Percy DOM snapshot does not render the component correctly, use
-   `skyVisualTest` (from
-   `@skyux-sdk/cypress-commands`, already loaded by the e2e app) instead. It
-   sends screenshots to Percy only when the e2e app's `cypress.config.ts`
-   registers `sendCypressScreenshotsToPercy` in `setupNodeEvents`; newly
-   generated apps already do, but check an existing app and add it if missing.
-   - **Animated or late-settling content** (e.g. charts) — `cy.skyReady` and
-     `disableTimersAndAnimations: true` only confirm the wrapper is visible and
-     stop animations; they do not ensure the content inside it has rendered.
-     Pass a content-specific selector to `cy.skyReady`'s third argument
+   Whichever capture you use:
+   - **Animated or late-settling content** (e.g. charts) — the wrapper can be
+     visible before the content inside it has rendered. Call
+     `cy.skyReady('app-<name>', [], ['<content-selector>'])` before capturing,
+     passing a content-specific selector as the third argument
      (`additionalVisibleEls`) so the capture waits for it to be visible.
    - **Portaled overlays** — a component that renders outside the wrapper
      (such as a modal `sky-modal`, flyout, or dropdown) is missed by a
      wrapper-scoped capture. Assert the overlay is visible, then capture the
-     viewport: `cy.skyVisualTest(name, { capture: 'viewport' })`.
+     viewport: `cy.screenshot(name, { capture: 'viewport' })` alongside
+     `cy.percySnapshot`, or `cy.skyVisualTest(name, { capture: 'viewport' })`.
+
+   Only when a Percy DOM snapshot does not render the component correctly (for
+   example canvas content, virtualized grids, or focus states), use
+   `skyVisualTest` (from `@skyux-sdk/cypress-commands`, already loaded by the
+   e2e app) instead. It sends screenshots to Percy only when the e2e app's
+   `cypress.config.ts` registers `sendCypressScreenshotsToPercy` in
+   `setupNodeEvents`; newly generated apps already do, but check an existing
+   app and add it if missing. Its `disableTimersAndAnimations: true` option
+   stops animations but does not replace the `cy.skyReady` wait above.
 
    ```typescript
    import { E2eVariations } from '@skyux-sdk/e2e-schematics';
@@ -132,7 +139,7 @@ those into new stories.
              `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
            );
            cy.skyReady('app-<name>', [], ['<content-selector>']);
-           cy.get('app-<name>').skyVisualTest(`<name>-${theme}`, {
+           cy.get('app-<name>').skyVisualTest(`<name>-<story>-${theme}`, {
              overwrite: true,
              disableTimersAndAnimations: true,
            });
@@ -167,8 +174,9 @@ those into new stories.
   (`forEachTheme`), with `.screenshot()` + `cy.percySnapshot()` unless a
   DOM snapshot cannot render the component, and portaled overlays such as a modal (`sky-modal`) are
   captured at the viewport rather than scoped to the wrapper.
+- Each named story's captures have their own name, and specs for late-settling
+  content wait for a content-specific element to be visible before capture.
 - Any spec using `skyVisualTest` runs in an e2e app whose `cypress.config.ts`
-  registers `sendCypressScreenshotsToPercy`, and waits for a content-specific
-  element to be visible before capture.
+  registers `sendCypressScreenshotsToPercy`.
 - `npx nx build <library>-storybook` compiles, lint is clean, and changed
   files are formatted.
