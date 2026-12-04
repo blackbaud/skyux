@@ -222,11 +222,10 @@ export class SkyCopyToClipboard {
 }
 
 function getContentToCopy(target: HTMLElement): string {
-  if (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement
-  ) {
-    return target.value;
+  // Check the tag rather than `instanceof` so a form control in another
+  // window, such as a same-origin iframe, still copies its current value.
+  if (target.localName === 'input' || target.localName === 'textarea') {
+    return (target as HTMLInputElement | HTMLTextAreaElement).value;
   }
 
   // An element's text content is never null; only documents and document

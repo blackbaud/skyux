@@ -472,7 +472,8 @@ describe('Copy to clipboard', () => {
     clickButton();
     fixture.destroy();
 
-    expect(() => tick(6000)).not.toThrow();
+    // flush() returns how far it advanced time to run every pending timer.
+    expect(flush()).toBeLessThan(1000);
   }));
 
   describe('a11y', () => {
