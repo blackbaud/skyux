@@ -66,7 +66,7 @@ export class FormsRadioStandardExampleComponent {
 
   constructor() {
     this.paymentMethod = this.#formBuilder.control(
-      this.paymentOptions[0].name,
+      this.paymentOptions[0].value,
       {
         validators: [validatePaymentMethod],
       },

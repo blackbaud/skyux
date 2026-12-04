@@ -1,5 +1,5 @@
 import { join, normalize } from '@angular-devkit/core';
-import { Rule, Tree } from '@angular-devkit/schematics';
+import { Rule, Tree, chain } from '@angular-devkit/schematics';
 import { ProjectDefinition, addDependency } from '@schematics/angular/utility';
 import { findNodes } from '@schematics/angular/utility/ast-utils';
 import {
@@ -255,4 +255,34 @@ export async function swapPackageDependency(
   if (!getPackageJsonDependency(tree, newPackage)) {
     return addDependency(newPackage, '0.0.0-PLACEHOLDER');
   }
+}
+
+/**
+ * Adds each of `peers` that the workspace doesn't install, at the version it
+ * uses for `packageName`. npm doesn't install missing peers when
+ * `legacy-peer-deps` is set, as it is in SPAs that `skyux new` creates. Does
+ * nothing if the workspace doesn't install `packageName`.
+ */
+export function ensurePeersInstalled(
+  packageName: string,
+  peers: string[],
+): Rule {
+  return (tree) => {
+    const packageJson = new JsonFile(tree, '/package.json');
+    // A package listed only under `peerDependencies` isn't installed.
+    const getInstalledVersion = (name: string): string | undefined =>
+      packageJson.get(['dependencies', name]) ??
+      packageJson.get(['devDependencies', name]);
+    const version = getInstalledVersion(packageName);
+
+    if (!version) {
+      return;
+    }
+
+    return chain(
+      peers
+        .filter((peer) => !getInstalledVersion(peer))
+        .map((peer) => addDependency(peer, version)),
+    );
+  };
 }

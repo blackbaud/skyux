@@ -5,12 +5,15 @@ import {
   SchematicContext,
   Tree,
   UpdateRecorder,
+  chain,
+  noop,
 } from '@angular-devkit/schematics';
 import { findNodes } from '@schematics/angular/utility/ast-utils';
 import { getEOL } from '@schematics/angular/utility/eol';
 import ts from 'typescript';
 
 import {
+  ensurePeersInstalled,
   removeUnusedPackageDependency,
   swapPackageDependency,
 } from '../../utility/dependencies';
@@ -33,6 +36,16 @@ import { visitProjectFiles } from '../../utility/visit-project-files';
 const STACHE_PACKAGE = '@blackbaud/skyux-lib-code-block';
 const STACHE_CLASS_NAME = 'SkyCodeBlockModule';
 const SKYUX_PACKAGE = '@skyux/code';
+// The SKY UX packages that `@skyux/code` needs, directly or through another
+// peer, beyond those that Stache's package and its peers already need.
+const SKYUX_PEERS = [
+  '@skyux/config',
+  '@skyux/forms',
+  '@skyux/help-inline',
+  '@skyux/indicators',
+  '@skyux/popovers',
+  '@skyux/router',
+];
 const SKYUX_CLASS_NAME = 'SkyCodeBlock';
 const TAG = 'sky-code-block';
 const FALLBACK_LANGUAGE = 'plaintext';
@@ -823,11 +836,14 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
 
     // `SkyCodeModule` comes from the same package, so it stays installed while
     // anything still imports it.
-    return await swapPackageDependency(
-      tree,
-      projectPath,
-      STACHE_PACKAGE,
-      SKYUX_PACKAGE,
-    );
+    return chain([
+      (await swapPackageDependency(
+        tree,
+        projectPath,
+        STACHE_PACKAGE,
+        SKYUX_PACKAGE,
+      )) ?? noop(),
+      ensurePeersInstalled(SKYUX_PACKAGE, SKYUX_PEERS),
+    ]);
   };
 }
