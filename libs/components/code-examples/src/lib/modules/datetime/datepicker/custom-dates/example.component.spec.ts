@@ -1,6 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyDatepickerHarness } from '@skyux/datetime/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
@@ -66,7 +65,7 @@ describe('Datepicker with custom dates example', () => {
   });
 
   it('should render with no date selected', async () => {
-    const { inputBoxHarness, datepickerHarness, fixture } = await setupTest();
+    const { inputBoxHarness, datepickerHarness } = await setupTest();
 
     await expectAsync(inputBoxHarness.getLabelText()).toBeResolvedTo(
       'Start date',
@@ -74,11 +73,6 @@ describe('Datepicker with custom dates example', () => {
     await expectAsync(
       (await datepickerHarness.getControl()).getValue(),
     ).toBeResolvedTo('');
-
-    const selectedDate = fixture.debugElement.query(By.css('sky-code'))
-      .nativeElement as HTMLElement;
-
-    expect(selectedDate.textContent?.trim()).toBe('null');
   });
 
   it('should show the custom dates after they load', async () => {

@@ -1,9 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -62,7 +62,7 @@ export class DatetimeDateRangePickerBasicExampleComponent {
     },
   );
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     lastDonation: this.lastDonation,
   });
 

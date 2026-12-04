@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyDatepickerHarness } from '@skyux/datetime/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 
@@ -9,7 +9,6 @@ describe('Fuzzy datepicker example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
     inputHarness: SkyInputBoxHarness;
     datepickerHarness: SkyDatepickerHarness;
-    fixture: ComponentFixture<DatetimeDatepickerFuzzyExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       DatetimeDatepickerFuzzyExampleComponent,
@@ -25,7 +24,7 @@ describe('Fuzzy datepicker example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { inputHarness, datepickerHarness, fixture };
+    return { inputHarness, datepickerHarness };
   }
 
   beforeEach(() => {
@@ -58,21 +57,17 @@ describe('Fuzzy datepicker example', () => {
   });
 
   it('should display the initial value as a fuzzy date', async () => {
-    const { fixture } = await setupTest({
+    const { datepickerHarness } = await setupTest({
       dataSkyId: 'fuzzy-datepicker-example',
     });
 
-    fixture.detectChanges();
+    const input = await datepickerHarness.getControl();
 
-    const text =
-      (fixture.nativeElement as HTMLElement).querySelector('sky-code')
-        ?.textContent ?? '';
-
-    expect(JSON.parse(text)).toEqual({ year: 1955, month: 11, day: 5 });
+    await expectAsync(input.getValue()).toBeResolvedTo('11/05/1955');
   });
 
   it('should display the selected date', async () => {
-    const { datepickerHarness, fixture } = await setupTest({
+    const { datepickerHarness } = await setupTest({
       dataSkyId: 'fuzzy-datepicker-example',
     });
 
@@ -80,9 +75,8 @@ describe('Fuzzy datepicker example', () => {
     const calendarHarness = await datepickerHarness.getDatepickerCalendar();
     await calendarHarness.clickDate('Monday, November 7th 1955');
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('sky-code')
-        ?.textContent,
-    ).toBe('{"year":1955,"day":7,"month":11}');
+    const input = await datepickerHarness.getControl();
+
+    await expectAsync(input.getValue()).toBeResolvedTo('11/07/1955');
   });
 });

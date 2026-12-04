@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -23,7 +23,7 @@ import { SkyInputBoxModule } from '@skyux/forms';
   ],
 })
 export class DatetimeDatepickerFuzzyExampleComponent {
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     dob: new FormControl<Date | SkyFuzzyDate | null>(new Date(1955, 10, 5), {
       validators: Validators.required,
     }),

@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyCode } from '@skyux/code';
 import {
   SkyDatepickerCalendarChange,
@@ -27,7 +27,7 @@ import { delay } from 'rxjs/operators';
   ],
 })
 export class DatetimeDatepickerCustomDatesExampleComponent {
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     startDate: new FormControl<Date | string | null>(null),
   });
 
