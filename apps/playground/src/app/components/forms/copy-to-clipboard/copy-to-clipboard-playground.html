@@ -1,0 +1,76 @@
+<sky-page layout="blocks">
+  <sky-page-content>
+    <sky-box class="sky-margin-stacked-xl" headingText="Beside text">
+      <sky-box-content>
+        <p>
+          <span #urlValue>{{ url }}</span>
+          <sky-copy-to-clipboard
+            buttonStyle="icon-borderless"
+            class="sky-theme-margin-left-xs"
+            copyTargetDescriptor="URL"
+            [copyTarget]="urlValue"
+          />
+        </p>
+        <p>
+          <sky-code
+            ><span #confirmationCodeValue>{{
+              confirmationCode
+            }}</span></sky-code
+          >
+          <sky-copy-to-clipboard
+            buttonStyle="icon-borderless"
+            class="sky-theme-margin-left-xs"
+            copyTargetDescriptor="confirmation code"
+            [copyTarget]="confirmationCodeValue"
+          />
+        </p>
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box class="sky-margin-stacked-xl" headingText="Secondary button">
+      <sky-box-content>
+        <p>
+          <span #urlValue2>{{ url }}</span>
+          <sky-copy-to-clipboard
+            class="sky-theme-margin-left-s"
+            [copyTarget]="urlValue2"
+          />
+        </p>
+        <p>
+          <sky-code
+            ><span #confirmationCodeValue2>{{
+              confirmationCode
+            }}</span></sky-code
+          >
+          <sky-copy-to-clipboard
+            class="sky-theme-margin-left-s"
+            copyTargetDescriptor="confirmation code"
+            [copyTarget]="confirmationCodeValue2"
+          />
+        </p>
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box headingText="Failure">
+      <sky-box-content>
+        <p>
+          <button
+            class="sky-btn sky-btn-default"
+            type="button"
+            (click)="failNextCopy()"
+          >
+            Make the next copy fail
+          </button>
+        </p>
+        <p>
+          <span #defaultLabel>Default label</span>
+          <sky-copy-to-clipboard
+            buttonStyle="icon-borderless"
+            class="sky-theme-margin-left-xs"
+            [copyTarget]="defaultLabel"
+          />
+        </p>
+      </sky-box-content>
+    </sky-box>
+  </sky-page-content>
+</sky-page>

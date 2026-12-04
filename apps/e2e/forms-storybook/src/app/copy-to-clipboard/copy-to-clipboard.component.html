@@ -1,0 +1,42 @@
+<div id="screenshot-wrapper" class="copy-to-clipboard-wrapper">
+  <p>
+    <span #eventLink>{{ eventUrl }}</span>
+    <sky-copy-to-clipboard
+      buttonStyle="icon-borderless"
+      class="sky-theme-margin-left-xs"
+      data-sky-id="copy-event-link"
+      copyTargetDescriptor="event link"
+      [copyTarget]="eventLink"
+    />
+  </p>
+  <p>
+    <sky-code>
+      <span #confirmationCodeValue>{{ confirmationCode }}</span>
+    </sky-code>
+    <sky-copy-to-clipboard
+      buttonStyle="icon-borderless"
+      class="sky-theme-margin-left-xs"
+      data-sky-id="copy-confirmation-code"
+      copyTargetDescriptor="confirmation code"
+      [copyTarget]="confirmationCodeValue"
+    />
+  </p>
+  <p>
+    <span #eventLink2>{{ eventUrl }}</span>
+    <sky-copy-to-clipboard
+      class="sky-theme-margin-left-s"
+      data-sky-id="copy-event-link-secondary"
+      [copyTarget]="eventLink2"
+    />
+  </p>
+  <p>
+    <sky-code>
+      <span #confirmationCodeValue2>{{ confirmationCode }}</span>
+    </sky-code>
+    <sky-copy-to-clipboard
+      class="sky-theme-margin-left-s"
+      data-sky-id="copy-confirmation-code-secondary"
+      [copyTarget]="confirmationCodeValue2"
+    />
+  </p>
+</div>
