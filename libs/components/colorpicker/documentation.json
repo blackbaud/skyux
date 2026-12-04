@@ -36,7 +36,8 @@
         "docsIds": [
           "ColorpickerBasicExampleComponent",
           "ColorpickerProgrammaticExampleComponent",
-          "ColorpickerHelpKeyExampleComponent"
+          "ColorpickerHelpKeyExampleComponent",
+          "ColorpickerInitialColorExample"
         ]
       }
     }

@@ -380,6 +380,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'ColorpickerInitialColorExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ ColorpickerInitialColorExample: c }) => c,
+      ),
+  },
+  {
     path: 'ColorpickerProgrammaticExampleComponent',
     loadComponent: () =>
       import('@skyux/code-examples').then(
