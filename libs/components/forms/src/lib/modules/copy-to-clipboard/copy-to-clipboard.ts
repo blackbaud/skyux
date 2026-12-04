@@ -24,9 +24,6 @@ import { SkyFormsResourcesModule } from '../shared/sky-forms-resources.module';
 // The default theme doesn't define the auto-dismiss duration token.
 const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 
-// Comfortably longer than the popover's close transition.
-const POPOVER_CLOSE_TIMEOUT = 1000;
-
 /**
  * Displays a button that copies text to the clipboard and shows whether the
  * copy succeeded.
@@ -134,14 +131,8 @@ export class SkyCopyToClipboard {
     this.#liveAnnouncer.announce(resultMessage);
     this.#hasAnnounced = true;
 
-    // A popover closed while it's still opening never reports that it closed,
-    // so don't wait for the previous result's popover indefinitely.
     if (previousResultClosed) {
-      await Promise.race([
-        previousResultClosed,
-        this.#delay(POPOVER_CLOSE_TIMEOUT),
-      ]);
-      this.#popoverClosing = undefined;
+      await previousResultClosed;
     }
 
     if (copyId !== this.#latestCopyId) {

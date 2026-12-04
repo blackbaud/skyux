@@ -1,4 +1,3 @@
-import { ApplicationRef } from '@angular/core';
 import {
   ComponentFixture,
   TestBed,
@@ -270,54 +269,6 @@ describe('Copy to clipboard', () => {
     flush();
   }));
 
-  describe('when the previous result never reports that it closed', () => {
-    beforeEach(() => {
-      fixture.detectChanges();
-      const component = fixture.debugElement.query(
-        By.directive(SkyCopyToClipboard),
-      ).componentInstance;
-      spyOn(component, 'onPopoverClosed');
-    });
-
-    it('should still show the new result', fakeAsync(() => {
-      const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
-        () =>
-          writeTextSpy.calls.count() === 1
-            ? Promise.resolve()
-            : Promise.reject(new DOMException('Denied', 'NotAllowedError')),
-      );
-
-      clickButton();
-      clickButton();
-
-      expect(announceSpy).toHaveBeenCalledTimes(2);
-
-      tick(1000);
-      detectChangesFakeAsync();
-      TestBed.inject(ApplicationRef).tick();
-      detectChangesFakeAsync();
-
-      expect(
-        document.querySelector('.sky-popover-container.sky-popover-danger'),
-      ).toExist();
-
-      flush();
-    }));
-
-    it('should not show the new result after it is destroyed', fakeAsync(() => {
-      spyOn(navigator.clipboard, 'writeText').and.resolveTo();
-
-      clickButton();
-      clickButton();
-      fixture.destroy();
-      tick(1000);
-
-      expect(getPopover()).toBeNull();
-
-      flush();
-    }));
-  });
-
   it('should throw instead of reporting a failed copy when the target is not an element', fakeAsync(() => {
     const writeTextSpy = spyOn(
       navigator.clipboard,
@@ -444,6 +395,38 @@ describe('Copy to clipboard', () => {
 
     expect(writeTextSpy).toHaveBeenCalledTimes(3);
     expect(announceSpy.calls.allArgs()).toEqual([
+      ['Copied to clipboard'],
+      ['Copy to clipboard failed. Try copying the text manually.'],
+    ]);
+    expect(getPopover()).toHaveCssClass('sky-popover-danger');
+
+    flush();
+  }));
+
+  it('should show only the latest result when copied again while waiting for a message to close', fakeAsync(() => {
+    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
+      () =>
+        writeTextSpy.calls.count() === 3
+          ? Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+          : Promise.resolve(),
+    );
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(
+      By.directive(SkyCopyToClipboard),
+    ).componentInstance;
+    const onPopoverClosedSpy = spyOn(component, 'onPopoverClosed');
+
+    clickButton();
+    clickButton();
+    clickButton();
+
+    onPopoverClosedSpy.and.callThrough();
+    component.onPopoverClosed();
+    detectChangesFakeAsync();
+    detectChangesFakeAsync();
+
+    expect(announceSpy.calls.allArgs()).toEqual([
+      ['Copied to clipboard'],
       ['Copied to clipboard'],
       ['Copy to clipboard failed. Try copying the text manually.'],
     ]);
