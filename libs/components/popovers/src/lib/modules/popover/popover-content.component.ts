@@ -127,12 +127,11 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
   #openTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
   /**
-   * Whether the popover finished opening since it last reported closing.
-   * Until it has, closing it may run no opacity transition (for example when
-   * the visible style was never applied), so `close()` reports the close
-   * itself.
+   * Whether the fade-in finished. Until it has, closing may run no opacity
+   * transition (for example when the visible style was never applied), so
+   * `close()` reports the close itself.
    */
-  #isShown = false;
+  #hasFinishedOpening = false;
 
   public hasFocusableContent(): boolean {
     return (
@@ -181,10 +180,9 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
 
   public onAnimationsComplete(): void {
     if (this.isOpen()) {
-      this.#isShown = true;
+      this.#hasFinishedOpening = true;
       this.#_opened.next();
     } else {
-      this.#isShown = false;
       this.#_closed.next();
     }
   }
@@ -262,7 +260,7 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
     clearTimeout(this.#openTimeoutId);
     this.#openTimeoutId = undefined;
 
-    if (!this.#isShown) {
+    if (!this.#hasFinishedOpening) {
       this.#_closed.next();
       return;
     }

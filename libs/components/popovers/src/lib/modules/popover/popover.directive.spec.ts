@@ -1117,8 +1117,8 @@ describe('Popover directive', () => {
 
       expect(isElementVisible(getPopoverElement())).toBeTrue();
 
-      fixture.componentInstance.popoverRef?.close();
-      fixture.componentInstance.popoverRef?.close();
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Close);
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Close);
 
       expect(closedSpy).not.toHaveBeenCalled();
 
