@@ -58,11 +58,10 @@ export class SkyChartLine extends SkyChartCartesianPlot<
       return undefined;
     }
 
-    const { categoryAxis, valueAxis, series } = data;
+    const { categoryAxis, series, formatValue } = data;
 
     const themeStyles = this.themeStyles();
     const categorical = themeStyles.series.categoricalPalette;
-    const formatValue = valueAxis.formatValue();
 
     const datasets = series.map((chartSeries, index): ChartDataset<'line'> => {
       const color = categorical[index % categorical.length];
@@ -87,8 +86,7 @@ export class SkyChartLine extends SkyChartCartesianPlot<
     });
 
     const scales = buildCartesianScales({
-      categoryAxis,
-      valueAxis,
+      data,
       isHorizontal: false,
       // Line charts render the full background grid: unlike bars, points
       // float in open space, so category grid lines anchor them.
