@@ -68,9 +68,9 @@ corresponding file below, stop and read it first.
 
 Multi-step workflows (adding a component, a library, a harness, a code example,
 an instrumentation event, unit tests, or visual tests, and reviewing a change)
-are documented as skills in [.github/skills/](.github/skills/), surfaced to
-Claude Code via `.claude/skills/`. Prefer an existing skill over improvising the
-steps.
+are documented as skills in [.claude/skills/](.claude/skills/), which both
+Claude Code and GitHub Copilot load. Prefer an existing skill over improvising
+the steps.
 
 ## Persona
 
@@ -171,7 +171,12 @@ what you find **before** handing it over:
   internal exports. Symbols whose exported names begin with `λ` (for example,
   `λ10`) are also internal, even when exported from a barrel: they are exported
   so the Angular compiler can access them, but are not part of the public API.
-  Exclude them from public API naming and compatibility checks.
+  Exclude them from public API naming and compatibility checks. The demo
+  components exported from `libs/components/code-examples/src/index.ts` are
+  rendered by `docsId` and selector, never programmed against, so only their
+  export names and selectors are public; their members are not. Narrowing a
+  member's visibility (`public` → `protected`), making it `readonly`, or
+  changing its type is not a breaking change.
 - The public API is sacred within a major version. Never introduce — and always
   flag — a breaking change in a non-major release: removed or renamed exports,
   changed function signatures, narrowed parameter types, widened return types,
@@ -293,20 +298,42 @@ code" are what you are checking the diff against. Report violations in this
 priority order:
 
 1. **Simplicity.** Flag any abstraction, layer, or indirection that isn't
-   earning its keep.
+   earning its keep. Judge whole capabilities, not just lines: when a feature
+   accounts for a large share of the change's code, specs, or styles, flag it
+   unless the task requires it, and show the version without it. Look for a
+   different contract that makes whole mechanisms unnecessary: a required
+   input instead of fallbacks and observers for when it is missing, or one
+   component instead of two. Treat the justifications in a PR description as
+   claims to check, not as scope.
+   New code that exists only for compatibility with a legacy API has no
+   consumer when a migration (schematic or converter) exists or is tracked in
+   a linked work item — prefer the migration. This never excuses a breaking
+   change to the public API; see Public API Discipline.
 2. **Over-engineering.** Flag speculative flexibility, premature abstractions,
    unnecessary configuration options, "just in case" inputs and parameters, and
-   patterns added for hypothetical future needs (YAGNI).
+   patterns added for hypothetical future needs (YAGNI). A branch that only
+   handles input the type system rules out is speculative, unless that input
+   crosses an untrusted runtime boundary (parsed JSON, HTTP responses, storage,
+   or a member of a published barrel, which consumers can call without strict
+   type checking). Flag new public inputs that are always set together or are
+   mutually exclusive, and propose the smaller set (for example, one input
+   with a union type in place of two booleans).
 3. **Readability.** Code should read top-to-bottom like prose. Flag clever
    one-liners, deeply nested logic, cryptic names, and anything needing a
    comment to explain _what_ it does.
 4. **Duplication.** When you see duplicated logic, near-duplicate branches, or
    repeated patterns across files, recommend extracting a small, well-named
    utility. Check for an existing helper in the library and its siblings first.
+   When the repo already solves the same problem elsewhere (search for the same
+   dependency or API), compare the change against it and flag where the change
+   is larger without a stated reason.
 5. **Right-sizing.** Push back on design patterns, base classes, or extra
    services introduced for trivial problems.
 6. **Naming.** Suggest renames when a name doesn't match behavior, leaks
-   implementation details, or uses vague words without qualification.
+   implementation details, or uses vague words without qualification. A new
+   public input or output uses the name sibling components use for the same
+   concept (for example, `labelHidden` and `headingHidden`, not
+   `hideLabel`), and an input describes state, not a command.
 7. **Scope.** Flag refactors, renames, reformatting, and "while I'm here"
    cleanups that the task did not require.
 

@@ -1,4 +1,5 @@
 import {
+  ArcElement,
   BarElement,
   type Chart,
   type Element as ChartJsElement,
@@ -22,9 +23,37 @@ export function toDataPointKey({
 }
 
 /**
+ * Reads the final shape of a pie slice. Coordinates are only null before
+ * layout, and only laid-out slices are measured or drawn.
+ */
+export function getArcProps(arc: ArcElement): {
+  x: number;
+  y: number;
+  startAngle: number;
+  endAngle: number;
+  innerRadius: number;
+  outerRadius: number;
+} {
+  return arc.getProps(
+    ['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius'],
+    true,
+  ) as ReturnType<typeof getArcProps>;
+}
+
+/**
+ * Half the size of the box that stands in for a pie slice, matching the hover
+ * radius of a line point.
+ */
+const ARC_BOX_RADIUS = 5;
+
+/**
  * Measures the area a drawn data point occupies on the canvas, and its anchor
- * point: the end of a bar or the center of a line point. Final property values
- * are used so the geometry matches where an animating element comes to rest.
+ * point: the end of a bar, the center of a line point, or the centroid of a
+ * pie slice. A slice is measured as a small box around its centroid, which is
+ * always inside the slice: its bounding box would cut across neighboring
+ * slices wherever the box is drawn, such as the outline that marks focus in
+ * forced-colors mode. Final property values are used so the geometry matches
+ * where an animating element comes to rest.
  */
 export function getElementGeometry(element: ChartJsElement): {
   left: number;
@@ -34,6 +63,19 @@ export function getElementGeometry(element: ChartJsElement): {
   x: number;
   y: number;
 } {
+  if (element instanceof ArcElement) {
+    const { x, y } = element.tooltipPosition(true);
+
+    return {
+      left: x - ARC_BOX_RADIUS,
+      top: y - ARC_BOX_RADIUS,
+      width: ARC_BOX_RADIUS * 2,
+      height: ARC_BOX_RADIUS * 2,
+      x,
+      y,
+    };
+  }
+
   if (element instanceof BarElement) {
     // Coordinates are only null for gaps, which are never measured.
     const { x, y, base, horizontal, width, height } = element.getProps(

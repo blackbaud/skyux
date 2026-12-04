@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  DOCUMENT,
   ElementRef,
   inject,
   input,
@@ -10,7 +11,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
@@ -21,10 +24,12 @@ import {
   LineController,
   LineElement,
   LogarithmicScale,
+  PieController,
   type Plugin,
   PointElement,
   Tooltip,
 } from 'chart.js';
+import { fromEvent } from 'rxjs';
 
 import { type SkyChartDataPointSeries } from '../chart-data-points/chart-data-point-series';
 import { SkyChartDataPoints } from '../chart-data-points/chart-data-points';
@@ -36,6 +41,7 @@ import { SkyChartTableService } from '../chart-table/chart-table-service';
 import { SkyChartTimeScale } from './chart-js-time-scale';
 
 Chart.register(
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
@@ -43,6 +49,7 @@ Chart.register(
   LineController,
   LineElement,
   LogarithmicScale,
+  PieController,
   PointElement,
   SkyChartTimeScale,
   Tooltip,
@@ -113,6 +120,13 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       ),
   });
 
+  // Chart.js draws text on a canvas, so text drawn before a web font loads
+  // keeps the fallback font until the chart is updated. See "Loading Fonts" in
+  // https://www.chartjs.org/docs/latest/general/fonts.html.
+  readonly #fontsLoaded = toSignal(
+    fromEvent(inject(DOCUMENT).fonts, 'loadingdone'),
+  );
+
   #chart: Chart<TType> | undefined;
 
   constructor() {
@@ -127,6 +141,7 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       // Data point labels come from the formatted data table, so re-render
       // when it changes.
       this.#tableSvc.table();
+      this.#fontsLoaded();
 
       if (this.#chart) {
         this.#chart.data = config.data;

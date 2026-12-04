@@ -190,6 +190,19 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
+    it('should update the existing chart when web fonts finish loading', () => {
+      fixture.detectChanges();
+
+      const chart = getChart();
+      const updateSpy = spyOn(chart, 'update').and.callThrough();
+
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      fixture.detectChanges();
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(getChart()).toBe(chart);
+    });
+
     it('should destroy the chart when destroyed', () => {
       fixture.detectChanges();
 
@@ -249,6 +262,22 @@ describe('Chart.js component', () => {
       expect(getSeriesDescriptions()).toEqual([
         'First, line 1 of 2 with 3 data points.',
         'Second, line 2 of 2 with 3 data points.',
+      ]);
+    });
+
+    it('should move between the slices of a pie chart, which has one series', async () => {
+      component.config.set(buildConfig([1, 2, 3], undefined, { type: 'pie' }));
+      tableSvc.table.set({ ...TABLE, series: [TABLE.series[0]] });
+      await render();
+
+      getDataPoint('a', 'First').focus();
+      pressKey(getDataPoint('a', 'First'), 'ArrowRight');
+      expect(getFocusedDataPoint()).toBe('b/First');
+
+      pressKey(getDataPoint('b', 'First'), 'ArrowDown');
+      expect(getFocusedDataPoint()).toBe('b/First');
+      expect(getChart().tooltip?.getActiveElements()).toEqual([
+        jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
       ]);
     });
 
