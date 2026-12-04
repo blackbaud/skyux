@@ -158,6 +158,8 @@ jobs:
         run: npx skyux-dev check-lib-missing-peers
       - name: Check library resources
         run: npx skyux-dev check-lib-resources
+      - name: Check Claude skill pointers are up to date
+        run: npm run dev:sync-claude-skills -- --check
       - name: Check library project dependencies are up to date
         run: |
           npm run dev:update-library-dependencies -- --dry-run 2>&1 > ${{ runner.temp }}/update-library-dependencies.log

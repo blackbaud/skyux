@@ -20,6 +20,7 @@
     "dev:update-library-dependencies": "nx g @skyux-sdk/tools:update-dependencies",
     "dev:update-code-example-dependencies": "nx g @skyux-sdk/tools:update-code-example-dependencies && cd apps/code-examples/src/assets/stack-blitz && npm install --package-lock-only --force",
     "dev:update-deprecations-snapshot": "npx vite-node scripts/build-manifest.mts --update-deprecations-snapshot",
+    "dev:sync-claude-skills": "npx vite-node scripts/sync-claude-skills.mts",
     "dev:cherry-pick": "skyux-dev cherry-pick",
     "dev:commit": "npx cz",
     "dev:create-packages-dist": "skyux-dev create-packages-dist",
