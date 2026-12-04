@@ -1,12 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyWaitService } from '@skyux/indicators';
 import {
@@ -39,52 +34,44 @@ import { PickerModalComponent } from './picker-modal.component';
   ],
 })
 export class LookupCustomPickerExampleComponent {
-  public favoritesForm: FormGroup<{
-    favoriteNames: FormControl<Person[] | null>;
-  }>;
-
-  protected showMoreConfig: SkyLookupShowMoreConfig;
-
   readonly #modalSvc = inject(SkyModalService);
   readonly #svc = inject(DemoService);
   readonly #waitSvc = inject(SkyWaitService);
 
-  constructor() {
-    const names = new FormControl<Person[]>([
+  protected readonly favoritesForm = new FormGroup({
+    favoriteNames: new FormControl<Person[]>([
       {
         name: 'Shirley',
         formal: 'Ms. Bennett',
       },
-    ]);
+    ]),
+  });
 
-    this.favoritesForm = inject(FormBuilder).group({
-      favoriteNames: names,
-    });
+  protected readonly showMoreConfig: SkyLookupShowMoreConfig = {
+    customPicker: {
+      open: (context): void => {
+        const instance = this.#modalSvc.open(PickerModalComponent, {
+          providers: [
+            {
+              provide: SkyLookupShowMoreCustomPickerContext,
+              useValue: context,
+            },
+          ],
+          size: 'large',
+        });
 
-    this.showMoreConfig = {
-      customPicker: {
-        open: (context): void => {
-          const instance = this.#modalSvc.open(PickerModalComponent, {
-            providers: [
-              {
-                provide: SkyLookupShowMoreCustomPickerContext,
-                useValue: context,
-              },
-            ],
-            size: 'large',
-          });
-
-          instance.closed.subscribe((closeArgs) => {
-            if (closeArgs.reason === 'save') {
-              this.favoritesForm.controls.favoriteNames.setValue(
-                closeArgs.data as Person[],
-              );
-            }
-          });
-        },
+        instance.closed.subscribe((closeArgs) => {
+          if (closeArgs.reason === 'save') {
+            this.favoritesForm.controls.favoriteNames.setValue(
+              closeArgs.data as Person[],
+            );
+          }
+        });
       },
-    };
+    },
+  };
 
+  constructor() {
     // If you need to execute some logic after the lookup values change,
     // subscribe to Angular's built-in value changes observable.
     this.favoritesForm.valueChanges
