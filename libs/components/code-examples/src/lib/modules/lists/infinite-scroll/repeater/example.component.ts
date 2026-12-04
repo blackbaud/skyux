@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyInfiniteScrollModule, SkyRepeaterModule } from '@skyux/lists';
 
 import { InfiniteScrollDemoItem } from './item';
@@ -18,27 +18,26 @@ let nextId = 0;
     }
   `,
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyInfiniteScrollModule, SkyRepeaterModule],
 })
-export class ListsInfiniteScrollRepeaterExampleComponent implements OnInit {
-  protected items: InfiniteScrollDemoItem[] = [];
-  protected itemsHaveMore = true;
+export class ListsInfiniteScrollRepeaterExampleComponent {
+  protected readonly items = signal<InfiniteScrollDemoItem[]>([]);
+  protected readonly itemsHaveMore = signal(true);
 
-  public ngOnInit(): void {
+  constructor() {
     void this.#addData();
   }
 
   protected onScrollEnd(): void {
-    if (this.itemsHaveMore) {
+    if (this.itemsHaveMore()) {
       void this.#addData();
     }
   }
 
   async #addData(): Promise<void> {
     const result = await this.#mockRemote();
-    this.items = this.items.concat(result.data);
-    this.itemsHaveMore = result.hasMore;
+    this.items.update((items) => items.concat(result.data));
+    this.itemsHaveMore.set(result.hasMore);
   }
 
   #mockRemote(): Promise<{

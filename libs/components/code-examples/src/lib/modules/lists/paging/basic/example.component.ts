@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyPagingModule } from '@skyux/lists';
 
 /**
@@ -7,9 +7,8 @@ import { SkyPagingModule } from '@skyux/lists';
 @Component({
   selector: 'app-lists-paging-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyPagingModule],
 })
 export class ListsPagingBasicExampleComponent {
-  protected currentPage = 1;
+  protected readonly currentPage = signal(1);
 }
