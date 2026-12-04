@@ -9,6 +9,7 @@
 * **components/code-examples:** correct initial and option values in field group and radio examples ([#5007](https://github.com/blackbaud/skyux/issues/5007)) ([b71b83d](https://github.com/blackbaud/skyux/commit/b71b83d91d789be0c8ea491fa0653f1e464decbd)), references [#5006](https://github.com/blackbaud/skyux/issues/5006)
 * **components/datetime:** bundle moment locale data so the datepicker uses regional date formats with esbuild ([#4995](https://github.com/blackbaud/skyux/issues/4995)) ([e72f201](https://github.com/blackbaud/skyux/commit/e72f20174b3c318dbd514a6506b09a9a964b6d4a)), references [engineeringsystem/skyux-spa-payables#2389](https://github.com/engineeringsystem/skyux-spa-payables/issues/2389)
 * **components/packages:** add missing SKY UX peer dependencies when converting Stache code components ([#5032](https://github.com/blackbaud/skyux/issues/5032)) ([a9a036b](https://github.com/blackbaud/skyux/commit/a9a036b57e798047bd54f26ac79be55ac159b95c))
+* reduce main-thread blocking when rendering long repeaters ([#5005](https://github.com/blackbaud/skyux/issues/5005)) ([b5a61a9](https://github.com/blackbaud/skyux/commit/b5a61a9affeb0cb8ca6f2bf057c308b124102d99))
 
 ## [15.16.0](https://github.com/blackbaud/skyux/compare/15.15.0...15.16.0) (2026-12-02)
 
