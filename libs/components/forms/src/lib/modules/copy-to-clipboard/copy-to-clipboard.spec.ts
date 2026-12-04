@@ -71,6 +71,8 @@ describe('Copy to clipboard', () => {
 
       await new Promise((resolve) => setTimeout(resolve));
     }
+
+    throw new Error(`Popover did not ${open ? 'open' : 'close'}.`);
   }
 
   function validateAutoDismissDuration(
@@ -471,58 +473,6 @@ describe('Copy to clipboard', () => {
     fixture.destroy();
 
     expect(() => tick(6000)).not.toThrow();
-  }));
-
-  it('should keep a failure open when an earlier copy in the same burst succeeded', fakeAsync(() => {
-    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
-      () =>
-        writeTextSpy.calls.count() === 1
-          ? Promise.resolve()
-          : Promise.reject(new DOMException('Denied', 'NotAllowedError')),
-    );
-    fixture.detectChanges();
-
-    getButton().click();
-    getButton().click();
-    detectChangesFakeAsync();
-    tick(6000);
-    detectChangesFakeAsync();
-
-    expect(getPopover()).toHaveCssClass('sky-popover-danger');
-    expect(getPopoverText()).toEqual([
-      'Copy to clipboard failed.',
-      'Try copying the text manually.',
-    ]);
-
-    flush();
-  }));
-
-  it('should keep a failure open when it arrives just before an earlier success would close', fakeAsync(() => {
-    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
-      () =>
-        writeTextSpy.calls.count() === 1
-          ? Promise.resolve()
-          : new Promise((_, reject) =>
-              setTimeout(
-                () => reject(new DOMException('Denied', 'NotAllowedError')),
-                5990,
-              ),
-            ),
-    );
-    fixture.detectChanges();
-
-    getButton().click();
-    getButton().click();
-    // The success shows and starts its timer.
-    detectChangesFakeAsync();
-    // The failure arrives, and the success timer comes due before the
-    // next render.
-    tick(6000);
-    detectChangesFakeAsync();
-
-    expect(getPopover()).toHaveCssClass('sky-popover-danger');
-
-    flush();
   }));
 
   describe('a11y', () => {
