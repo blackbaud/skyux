@@ -8,7 +8,7 @@
       [hintText]="hintText"
       [labelText]="labelText"
     >
-      @if (lastDonation.errors?.['dateWeekend']) {
+      @if (hasDateWeekendError()) {
         <sky-form-error
           errorName="dateWeekend"
           errorText="Do not pick a weekend."

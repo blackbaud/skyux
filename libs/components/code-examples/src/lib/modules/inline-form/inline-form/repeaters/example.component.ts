@@ -1,11 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyInlineFormButtonLayout,
@@ -13,12 +7,6 @@ import {
   SkyInlineFormConfig,
 } from '@skyux/inline-form';
 import { SkyRepeaterModule } from '@skyux/lists';
-
-interface DemoForm {
-  id: FormControl<string>;
-  note: FormControl<string>;
-  title: FormControl<string>;
-}
 
 interface Item {
   id: string;
@@ -32,9 +20,7 @@ interface Item {
 @Component({
   selector: 'app-inline-form-repeaters-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyButton,
     SkyInputBoxModule,
@@ -42,14 +28,18 @@ interface Item {
   ],
 })
 export class InlineFormRepeatersExampleComponent {
-  protected activeInlineFormId: string | undefined;
-  protected formGroup: FormGroup<DemoForm>;
+  protected readonly activeInlineFormId = signal<string | undefined>(undefined);
+  protected readonly formGroup = new FormGroup({
+    id: new FormControl('', { nonNullable: true }),
+    title: new FormControl('', { nonNullable: true }),
+    note: new FormControl('', { nonNullable: true }),
+  });
 
   protected inlineFormConfig: SkyInlineFormConfig = {
     buttonLayout: SkyInlineFormButtonLayout.SaveCancel,
   };
 
-  protected items: Item[] = [
+  protected readonly items = signal<Item[]>([
     {
       id: '1',
       title: '2019 Spring Gala',
@@ -70,18 +60,10 @@ export class InlineFormRepeatersExampleComponent {
       title: '2020 Spring Gala',
       note: 'Gala for friends and family',
     },
-  ];
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      id: new FormControl('', { nonNullable: true }),
-      title: new FormControl('', { nonNullable: true }),
-      note: new FormControl('', { nonNullable: true }),
-    });
-  }
+  ]);
 
   protected showInlineForm(item: Item): void {
-    this.activeInlineFormId = item.id;
+    this.activeInlineFormId.set(item.id);
     this.formGroup.patchValue({
       note: item.note,
       title: item.title,
@@ -90,14 +72,15 @@ export class InlineFormRepeatersExampleComponent {
 
   protected onInlineFormClose(args: SkyInlineFormCloseArgs): void {
     if (args.reason === 'save') {
-      const found = this.items.find(
-        (item) => item.id === this.activeInlineFormId,
-      );
+      const { note, title } = this.formGroup.value;
 
-      if (found) {
-        found.note = this.formGroup.value.note;
-        found.title = this.formGroup.value.title;
-      }
+      this.items.update((items) =>
+        items.map((item) =>
+          item.id === this.activeInlineFormId()
+            ? { ...item, note, title }
+            : item,
+        ),
+      );
     }
 
     this.formGroup.patchValue({
@@ -106,6 +89,6 @@ export class InlineFormRepeatersExampleComponent {
     });
 
     // Close the active form.
-    this.activeInlineFormId = undefined;
+    this.activeInlineFormId.set(undefined);
   }
 }

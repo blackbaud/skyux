@@ -1,14 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
-  FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
 import { SkyCode } from '@skyux/code';
-import { SkyDatepickerModule } from '@skyux/datetime';
+import { SkyDatepickerModule, SkyFuzzyDate } from '@skyux/datetime';
 import { SkyInputBoxModule } from '@skyux/forms';
 
 /**
@@ -17,9 +15,7 @@ import { SkyInputBoxModule } from '@skyux/forms';
 @Component({
   selector: 'app-datetime-datepicker-fuzzy-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyCode,
     SkyDatepickerModule,
@@ -27,21 +23,18 @@ import { SkyInputBoxModule } from '@skyux/forms';
   ],
 })
 export class DatetimeDatepickerFuzzyExampleComponent {
-  protected formGroup: FormGroup;
+  protected readonly formGroup = new FormGroup({
+    dob: new FormControl<Date | SkyFuzzyDate | null>(new Date(1955, 10, 5), {
+      validators: Validators.required,
+    }),
+  });
+
   protected hintText =
     "Include a partial date if you don't have the exact date.";
-  public helpPopoverContent =
+  protected readonly helpPopoverContent =
     'Your date of birth ensures that your benefits include the supplemental at-home services for your age group.';
 
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      dob: new FormControl(new Date(1955, 10, 5), {
-        validators: Validators.required,
-      }),
-    });
-  }
-
-  protected get getFuzzyDateForDisplay(): string {
-    return JSON.stringify(this.formGroup.get('dob')?.value);
+  protected get fuzzyDateForDisplay(): string {
+    return JSON.stringify(this.formGroup.controls.dob.value);
   }
 }
