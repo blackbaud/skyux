@@ -10,7 +10,7 @@ This skill is a procedure, not a rulebook. It contains no review rules of its
 own. The rules live in exactly two places, and this skill applies them:
 
 - [AGENTS.md](../../../AGENTS.md) and the
-  [.github/instructions/](../../instructions/) files — the persona, the coding
+  [.github/instructions/](../../../.github/instructions/) files — the persona, the coding
   defaults, and the judgment criteria.
 - `reviews.pre_merge_checks.custom_checks` in
   [.coderabbit.yaml](../../../.coderabbit.yaml) — the deterministic pass/fail
