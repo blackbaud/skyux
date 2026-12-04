@@ -18,34 +18,14 @@ env:
   CYPRESS_INSTALL_BINARY: 0
 
 jobs:
-  install-deps:
-    name: Install and cache dependencies
-    runs-on: ubuntu-latest
-    outputs:
-      node-version: ${{ steps.setup-node.outputs.node-version }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # We need to fetch all branches and commits so that Nx affected has a base to compare against.
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        id: setup-node
-        with:
-          cache: 'npm'
-          node-version-file: '.nvmrc'
-      - name: npm install
-        run: npm ci
-        env:
-          CYPRESS_INSTALL_BINARY: 0
-
   agents:
     name: Bootup Nx Cloud agent
     if: ${{ !startsWith( github.head_ref || github.ref_name, 'release-please--' ) }}
     runs-on: ubuntu-latest
-    needs: install-deps
     strategy:
       matrix:
-        agent: [1, 2, 3]
+        # Keep the agent matrix in sync with start-ci-run's agent count.
+        agent: [1, 2, 3, 4]
     env:
       NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
     steps:
@@ -55,7 +35,14 @@ jobs:
         with:
           cache: 'npm'
           node-version-file: '.nvmrc'
+      - name: Cache node modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ steps.setup-node.outputs.node-version }}-modules-${{ hashFiles('package.json', 'package-lock.json') }}
       - name: npm install
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
@@ -69,7 +56,6 @@ jobs:
     name: Build, code coverage unit tests, and linting
     if: ${{ !startsWith( github.head_ref || github.ref_name, 'release-please--' ) }}
     runs-on: ubuntu-latest
-    needs: install-deps
     env:
       NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
     steps:
@@ -77,26 +63,47 @@ jobs:
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v7
+        id: setup-node
         with:
           cache: 'npm'
           node-version-file: '.nvmrc'
-      - run: npx nx-cloud start-ci-run --agent-count=3 --distribute-on="manual"
+      # Each job restores the same Node/lockfile-keyed cache; npm ci runs on a miss.
+      - name: Cache node modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ steps.setup-node.outputs.node-version }}-modules-${{ hashFiles('package.json', 'package-lock.json') }}
+      - run: npx nx-cloud start-ci-run --agent-count=4 --distribute-on="manual"
         if: ${{ env.NX_CLOUD_ACCESS_TOKEN }}
         env:
           NX_VERBOSE_LOGGING: ${{ runner.debug || '' }}
       - name: npm install
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
       - uses: nrwl/nx-set-shas@9885af301bd1be213e975f11ae32c6daeadc4a87 # 4.3.3
-      - name: Run build, lint, test, and posttest for npm packages
+      - name: Run build, lint, test, and posttest in parallel
         run: |
-          npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm'
-        env:
-          NX_VERBOSE_LOGGING: ${{ runner.debug || '' }}
-      - name: Run lint, test, and posttest for non-npm packages
-        run: |
-          npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm'
+          if [ -n "$NX_CLOUD_ACCESS_TOKEN" ]; then
+            npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 2 --exclude '*,!tag:npm' &
+            npm_packages_pid=$!
+            npx nx affected --target lint test posttest --configuration ci --parallel 2 --exclude 'tag:npm' &
+            non_npm_packages_pid=$!
+
+            npm_packages_status=0
+            wait "$npm_packages_pid" || npm_packages_status=$?
+            non_npm_packages_status=0
+            wait "$non_npm_packages_pid" || non_npm_packages_status=$?
+
+            if [ "$npm_packages_status" -ne 0 ] || [ "$non_npm_packages_status" -ne 0 ]; then
+              exit 1
+            fi
+          else
+            npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm'
+            npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm'
+          fi
         env:
           NX_VERBOSE_LOGGING: ${{ runner.debug || '' }}
       - name: Stop
@@ -137,7 +144,6 @@ jobs:
 
   check-workspace:
     name: Check dependencies and resources
-    needs: install-deps
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -145,10 +151,18 @@ jobs:
           # We need to fetch all branches and commits so that Nx affected has a base to compare against.
           fetch-depth: 0
       - uses: actions/setup-node@v7
+        id: setup-node
         with:
           cache: 'npm'
           node-version-file: '.nvmrc'
+      - name: Cache node modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ steps.setup-node.outputs.node-version }}-modules-${{ hashFiles('package.json', 'package-lock.json') }}
       - name: npm install
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
@@ -173,7 +187,6 @@ jobs:
 
   format:
     name: Check formatting
-    needs: install-deps
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -181,12 +194,20 @@ jobs:
           # We need to fetch all branches and commits so that Nx affected has a base to compare against.
           fetch-depth: 0
       - uses: actions/setup-node@v7
+        id: setup-node
         with:
           cache: 'npm'
           node-version-file: '.nvmrc'
+      - name: Cache node modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ steps.setup-node.outputs.node-version }}-modules-${{ hashFiles('package.json', 'package-lock.json') }}
       - name: Derive appropriate SHAs for base and head for `nx affected` commands
         uses: nrwl/nx-set-shas@9885af301bd1be213e975f11ae32c6daeadc4a87 # 4.3.3
       - name: npm install
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
@@ -197,16 +218,23 @@ jobs:
 
   build-dist:
     name: Build packages distribution
-    needs: install-deps
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
+        id: setup-node
         with:
           cache: 'npm'
           node-version-file: '.nvmrc'
+      - name: Cache node modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ steps.setup-node.outputs.node-version }}-modules-${{ hashFiles('package.json', 'package-lock.json') }}
       - name: npm install
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
