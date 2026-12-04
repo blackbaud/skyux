@@ -214,17 +214,7 @@ export function classifyVersionChange(before, after) {
 
   const from = versionsByMajor(beforeRanges);
   const to = versionsByMajor(afterRanges);
-  // A changed operator, such as `^` to `~`, can narrow the range.
-  const [fromOperators, toOperators] = [
-    operators(beforeRanges),
-    operators(afterRanges),
-  ];
-  if (
-    !from ||
-    !to ||
-    fromOperators.size !== toOperators.size ||
-    [...fromOperators].some((operator) => !toOperators.has(operator))
-  ) {
+  if (!from || !to) {
     return 'unknown';
   }
   if (
@@ -232,6 +222,17 @@ export function classifyVersionChange(before, after) {
     [...from.keys()].some((major) => !to.has(major))
   ) {
     return 'major';
+  }
+  // A changed operator, such as `^` to `~`, can narrow the range.
+  const [fromOperators, toOperators] = [
+    operators(beforeRanges),
+    operators(afterRanges),
+  ];
+  if (
+    fromOperators.size !== toOperators.size ||
+    [...fromOperators].some((operator) => !toOperators.has(operator))
+  ) {
+    return 'unknown';
   }
   if ([...from].some(([major, [minor]]) => to.get(major)[0] !== minor)) {
     return 'minor';
@@ -578,15 +579,16 @@ export function assessDiff(base, head) {
       scores.push(scorePath(path));
     }
   }
-  // A barrel renamed to a path that is not a barrel no longer publishes its
-  // exports.
+  // A barrel renamed to a path that is not a barrel, or into another library,
+  // no longer publishes its exports from the original package.
   for (const { path, from } of barrels) {
-    scores.push(
-      scoreBarrel(
-        isBarrel(from) ? readTextAt(base, from) : '',
-        isBarrel(path) ? readTextAt(head, path) : '',
-      ),
-    );
+    const before = isBarrel(from) ? readTextAt(base, from) : '';
+    const after = isBarrel(path) ? readTextAt(head, path) : '';
+    if (publishedLibraryOf(from) === publishedLibraryOf(path)) {
+      scores.push(scoreBarrel(before, after));
+    } else {
+      scores.push(scoreBarrel(before, ''), scoreBarrel('', after));
+    }
   }
 
   return { risk: combineRisk(scores), complexity: scoreComplexity(files) };

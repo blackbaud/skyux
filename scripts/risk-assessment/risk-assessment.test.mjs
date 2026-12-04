@@ -205,6 +205,7 @@ describe('classifyVersionChange', () => {
     ['^21.1.0 || ^22.0.0', '^21.1.0 || ^22.0.1', 'patch'],
     ['^21.1.0 || ^21.9.0', '^21.9.0', 'minor'],
     ['^1.2.3', '~1.2.3', 'unknown'],
+    ['^20.0.0', '~21.0.0', 'major'],
   ]) {
     it(`classifies ${before} -> ${after} as ${expected}`, () => {
       assert.equal(classifyVersionChange(before, after), expected);
@@ -679,6 +680,13 @@ describe('git-based assessment', () => {
     git('mv', 'libs/components/a/src/b.ts', 'libs/components/z/src/index.ts');
     git('commit', '-q', '-m', 'move library');
     shas.moved = git('rev-parse', 'HEAD');
+    git(
+      'mv',
+      'libs/components/z/src/index.ts',
+      'libs/components/z/src/public-api.ts',
+    );
+    git('commit', '-q', '-m', 'rename barrel within library');
+    shas.renamedInLibrary = git('rev-parse', 'HEAD');
 
     git('update-ref', 'refs/risk-assessment/base', 'main');
     process.chdir(repo);
@@ -723,8 +731,16 @@ describe('git-based assessment', () => {
     });
   });
 
-  it('does not count a barrel moved with its exports intact as a removal', () => {
-    const { risk } = assessDiff(shas.barrel, shas.moved);
+  it('floors a barrel moved to another library at 5', () => {
+    assert.deepEqual(assessDiff(shas.barrel, shas.moved).risk, {
+      risk: 5,
+      floor: 5,
+      reasons: ['removes or renames public API'],
+    });
+  });
+
+  it('does not count a barrel renamed within its library as a removal', () => {
+    const { risk } = assessDiff(shas.moved, shas.renamedInLibrary);
     assert.equal(risk.risk, 2);
     assert.deepEqual(risk.reasons, [
       'changes public API exports without removing any',
