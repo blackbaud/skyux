@@ -1,4 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SkyButtonHarness } from '@skyux/forms/testing';
 import {
   SkyConfirmTestingController,
   SkyConfirmTestingModule,
@@ -7,16 +9,21 @@ import {
 import { ModalsConfirmBasicWithControllerExampleComponent } from './example.component';
 
 describe('Testing with SkyConfirmTestingController', () => {
-  function setupTest(): {
+  async function setupTest(): Promise<{
     confirmController: SkyConfirmTestingController;
     fixture: ComponentFixture<ModalsConfirmBasicWithControllerExampleComponent>;
-  } {
+    openButton: SkyButtonHarness;
+  }> {
     const confirmController = TestBed.inject(SkyConfirmTestingController);
     const fixture = TestBed.createComponent(
       ModalsConfirmBasicWithControllerExampleComponent,
     );
+    const openButton =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        SkyButtonHarness,
+      );
 
-    return { confirmController, fixture };
+    return { confirmController, fixture, openButton };
   }
 
   beforeEach(() => {
@@ -28,11 +35,10 @@ describe('Testing with SkyConfirmTestingController', () => {
     });
   });
 
-  it('should click "OK" on a confirmation dialog', () => {
-    const { confirmController, fixture } = setupTest();
+  it('should click "OK" on a confirmation dialog', async () => {
+    const { confirmController, fixture, openButton } = await setupTest();
 
-    fixture.componentInstance.launchConfirm();
-    fixture.detectChanges();
+    await openButton.click();
 
     confirmController.expectOpen({
       message: 'Are you sure?',
@@ -41,14 +47,13 @@ describe('Testing with SkyConfirmTestingController', () => {
     confirmController.ok();
     confirmController.expectNone();
 
-    expect(fixture.componentInstance.selectedAction).toEqual('ok');
+    expect(fixture.componentInstance.selectedAction()).toEqual('ok');
   });
 
-  it('should cancel the confirmation dialog', () => {
-    const { confirmController, fixture } = setupTest();
+  it('should cancel the confirmation dialog', async () => {
+    const { confirmController, fixture, openButton } = await setupTest();
 
-    fixture.componentInstance.launchConfirm();
-    fixture.detectChanges();
+    await openButton.click();
 
     confirmController.expectOpen({
       message: 'Are you sure?',
@@ -57,6 +62,6 @@ describe('Testing with SkyConfirmTestingController', () => {
     confirmController.cancel();
     confirmController.expectNone();
 
-    expect(fixture.componentInstance.selectedAction).toEqual('cancel');
+    expect(fixture.componentInstance.selectedAction()).toEqual('cancel');
   });
 });
