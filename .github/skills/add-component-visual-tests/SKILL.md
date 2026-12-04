@@ -75,11 +75,38 @@ those into new stories.
 4. **Capture snapshots.** The `story` generator also creates a Cypress spec at
    `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`
    that visits the story in each theme (`E2eVariations.forEachTheme`) and
-   captures it with `cy.screenshot` + `cy.percySnapshot`. Keep that pattern
-   for components that render inline and settle immediately; add a visit and
-   capture per named story you added.
+   captures it with a named `.screenshot()` paired with `cy.percySnapshot`.
+   This is the default: add a visit and capture per named story you added, and
+   keep the `.screenshot()` call, which is used during local development.
 
-   For complex rendering, consider `skyVisualTest` (from
+   ```typescript
+   import { E2eVariations } from '@skyux-sdk/e2e-schematics';
+
+   describe('<Name>', () => {
+     E2eVariations.forEachTheme((theme) => {
+       describe(`in ${theme} theme`, () => {
+         beforeEach(() =>
+           cy.visit(
+             `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
+           ),
+         );
+
+         it('should render the component', () => {
+           cy.get('app-<name>')
+             .should('exist')
+             .should('be.visible')
+             .screenshot(`<name>-${theme}`);
+           cy.percySnapshot(`<name>-${theme}`, {
+             widths: E2eVariations.DISPLAY_WIDTHS,
+           });
+         });
+       });
+     });
+   });
+   ```
+
+   Only when a Percy DOM snapshot does not render the component correctly, use
+   `skyVisualTest` (from
    `@skyux-sdk/cypress-commands`, already loaded by the e2e app) instead. It
    sends screenshots to Percy only when the e2e app's `cypress.config.ts`
    registers `sendCypressScreenshotsToPercy` in `setupNodeEvents`; newly
@@ -137,7 +164,8 @@ those into new stories.
   visual state is captured as a `StoryObj` named story or args permutation,
   with no assertion/interaction logic.
 - The Cypress spec captures each named story in every theme
-  (`forEachTheme`), and portaled overlays such as a modal (`sky-modal`) are
+  (`forEachTheme`), with `.screenshot()` + `cy.percySnapshot()` unless a
+  DOM snapshot cannot render the component, and portaled overlays such as a modal (`sky-modal`) are
   captured at the viewport rather than scoped to the wrapper.
 - Any spec using `skyVisualTest` runs in an e2e app whose `cypress.config.ts`
   registers `sendCypressScreenshotsToPercy`, and waits for a content-specific
