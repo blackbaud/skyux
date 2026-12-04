@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyErrorModule } from '@skyux/errors';
 import { SkyButton } from '@skyux/forms';
 
@@ -8,7 +8,6 @@ import { SkyButton } from '@skyux/forms';
 @Component({
   selector: 'app-errors-error-embedded-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton, SkyErrorModule],
 })
 export class ErrorsErrorEmbeddedExampleComponent {

@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyModalCloseArgs, SkyModalService } from '@skyux/modals';
 import {
@@ -25,17 +20,15 @@ import { ModalComponent } from './modal.component';
 @Component({
   selector: 'app-progress-indicator-waterfall-indicator-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyButton, SkyProgressIndicatorModule],
 })
 export class ProgressIndicatorWaterfallIndicatorBasicExampleComponent {
-  protected activeIndex: number | undefined = 0;
+  protected readonly activeIndex = signal<number | undefined>(0);
 
   protected progressMessageStream = new Subject<
     SkyProgressIndicatorMessage | SkyProgressIndicatorMessageType
   >();
 
-  readonly #changeDetectorRef = inject(ChangeDetectorRef);
   readonly #modalSvc = inject(SkyModalService);
 
   protected configureConnection(isProgress: boolean): void {
@@ -73,8 +66,7 @@ export class ProgressIndicatorWaterfallIndicatorBasicExampleComponent {
   }
 
   protected updateIndex(changes: SkyProgressIndicatorChange): void {
-    this.activeIndex = changes.activeIndex;
-    this.#changeDetectorRef.detectChanges();
+    this.activeIndex.set(changes.activeIndex);
   }
 
   protected resetClicked(): void {

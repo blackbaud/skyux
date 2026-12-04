@@ -28,12 +28,14 @@ describe('Help inline with action click', () => {
     });
   });
 
-  it('should click the help inline button', async () => {
+  it('should show an alert when the user clicks the help inline button', async () => {
     const { fixture, helpInlineHarness } = await setupTest();
     fixture.detectChanges();
 
-    const clickSpy = spyOn(fixture.componentInstance, 'onActionClick');
+    const alertSpy = spyOn(window, 'alert');
     await helpInlineHarness.click();
-    expect(clickSpy).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Use help inline to show supplemental information to the user.',
+    );
   });
 });
