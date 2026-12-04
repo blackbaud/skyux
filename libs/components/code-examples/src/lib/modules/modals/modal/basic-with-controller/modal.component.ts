@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
 
@@ -35,7 +35,7 @@ export class ModalComponent {
   readonly #context = inject(ModalContext);
   readonly #instance = inject(SkyModalInstance);
 
-  protected readonly exampleForm = inject(FormBuilder).group({
+  protected readonly exampleForm = new FormGroup({
     value1: new FormControl(this.#context.data?.value1),
   });
 
