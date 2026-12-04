@@ -24,25 +24,6 @@
         ]
       }
     },
-    "copy-to-clipboard": {
-      "summary": "The copy to clipboard component copies text to the clipboard and shows whether the copy succeeded.",
-      "development": {
-        "docsIds": ["SkyCopyToClipboard"],
-        "primaryDocsId": "SkyCopyToClipboard"
-      },
-      "testing": {
-        "docsIds": [
-          "SkyCopyToClipboardHarness",
-          "SkyCopyToClipboardHarnessFilters"
-        ]
-      },
-      "codeExamples": {
-        "docsIds": [
-          "FormsCopyToClipboardBorderlessIconButtonExample",
-          "FormsCopyToClipboardSecondaryButtonExample"
-        ]
-      }
-    },
     "checkbox": {
       "summary": "The checkbox component renders a SKY UX-themed checkbox.",
       "development": {
@@ -70,6 +51,25 @@
           "FormsCheckboxBasicExampleComponent",
           "FormsCheckboxHelpKeyExampleComponent",
           "FormsCheckboxIconGroupExampleComponent"
+        ]
+      }
+    },
+    "copy-to-clipboard": {
+      "summary": "The copy to clipboard component copies text to the clipboard and shows whether the copy succeeded.",
+      "development": {
+        "docsIds": ["SkyCopyToClipboard"],
+        "primaryDocsId": "SkyCopyToClipboard"
+      },
+      "testing": {
+        "docsIds": [
+          "SkyCopyToClipboardHarness",
+          "SkyCopyToClipboardHarnessFilters"
+        ]
+      },
+      "codeExamples": {
+        "docsIds": [
+          "FormsCopyToClipboardBorderlessIconButtonExample",
+          "FormsCopyToClipboardSecondaryButtonExample"
         ]
       }
     },

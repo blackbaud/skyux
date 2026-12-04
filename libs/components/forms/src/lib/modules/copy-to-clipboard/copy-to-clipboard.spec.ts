@@ -58,6 +58,22 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
   }
 
+  // The popover opens and closes on timers, so wait for it rather than for a
+  // fixed delay.
+  async function waitForPopover(open: boolean): Promise<void> {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      await fixture.whenStable();
+
+      const isOpen = !!getPopover()?.classList.contains('sky-popover-visible');
+
+      if (isOpen === open) {
+        return;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+  }
+
   function validateAutoDismissDuration(
     token: string,
     expectedDuration: number,
@@ -118,6 +134,7 @@ describe('Copy to clipboard', () => {
       defaultFixture.nativeElement.querySelector('button');
 
     expect(button).toHaveCssClass('sky-btn-default');
+    expect(button.querySelector('sky-icon')).toExist();
     expect(button.textContent?.trim()).toBe('Copy');
   });
 
@@ -131,14 +148,6 @@ describe('Copy to clipboard', () => {
   describe('default button style', () => {
     beforeEach(() => {
       fixture.componentInstance.buttonStyle.set('default');
-    });
-
-    it('should show a secondary button with the default visible label', () => {
-      fixture.detectChanges();
-
-      expect(getButton()).toHaveCssClass('sky-btn-default');
-      expect(getButton().querySelector('sky-icon')).toExist();
-      expect(getButton().textContent?.trim()).toBe('Copy');
     });
 
     it('should keep the visible label and include the copy target descriptor in the accessible label', () => {
@@ -548,8 +557,7 @@ describe('Copy to clipboard', () => {
       await fixture.whenStable();
 
       getButton().click();
-      await fixture.whenStable();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await waitForPopover(true);
 
       expect(getPopoverText()).toEqual([
         'Copy to clipboard failed.',
@@ -573,8 +581,7 @@ describe('Copy to clipboard', () => {
       await fixture.whenStable();
 
       getButton().click();
-      await fixture.whenStable();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await waitForPopover(true);
 
       expect(getPopover()).toExist();
       // The popover renders outside the fixture, so check the whole page.
@@ -590,13 +597,11 @@ describe('Copy to clipboard', () => {
       await fixture.whenStable();
 
       getButton().click();
-      await fixture.whenStable();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await waitForPopover(true);
       getButton().dispatchEvent(
         new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
       );
-      await fixture.whenStable();
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await waitForPopover(false);
 
       expect(getPopover()).toBeNull();
       // The popover renders outside the fixture, so check the whole page.

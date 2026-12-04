@@ -24,7 +24,7 @@ const RESOURCES: Record<string, SkyLibResources> = {
       message: 'Try copying the text manually.',
     },
     skyux_copy_to_clipboard_label: { message: 'Copy to clipboard' },
-    skyux_copy_to_clipboard_label_with_content: {
+    skyux_copy_to_clipboard_label_with_descriptor: {
       message: 'Copy {0} to clipboard',
     },
     skyux_copy_to_clipboard_success: { message: 'Copied to clipboard' },

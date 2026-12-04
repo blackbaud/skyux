@@ -16,11 +16,11 @@
     "message": "Try copying the text manually."
   },
   "skyux_copy_to_clipboard_label": {
-    "_description": "Accessible label for the copy to clipboard button when no content label is set",
+    "_description": "Accessible label for the copy to clipboard button when no copy target descriptor is set",
     "message": "Copy to clipboard"
   },
-  "skyux_copy_to_clipboard_label_with_content": {
-    "_description": "Accessible label for the copy to clipboard button. {0} is the label of the content it copies, such as event link",
+  "skyux_copy_to_clipboard_label_with_descriptor": {
+    "_description": "Accessible label for the copy to clipboard button. {0} is a short description of the content it copies, such as event link",
     "message": "Copy {0} to clipboard"
   },
   "skyux_copy_to_clipboard_success": {

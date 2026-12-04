@@ -80,35 +80,33 @@ export class SkyCopyToClipboard {
 
   #autoCloseTimeout: number | undefined;
 
-  #notifyPopoverClosed: (() => void) | undefined;
-
-  #popoverClosing: Promise<void> | undefined;
+  #popoverClosing: { closed: Promise<void>; resolve: () => void } | undefined;
 
   // Only the latest copy reports its result. Destroying the component also
   // moves this on, so a copy still pending then reports nothing.
-  #latestCopy = 0;
+  #latestCopyId = 0;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.#latestCopy++;
+      this.#latestCopyId++;
       this.#clearAutoClose();
     });
   }
 
   protected async copy(): Promise<void> {
-    const copy = ++this.#latestCopy;
+    const copyId = ++this.#latestCopyId;
     this.#clearAutoClose();
 
     // A click while a result is showing also closes that result's popover, so
     // wait for it to close before showing the new result. Clicks made while it
     // is still closing wait for the same close.
     if (this.popoverAttached() && !this.#popoverClosing) {
-      this.#popoverClosing = new Promise<void>(
-        (resolve) => (this.#notifyPopoverClosed = resolve),
-      );
+      let resolve!: () => void;
+      const closed = new Promise<void>((r) => (resolve = r));
+      this.#popoverClosing = { closed, resolve };
     }
 
-    const previousResultClosed = this.#popoverClosing;
+    const previousResultClosed = this.#popoverClosing?.closed;
 
     // Read the content outside the clipboard error handling so a target that
     // isn't an element fails loudly instead of reporting a failed copy.
@@ -128,7 +126,7 @@ export class SkyCopyToClipboard {
     // click reaches it, which can happen after the copy finishes.
     await this.#delay(0);
 
-    if (copy !== this.#latestCopy) {
+    if (copyId !== this.#latestCopyId) {
       return;
     }
 
@@ -142,11 +140,10 @@ export class SkyCopyToClipboard {
         previousResultClosed,
         this.#delay(POPOVER_CLOSE_TIMEOUT),
       ]);
-      this.#notifyPopoverClosed = undefined;
       this.#popoverClosing = undefined;
     }
 
-    if (copy !== this.#latestCopy) {
+    if (copyId !== this.#latestCopyId) {
       return;
     }
 
@@ -156,8 +153,7 @@ export class SkyCopyToClipboard {
   protected onPopoverClosed(): void {
     this.#clearAutoClose();
     this.popoverAttached.set(false);
-    this.#notifyPopoverClosed?.();
-    this.#notifyPopoverClosed = undefined;
+    this.#popoverClosing?.resolve();
     this.#popoverClosing = undefined;
   }
 
