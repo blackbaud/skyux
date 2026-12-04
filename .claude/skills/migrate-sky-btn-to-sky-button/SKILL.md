@@ -253,9 +253,9 @@ component, to code-example specs, and to any Cypress/Storybook spec in `apps/e2e
   module-boundary or circular-dependency error), do not work around it. Keep that
   spec's DOM queries, and report the spec and the lint error in your summary.
 - Follow
-  [component-unit-testing.instructions.md](../../instructions/component-unit-testing.instructions.md)
+  [component-unit-testing.instructions.md](../../../.github/instructions/component-unit-testing.instructions.md)
   for library specs and
-  [component-code-examples.instructions.md](../../instructions/component-code-examples.instructions.md)
+  [component-code-examples.instructions.md](../../../.github/instructions/component-code-examples.instructions.md)
   for code-example specs. Do not add new tests just to re-test `SkyButton`; its
   own spec covers it. Add a test only when a migrated button has behavior your
   change touched (for example the click handler moved to `(buttonClick)`).
@@ -289,4 +289,4 @@ If the migrated button lives in a code example under
 Use a `refactor` type with the owning library as scope, for example
 `refactor(components/modals): use sky-button in the confirm dialog`. Do not use
 `feat` or `fix` unless the change alters behavior. Follow
-[commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+[commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).

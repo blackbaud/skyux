@@ -10,7 +10,7 @@ Use this skill to write or backfill the unit test (`<name>.spec.ts`, or
 `<name>.component.spec.ts` / `<name>.directive.spec.ts` for legacy files) for a
 component or directive in a published `@skyux/*` library. The detailed
 conventions live in
-[component-unit-testing.instructions.md](../../instructions/component-unit-testing.instructions.md)
+[component-unit-testing.instructions.md](../../../.github/instructions/component-unit-testing.instructions.md)
 (it auto-applies to `**/libs/components/*/src/lib/**/*.spec.ts`, excluding
 `libs/components/code-examples/**`)
 — read it before writing code rather than guessing.
@@ -28,7 +28,7 @@ thresholds, and Conventional Commits).
 Do NOT use this skill for:
 
 - **Code-example demo specs** (`libs/components/code-examples/**`) — those follow
-  [component-code-examples.instructions.md](../../instructions/component-code-examples.instructions.md).
+  [component-code-examples.instructions.md](../../../.github/instructions/component-code-examples.instructions.md).
 - **Test harness specs** (`libs/components/**/testing/src/**`) — use the
   [add-component-harness](../add-component-harness/SKILL.md) skill.
 - Jest-based projects (`libs/sdk/*`, `manifest`, `packages`) — those use a
@@ -51,7 +51,7 @@ library for exact style; do not invent new patterns.
    `TestComponent` only if none fits.
 
 3. **Write the spec** following
-   [component-unit-testing.instructions.md](../../instructions/component-unit-testing.instructions.md)
+   [component-unit-testing.instructions.md](../../../.github/instructions/component-unit-testing.instructions.md)
    for the TestBed/fixture setup, input-driving, SKY custom matchers, mocking,
    and async helpers. The spec must:
    - exercise every input/output, public method, and template branch;
@@ -72,7 +72,7 @@ library for exact style; do not invent new patterns.
 
 5. **Commit.** Use a Conventional Commit with the `components/<library>` scope
    per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 

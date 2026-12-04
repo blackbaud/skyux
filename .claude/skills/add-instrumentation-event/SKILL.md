@@ -128,7 +128,7 @@ Add a row for every event you add.
    Nx project and are **not** run by `nx test <library>`.
 
 7. **Commit.** Conventional Commit with the `components/<library>` scope per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Context across overlays
 
