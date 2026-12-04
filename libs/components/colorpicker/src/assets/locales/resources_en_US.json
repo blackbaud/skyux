@@ -64,7 +64,11 @@
     "message": "R:"
   },
   "skyux_colorpicker_reset": {
-    "_description": "Label for the reset button to change the color back to the initial color",
-    "message": "Reset color value to white"
+    "_description": "Label for the reset button that changes the color back to its initial value, when the colorpicker has no label text",
+    "message": "Reset color value"
+  },
+  "skyux_colorpicker_reset_with_label": {
+    "_description": "Label for the reset button that changes the color back to its initial value, where {0} is the colorpicker's label text",
+    "message": "Reset {0}"
   }
 }
