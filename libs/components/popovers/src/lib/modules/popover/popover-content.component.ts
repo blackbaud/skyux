@@ -126,6 +126,13 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
    */
   #openTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
+  /**
+   * Whether the popover has become visible since it last reported closing.
+   * Until it has, closing it runs no opacity transition, so `close()` must
+   * report the close itself.
+   */
+  #isShown = false;
+
   public hasFocusableContent(): boolean {
     return (
       this.#coreAdapterService.getFocusableChildren(
@@ -175,6 +182,7 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
     if (this.isOpen()) {
       this.#_opened.next();
     } else {
+      this.#isShown = false;
       this.#_closed.next();
     }
   }
@@ -243,6 +251,7 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
 
       this.#updateArrowOffset();
 
+      this.#isShown = true;
       this.isOpen.set(true);
       this.#changeDetector.markForCheck();
     });
@@ -251,6 +260,11 @@ export class SkyPopoverContentComponent implements OnInit, OnDestroy {
   public close(): void {
     clearTimeout(this.#openTimeoutId);
     this.#openTimeoutId = undefined;
+
+    if (!this.#isShown) {
+      this.#_closed.next();
+      return;
+    }
 
     this.isOpen.set(false);
     this.#changeDetector.markForCheck();
