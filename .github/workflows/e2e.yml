@@ -336,9 +336,7 @@ jobs:
         if: ${{ matrix.project != 'skip' }}
       - name: npm install
         if: ${{ matrix.project != 'skip' }}
-        run: |
-          npm ci
-          npx cypress install
+        run: npm ci
       - name: Cache e2e-schematics
         if: ${{ matrix.project != 'skip' }}
         uses: actions/cache/restore@v5
@@ -361,8 +359,17 @@ jobs:
           project: ${{ matrix.project }}
           percy-token: ${{ secrets[startsWith(matrix.token, 'PERCY_TOKEN_') && matrix.token || 'PERCY_TOKEN_UNSET'] }}
           allow-deleted-screenshots: ${{ contains( fromJSON( needs.install-deps.outputs.pr-labels ), 'screenshot removed' ) }}
-      - name: Verify Cypress
-        run: npx cypress verify
+      # Skip Cypress setup when Percy results can be reused; cache the binary for actual reruns.
+      - name: Cache Cypress
+        uses: actions/cache@v5
+        if: ${{ matrix.project != 'skip' && steps.affected.outputs.affected == 'true' }}
+        with:
+          path: /home/runner/.cache/Cypress
+          key: ${{ runner.os }}-cypress-${{ hashFiles('package-lock.json') }}
+      - name: Install and verify Cypress
+        run: |
+          npx cypress install
+          npx cypress verify
         if: ${{ matrix.project != 'skip' && steps.affected.outputs.affected == 'true' }}
       - name: Percy ${{ matrix.project }}
         shell: bash
