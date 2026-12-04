@@ -30,6 +30,10 @@ let loadedSvgUrl: string | undefined;
 async function getIconMap(
   svgUrl: string,
 ): Promise<Map<string, IconSizesByMode>> {
+  if (!svgUrl) {
+    return new Map();
+  }
+
   const response = await fetch(svgUrl);
 
   /* istanbul ignore next */
@@ -185,7 +189,7 @@ export class SkyIconSvgResolverService {
   }
 
   #warnIfUrlMismatch(): void {
-    if (loadedSvgUrl && loadedSvgUrl !== this.#svgUrl) {
+    if (loadedSvgUrl !== undefined && loadedSvgUrl !== this.#svgUrl) {
       this.#logSvc.warn(
         `SkyIconSvgResolverService only supports one SKY_ICON_SVG_URL value per application. An icon sprite has already been loaded from '${loadedSvgUrl}', so a sprite will not also be loaded from '${this.#svgUrl}'.`,
       );
