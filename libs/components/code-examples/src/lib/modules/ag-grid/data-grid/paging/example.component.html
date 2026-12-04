@@ -4,7 +4,7 @@
 
 <sky-paging
   data-sky-id="paging-grid-paging"
-  [currentPage]="currentPage"
+  [currentPage]="currentPage()"
   [itemCount]="gridData.length"
   [pageSize]="pageSize"
   (currentPageChange)="onPageChange($event)"

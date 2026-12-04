@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   SkyAgGridModule,
   SkyAgGridService,
@@ -17,7 +12,6 @@ import { AgGridAngular } from 'ag-grid-angular';
 import {
   AllCommunityModule,
   ColDef,
-  GridOptions,
   ModelUpdatedEvent,
   ModuleRegistry,
   ValueFormatterParams,
@@ -36,14 +30,12 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-ag-grid-data-grid-inline-help-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgGridAngular, SkyAgGridModule, SkySearchModule, SkyToolbarModule],
 })
 export class AgGridDataGridInlineHelpExampleComponent {
   protected gridData = AG_GRID_DEMO_DATA;
-  protected gridOptions: GridOptions;
   protected readonly searchText = signal('');
-  protected noRowsTemplate: string;
+  protected readonly noRowsTemplate = `<div class="sky-theme-font-body-deemphasized-m">No results found.</div>`;
 
   #columnDefs: ColDef[] = [
     defineSkyAgGridColDef({
@@ -113,17 +105,11 @@ export class AgGridDataGridInlineHelpExampleComponent {
     },
   ];
 
-  readonly #agGridSvc = inject(SkyAgGridService);
-
-  constructor() {
-    this.noRowsTemplate = `<div class="sky-theme-font-body-deemphasized-m">No results found.</div>`;
-
-    this.gridOptions = this.#agGridSvc.getGridOptions({
-      gridOptions: {
-        columnDefs: this.#columnDefs,
-      },
-    });
-  }
+  protected readonly gridOptions = inject(SkyAgGridService).getGridOptions({
+    gridOptions: {
+      columnDefs: this.#columnDefs,
+    },
+  });
 
   protected searchApplied(searchText: string | void): void {
     this.searchText.set(searchText ?? '');
