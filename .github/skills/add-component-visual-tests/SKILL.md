@@ -10,9 +10,7 @@ Use this skill to add Storybook stories that drive Percy visual-regression
 snapshots for a component in a published `@skyux/*` library. The file-level
 conventions live in
 [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md)
-(it auto-applies to the storybook app's `src/app/**` and the
-`*-storybook-e2e` `.cy.ts` specs) — read
-it before writing code rather than guessing.
+— read it before writing code rather than guessing.
 
 Read [AGENTS.md](../../../AGENTS.md) first if you are not already familiar with
 the monorepo's conventions (Nx tasks, the e2e/storybook app layout, and
