@@ -214,7 +214,17 @@ export function classifyVersionChange(before, after) {
 
   const from = versionsByMajor(beforeRanges);
   const to = versionsByMajor(afterRanges);
-  if (!from || !to) {
+  // A changed operator, such as `^` to `~`, can narrow the range.
+  const [fromOperators, toOperators] = [
+    operators(beforeRanges),
+    operators(afterRanges),
+  ];
+  if (
+    !from ||
+    !to ||
+    fromOperators.size !== toOperators.size ||
+    [...fromOperators].some((operator) => !toOperators.has(operator))
+  ) {
     return 'unknown';
   }
   if (
@@ -230,19 +240,30 @@ export function classifyVersionChange(before, after) {
 }
 
 /**
- * Maps each major version in a `||` range list to its `[minor, patch]`.
+ * Maps each major version in a `||` range list to its lowest `[minor, patch]`.
  */
 function versionsByMajor(ranges) {
   const versions = ranges.map((range) => SINGLE_VERSION.exec(range.trim()));
   if (!versions.every(Boolean)) {
     return undefined;
   }
-  return new Map(
-    versions.map(([, major, minor, patch]) => [
-      Number(major),
-      [Number(minor), Number(patch)],
-    ]),
-  );
+  const byMajor = new Map();
+  for (const [, major, minor, patch] of versions) {
+    const version = [Number(minor), Number(patch)];
+    const lowest = byMajor.get(Number(major));
+    if (
+      !lowest ||
+      version[0] < lowest[0] ||
+      (version[0] === lowest[0] && version[1] < lowest[1])
+    ) {
+      byMajor.set(Number(major), version);
+    }
+  }
+  return byMajor;
+}
+
+function operators(ranges) {
+  return new Set(ranges.map((range) => /^[\^~=v]?/.exec(range.trim())[0]));
 }
 
 function scoreDependencyChange(name, section, before, after) {

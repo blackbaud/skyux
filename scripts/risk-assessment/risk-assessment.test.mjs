@@ -203,6 +203,8 @@ describe('classifyVersionChange', () => {
     ['^20.0.0 || ^21.0.0', '^20.0.0 || ^22.0.0', 'major'],
     ['^21.1.0 || ^22.0.0', '^21.1.0 || ^22.3.0', 'minor'],
     ['^21.1.0 || ^22.0.0', '^21.1.0 || ^22.0.1', 'patch'],
+    ['^21.1.0 || ^21.9.0', '^21.9.0', 'minor'],
+    ['^1.2.3', '~1.2.3', 'unknown'],
   ]) {
     it(`classifies ${before} -> ${after} as ${expected}`, () => {
       assert.equal(classifyVersionChange(before, after), expected);
