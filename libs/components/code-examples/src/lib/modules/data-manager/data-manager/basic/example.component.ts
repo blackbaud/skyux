@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyUIConfigService } from '@skyux/core';
 import {
@@ -29,7 +29,6 @@ const SOURCE_ID = 'data_manager_example_id';
   selector: 'app-data-manager-basic-example',
   templateUrl: './example.component.html',
   providers: [SkyDataManagerService, SkyUIConfigService],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SkyDataManagerModule,
     SkyFilterBarModule,
@@ -90,7 +89,7 @@ export class DataManagerBasicExampleComponent {
     });
   }
 
-  public onFruitTypeSearchAsync(
+  protected onFruitTypeSearchAsync(
     args: SkyFilterItemLookupSearchAsyncArgs,
   ): void {
     // In a real-world application the search service might return an Observable

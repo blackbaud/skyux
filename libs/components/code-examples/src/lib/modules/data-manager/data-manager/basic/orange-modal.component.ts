@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   SkyFilterItemModal,
   SkyFilterItemModalInstance,
@@ -10,13 +10,12 @@ import { SkyModalModule } from '@skyux/modals';
 @Component({
   selector: 'app-orange-modal',
   templateUrl: './orange-modal.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, SkyButton, SkyCheckboxModule, SkyModalModule],
 })
 export class OrangeModalComponent implements SkyFilterItemModal {
   public readonly modalInstance = inject(SkyFilterItemModalInstance);
 
-  protected hideOrange = inject(FormBuilder).control(
+  protected hideOrange = new FormControl(
     !!this.modalInstance.context.filterValue?.value,
   );
   protected modalLabel = this.modalInstance.context.filterLabelText;

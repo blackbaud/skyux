@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyDataGrid, SkyDataGridColumn } from '@skyux/data-grid';
 import {
@@ -21,7 +14,6 @@ import { filterItems } from './filters';
 @Component({
   selector: 'app-view-grid',
   templateUrl: './view-grid.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyDataGrid, SkyDataGridColumn, SkyDataManagerModule],
 })
 export class ViewGridComponent {
