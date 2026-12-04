@@ -1,0 +1,46 @@
+# Enforces the pre-review requirement in AGENTS.md by checking for the PR
+# description section that .github/skills/pre-review/SKILL.md defines.
+#
+# `pull_request_target` runs the base branch's copy of this workflow, so a PR
+# cannot edit the check to pass itself. Nothing is checked out.
+name: Pre-review
+on:
+  pull_request_target:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+      - ready_for_review
+
+jobs:
+  check-pre-review:
+    name: Check pre-review
+    runs-on: ubuntu-slim
+    permissions: {}
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (pr.draft) {
+              console.log('Draft PRs are checked when marked ready for review.');
+              return;
+            }
+            // Release, changelog, and translation PRs are generated; cherry-picks
+            // repeat a change that was already reviewed.
+            if (
+              pr.user.login === 'blackbaud-sky-build-user' ||
+              pr.head.ref.startsWith('cherry-pick_')
+            ) {
+              console.log('Automated and cherry-pick PRs are exempt.');
+              return;
+            }
+            const body = (pr.body ?? '').replace(/\r\n/g, '\n');
+            if (/^## Pre-review\n+(Reviewed `[0-9a-f]{7,40}`|Not run: \S)/m.test(body)) {
+              console.log('Pre-review section found.');
+            } else {
+              core.setFailed(
+                'The PR description needs a "## Pre-review" section whose first line is "Reviewed `<sha>`" or "Not run: <reason>". Run the pre-review skill (.github/skills/pre-review/SKILL.md) before marking the PR ready for review.',
+              );
+            }
