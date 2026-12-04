@@ -1,5 +1,5 @@
 <sky-repeater>
-  @for (item of repeaterDemoItems; track item) {
+  @for (item of repeaterDemoItems(); track item.title) {
     <sky-repeater-item>
       <sky-repeater-item-context-menu>
         <sky-dropdown buttonType="context-menu">
@@ -23,7 +23,7 @@
       <sky-repeater-item-content>
         {{ item.description }}
       </sky-repeater-item-content>
-      @if (repeaterDemoShownInlineDeletes.indexOf(item.title) >= 0) {
+      @if (repeaterDemoShownInlineDeletes().indexOf(item.title) >= 0) {
         <sky-inline-delete
           (cancelTriggered)="cancelDeletion(item.title)"
           (deleteTriggered)="deleteItem(item.title)"
