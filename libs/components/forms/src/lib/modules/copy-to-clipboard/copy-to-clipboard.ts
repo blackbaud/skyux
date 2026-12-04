@@ -77,7 +77,7 @@ export class SkyCopyToClipboard {
 
   #autoCloseTimeout: number | undefined;
 
-  #popoverClosing: { closed: Promise<void>; resolve: () => void } | undefined;
+  readonly #resultClosed = new Subject<void>();
 
   // Only the latest copy reports its result. Destroying the component also
   // moves this on, so a copy still pending then reports nothing.
@@ -97,13 +97,9 @@ export class SkyCopyToClipboard {
     // A click while a result is showing also closes that result's popover, so
     // wait for it to close before showing the new result. Clicks made while it
     // is still closing wait for the same close.
-    if (this.popoverAttached() && !this.#popoverClosing) {
-      let resolve!: () => void;
-      const closed = new Promise<void>((r) => (resolve = r));
-      this.#popoverClosing = { closed, resolve };
-    }
-
-    const previousResultClosed = this.#popoverClosing?.closed;
+    const previousResultClosed = this.popoverAttached()
+      ? firstValueFrom(this.#resultClosed)
+      : undefined;
 
     // Read the content outside the clipboard error handling so a target that
     // isn't an element fails loudly instead of reporting a failed copy.
@@ -115,14 +111,24 @@ export class SkyCopyToClipboard {
       this.#liveAnnouncer.clear();
     }
 
-    const copyFailed = !(await this.#tryWriteToClipboard(content));
+    let copyFailed = false;
+
+    try {
+      await this.#windowRef.nativeWindow.navigator.clipboard.writeText(content);
+    } catch {
+      // The clipboard is unavailable or access was denied.
+      copyFailed = true;
+    }
+
     const resultMessage = await this.#getResultMessage(copyFailed);
 
     // Wait for a later task before announcing and showing the result. Screen
     // readers only re-read a repeated message when it's cleared and set again
     // in separate tasks, and the popover trigger toggles the popover when the
     // click reaches it, which can happen after the copy finishes.
-    await this.#delay(0);
+    await new Promise((resolve) =>
+      this.#windowRef.nativeWindow.setTimeout(resolve),
+    );
 
     if (copyId !== this.#latestCopyId) {
       return;
@@ -145,25 +151,7 @@ export class SkyCopyToClipboard {
   protected onPopoverClosed(): void {
     this.#clearAutoClose();
     this.popoverAttached.set(false);
-    this.#popoverClosing?.resolve();
-    this.#popoverClosing = undefined;
-  }
-
-  #delay(milliseconds: number): Promise<void> {
-    return new Promise((resolve) =>
-      this.#windowRef.nativeWindow.setTimeout(resolve, milliseconds),
-    );
-  }
-
-  async #tryWriteToClipboard(content: string): Promise<boolean> {
-    try {
-      await this.#windowRef.nativeWindow.navigator.clipboard.writeText(content);
-
-      return true;
-    } catch {
-      // The clipboard is unavailable or access was denied.
-      return false;
-    }
+    this.#resultClosed.next();
   }
 
   #showResult(copyFailed: boolean): void {
