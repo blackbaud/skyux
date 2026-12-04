@@ -15,6 +15,19 @@ reviews:
   poem: false
   in_progress_fortune: false
 
+  # Keeps CodeRabbit's merge risk aligned with the automated risk labels
+  # (.github/workflows/risk-assessment.yml), which may lower a high score
+  # toward this rating.
+  merge_risk_instructions: |
+    Rate a pull request Minimal only when every change in it falls into these
+    categories and the review finds no concrete defect. A matching change does
+    not lower the rating of a pull request that also makes other changes.
+    - A patch-version bump of a dependency.
+    - Changes limited to comments, JSDoc wording, or formatting, with no
+      change to executable code or types. Adding, removing, or changing a
+      JSDoc tag that is part of the API contract (@deprecated, @preview,
+      @internal) is not comment-only.
+
   # Required for the `error` pre-merge checks below to block a merge. Without
   # it CodeRabbit reports a failing check but never withholds approval, so
   # `mode: error` degrades to a comment. CodeRabbit approves once its comments
