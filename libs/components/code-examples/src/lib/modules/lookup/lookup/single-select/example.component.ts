@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
@@ -17,7 +17,7 @@ import {
   SkyLookupShowMoreConfig,
 } from '@skyux/lookup';
 
-import { map, startWith } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 import { DemoService } from './example.service';
 import { Person } from './person';
@@ -56,21 +56,6 @@ export class LookupSingleSelectExampleComponent {
       ],
     }),
   });
-
-  // In single select mode, the lookup updates its value after an item is added
-  // without marking the view for check, so read form state through signals.
-  protected readonly formValue = toSignal(
-    this.favoritesForm.valueChanges.pipe(startWith(this.favoritesForm.value)),
-    { requireSync: true },
-  );
-
-  protected readonly hasLetterEError = toSignal(
-    this.favoritesForm.statusChanges.pipe(
-      startWith(this.favoritesForm.status),
-      map(() => this.favoritesForm.controls.favoriteName.hasError('letterE')),
-    ),
-    { requireSync: true },
-  );
 
   protected readonly showMoreConfig: SkyLookupShowMoreConfig = {
     nativePickerConfig: {

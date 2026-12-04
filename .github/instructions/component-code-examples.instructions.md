@@ -108,10 +108,14 @@ harness method should appear because the scenario needs it, not to tick it off.
   harness and assert their effect on the example
 - Use harness getters to assert state the example is responsible for, not to
   re-read the values you just filtered by
-- Assert a form control's value through the field's harness (e.g.
+- Assert what a field displays through its harness (e.g.
   `getControl().getValue()`, `getSelectionsText()`), not by querying the DOM
   or parsing the example's `<pre>` form-model display — that display is demo
-  chrome, and consumers' apps won't have it
+  chrome, and consumers' apps won't have it. These getters read the rendered
+  value, not the form control's model value, so they won't catch a model that
+  drifts from the display. Where the example acts on the model value, assert
+  that effect too (e.g. a validator's error via
+  `SkyInputBoxHarness.hasCustomFormError()`)
 - Don't call deprecated harness methods; use the replacement named in the
   `@deprecated` tag. `@typescript-eslint/no-deprecated` only warns here, and
   `npm run lint:affected` runs with `--quiet`, which hides warnings
