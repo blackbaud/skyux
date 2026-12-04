@@ -12,7 +12,11 @@
           <sky-fluid-grid gutterSize="small">
             <sky-row>
               <sky-column [screenSmall]="12" [screenMedium]="4">
-                <sky-input-box labelText="First name" [stacked]="true">
+                <sky-input-box
+                  data-sky-id="first-name"
+                  labelText="First name"
+                  [stacked]="true"
+                >
                   <input type="text" formControlName="firstName" />
                 </sky-input-box>
               </sky-column>
@@ -22,7 +26,7 @@
                 </sky-input-box>
               </sky-column>
               <sky-column [screenSmall]="12" [screenMedium]="4">
-                <sky-input-box labelText="Last name">
+                <sky-input-box data-sky-id="last-name" labelText="Last name">
                   <input type="text" formControlName="lastName" />
                 </sky-input-box>
               </sky-column>
@@ -36,14 +40,18 @@
           <sky-fluid-grid gutterSize="small">
             <sky-row>
               <sky-column [screenSmall]="12" [screenMedium]="6">
-                <sky-input-box labelText="Phone Number" [stacked]="true">
+                <sky-input-box
+                  data-sky-id="phone-number"
+                  labelText="Phone Number"
+                  [stacked]="true"
+                >
                   <sky-phone-field defaultCountry="us">
                     <input formControlName="phoneNumber" skyPhoneFieldInput />
                   </sky-phone-field>
                 </sky-input-box>
               </sky-column>
               <sky-column [screenSmall]="12" [screenMedium]="6">
-                <sky-input-box labelText="Email">
+                <sky-input-box data-sky-id="email" labelText="Email">
                   <input type="email" formControlName="email" />
                 </sky-input-box>
               </sky-column>
@@ -58,6 +66,7 @@
             <sky-row>
               <sky-column [screenSmall]="12">
                 <sky-checkbox
+                  data-sky-id="terms-accepted"
                   formControlName="termsAccepted"
                   labelText="Accept terms and conditions"
                   required

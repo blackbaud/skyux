@@ -30,12 +30,12 @@ describe('Static tabs demo with add and close', () => {
   });
 
   it('should set up tabs', async () => {
-    const { harness, fixture } = await setupTest({ dataSkyId: 'tab-demo' });
+    const { harness } = await setupTest({ dataSkyId: 'tab-demo' });
 
-    const spy = spyOn(fixture.componentInstance, 'onNewTabClick');
+    const alertSpy = spyOn(window, 'alert');
     await harness.clickNewTabButton();
 
-    expect(spy).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('Add tab clicked!');
 
     const tabButtonHarnesses = await harness.getTabButtonHarnesses();
     expect(tabButtonHarnesses.length).toBe(3);
