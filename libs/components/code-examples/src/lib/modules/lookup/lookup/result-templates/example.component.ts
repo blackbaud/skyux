@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyWaitService } from '@skyux/indicators';
 import {
@@ -37,7 +37,10 @@ import { Person } from './person';
   ],
 })
 export class LookupResultTemplatesExampleComponent {
-  protected readonly favoritesForm = inject(FormBuilder).group({
+  readonly #svc = inject(DemoService);
+  readonly #waitSvc = inject(SkyWaitService);
+
+  protected readonly favoritesForm = new FormGroup({
     favoriteNames: new FormControl<Person[]>([
       {
         name: 'Shirley',
@@ -55,9 +58,6 @@ export class LookupResultTemplatesExampleComponent {
       selectionDescriptor: 'names',
     },
   }));
-
-  readonly #svc = inject(DemoService);
-  readonly #waitSvc = inject(SkyWaitService);
 
   constructor() {
     // If you need to execute some logic after the lookup values change,

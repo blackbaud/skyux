@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyAutocompleteModule,
@@ -26,7 +26,7 @@ export class LookupAutocompleteAnyValueExampleComponent {
     undefined,
   );
 
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     favoriteColor: this.favoriteColor,
   });
 

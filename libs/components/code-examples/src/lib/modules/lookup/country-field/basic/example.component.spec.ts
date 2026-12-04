@@ -7,7 +7,7 @@ import { LookupCountryFieldBasicExampleComponent } from './example.component';
 
 describe('Basic country field example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
-    harness: SkyCountryFieldHarness;
+    countryFieldHarness: SkyCountryFieldHarness;
     inputBoxHarness: SkyInputBoxHarness;
   }> {
     const fixture = TestBed.createComponent(
@@ -18,12 +18,15 @@ describe('Basic country field example', () => {
     const inputBoxHarness = await loader.getHarness(
       SkyInputBoxHarness.with({ dataSkyId: options.dataSkyId }),
     );
-    const harness = await inputBoxHarness.queryHarness(SkyCountryFieldHarness);
+
+    const countryFieldHarness = await inputBoxHarness.queryHarness(
+      SkyCountryFieldHarness,
+    );
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { harness, inputBoxHarness };
+    return { countryFieldHarness, inputBoxHarness };
   }
 
   beforeEach(() => {
@@ -33,38 +36,42 @@ describe('Basic country field example', () => {
   });
 
   it('should set up country field input', async () => {
-    const { harness } = await setupTest({
+    const { countryFieldHarness } = await setupTest({
       dataSkyId: 'country-field',
     });
 
-    await expectAsync(harness.getValue()).toBeResolvedTo('Australia');
+    const ctrl = await countryFieldHarness.getControl();
 
-    await harness.focus();
-    await harness.enterText('ger');
+    await expectAsync(ctrl.getValue()).toBeResolvedTo('Australia');
 
-    const searchResultsText = await harness.getSearchResultsText();
+    await ctrl.focus();
+    await ctrl.setValue('ger');
+
+    const searchResultsText = await countryFieldHarness.getSearchResultsText();
 
     expect(searchResultsText.length).toBe(4);
 
-    await harness.clear();
-    await harness.enterText('can');
+    await ctrl.clear();
+    await ctrl.setValue('can');
 
-    const searchResults = await harness.getSearchResults();
+    const searchResults = await countryFieldHarness.getSearchResults();
     await expectAsync(searchResults[1].getText()).toBeResolvedTo('Canada');
 
     await searchResults[1].select();
 
-    await expectAsync(harness.getValue()).toBeResolvedTo('Canada');
+    await expectAsync(ctrl.getValue()).toBeResolvedTo('Canada');
   });
 
   it('should show an error when an unavailable country is selected', async () => {
-    const { harness, inputBoxHarness } = await setupTest({
+    const { countryFieldHarness, inputBoxHarness } = await setupTest({
       dataSkyId: 'country-field',
     });
 
-    await harness.focus();
-    await harness.enterText('mex');
-    await harness.selectSearchResult({ text: 'Mexico' });
+    const ctrl = await countryFieldHarness.getControl();
+
+    await ctrl.focus();
+    await ctrl.setValue('mex');
+    await countryFieldHarness.selectSearchResult({ text: 'Mexico' });
 
     await expectAsync(
       inputBoxHarness.hasCustomFormError('invalidCountry'),

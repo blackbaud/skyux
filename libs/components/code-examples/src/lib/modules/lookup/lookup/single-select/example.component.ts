@@ -3,8 +3,8 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -38,7 +38,10 @@ import { Person } from './person';
   ],
 })
 export class LookupSingleSelectExampleComponent {
-  protected readonly favoritesForm = inject(FormBuilder).group({
+  readonly #svc = inject(DemoService);
+  readonly #waitSvc = inject(SkyWaitService);
+
+  protected readonly favoritesForm = new FormGroup({
     favoriteName: new FormControl<Person[]>([{ name: 'Shirley' }], {
       validators: [
         (control: AbstractControl<Person[] | null>): ValidationErrors => {
@@ -74,9 +77,6 @@ export class LookupSingleSelectExampleComponent {
       selectionDescriptor: 'names',
     },
   };
-
-  readonly #svc = inject(DemoService);
-  readonly #waitSvc = inject(SkyWaitService);
 
   constructor() {
     // If you need to execute some logic after the lookup values change,

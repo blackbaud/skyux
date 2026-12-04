@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyIconModule } from '@skyux/icon';
 import {
@@ -26,14 +26,8 @@ import { Ocean } from './ocean';
   ],
 })
 export class LookupAutocompleteCustomSearchExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
-  protected readonly largestOcean = this.#formBuilder.control({
-    title: 'Arctic',
-    id: 1,
-  });
-  protected readonly formGroup = this.#formBuilder.group({
-    largestOcean: this.largestOcean,
+  protected readonly formGroup = new FormGroup({
+    largestOcean: new FormControl<Ocean>({ title: 'Arctic', id: 1 }),
   });
 
   protected oceans: Ocean[] = [

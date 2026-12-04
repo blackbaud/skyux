@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyIdModule } from '@skyux/core';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyWaitService } from '@skyux/indicators';
@@ -35,7 +35,7 @@ import { Person } from './person';
   ],
 })
 export class LookupAddItemExampleComponent {
-  protected readonly favoritesForm = inject(FormBuilder).group({
+  protected readonly favoritesForm = new FormGroup({
     favoriteNames: new FormControl<Person[]>([{ id: '16', name: 'Shirley' }]),
   });
 

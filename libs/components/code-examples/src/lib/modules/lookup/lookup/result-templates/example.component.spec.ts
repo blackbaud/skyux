@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyLookupHarness } from '@skyux/lookup/testing';
 
@@ -14,7 +14,6 @@ describe('Lookup result templates example', () => {
 
   async function setupTest(): Promise<{
     lookupHarness: SkyLookupHarness;
-    fixture: ComponentFixture<LookupResultTemplatesExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       LookupResultTemplatesExampleComponent,
@@ -27,17 +26,7 @@ describe('Lookup result templates example', () => {
       )
     ).queryHarness(SkyLookupHarness);
 
-    return { lookupHarness, fixture };
-  }
-
-  function getFormModel(
-    fixture: ComponentFixture<LookupResultTemplatesExampleComponent>,
-  ): unknown {
-    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
-      'pre',
-    )?.textContent;
-
-    return JSON.parse(formModel ?? '');
+    return { lookupHarness };
   }
 
   beforeEach(() => {
@@ -80,7 +69,7 @@ describe('Lookup result templates example', () => {
       }),
     );
 
-    await lookupHarness.enterText('be');
+    await (await lookupHarness.getControl()).setValue('be');
 
     const results = await lookupHarness.getSearchResults();
     const templateItemHarness =
@@ -124,7 +113,7 @@ describe('Lookup result templates example', () => {
   });
 
   it('should update the form control when a favorite name is selected', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.callFake(() =>
       of({
@@ -139,18 +128,16 @@ describe('Lookup result templates example', () => {
       }),
     );
 
-    await lookupHarness.enterText('be');
+    await (await lookupHarness.getControl()).setValue('be');
 
     const allResultHarnesses = await lookupHarness.getSearchResults();
     const firstResultHarness = allResultHarnesses[0];
     await firstResultHarness.select();
 
-    expect(getFormModel(fixture)).toEqual({
-      favoriteNames: [
-        { name: 'Shirley', formal: 'Ms. Bennett' },
-        { name: 'Abed', formal: 'Mr. Nadir' },
-      ],
-    });
+    await expectAsync(lookupHarness.getSelectionsText()).toBeResolvedTo([
+      'Shirley',
+      'Abed',
+    ]);
   });
 
   it('should respect the selection descriptor', async () => {

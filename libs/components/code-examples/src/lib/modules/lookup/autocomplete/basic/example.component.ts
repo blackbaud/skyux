@@ -1,9 +1,13 @@
 import { JsonPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyIdModule } from '@skyux/core';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyAutocompleteModule } from '@skyux/lookup';
+
+interface Color {
+  name: string;
+}
 
 /**
  * @title Autocomplete with basic setup
@@ -20,7 +24,7 @@ import { SkyAutocompleteModule } from '@skyux/lookup';
   ],
 })
 export class LookupAutocompleteBasicExampleComponent {
-  protected readonly colors: { name: string }[] = [
+  protected readonly colors: Color[] = [
     { name: 'Red' },
     { name: 'Blue' },
     { name: 'Green' },
@@ -34,7 +38,7 @@ export class LookupAutocompleteBasicExampleComponent {
     { name: 'Black' },
   ];
 
-  protected readonly formGroup = inject(FormBuilder).group({
-    favoriteColor: new FormControl<{ name: string } | undefined>(undefined),
+  protected readonly formGroup = new FormGroup({
+    favoriteColor: new FormControl<Color | undefined>(undefined),
   });
 }

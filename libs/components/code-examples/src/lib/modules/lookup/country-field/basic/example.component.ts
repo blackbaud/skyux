@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -38,10 +38,7 @@ export class LookupCountryFieldBasicExampleComponent {
     },
   );
 
-  protected readonly countryForm = inject(FormBuilder).group({
+  protected readonly countryForm = new FormGroup({
     country: this.countryControl,
   });
-
-  protected helpPopoverContent =
-    'We use the country to validate your passport within 10 business days. You can update it at any time.';
 }

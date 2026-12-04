@@ -1,14 +1,13 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyAutocompleteHarness } from '@skyux/lookup/testing';
 
 import { LookupAutocompleteBasicExampleComponent } from './example.component';
 
 describe('Basic autocomplete example', () => {
-  async function setupTest(options: { dataSkyId: string }): Promise<{
-    harness: SkyAutocompleteHarness;
-    fixture: ComponentFixture<LookupAutocompleteBasicExampleComponent>;
-  }> {
+  async function setupTest(options: {
+    dataSkyId: string;
+  }): Promise<{ harness: SkyAutocompleteHarness }> {
     const fixture = TestBed.createComponent(
       LookupAutocompleteBasicExampleComponent,
     );
@@ -21,7 +20,7 @@ describe('Basic autocomplete example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { harness, fixture };
+    return { harness };
   }
 
   beforeEach(() => {
@@ -31,33 +30,31 @@ describe('Basic autocomplete example', () => {
   });
 
   it('should set up favorite color autocomplete input', async () => {
-    const { harness, fixture } = await setupTest({
+    const { harness } = await setupTest({
       dataSkyId: 'favorite-color',
     });
 
-    await harness.focus();
-    await harness.enterText('b');
+    const ctrl = await harness.getControl();
+
+    await ctrl.focus();
+    await ctrl.setValue('b');
 
     const searchResultsText = await harness.getSearchResultsText();
 
     expect(searchResultsText.length).toBe(3);
 
-    await harness.clear();
-    await harness.enterText('blu');
+    await ctrl.clear();
+    await ctrl.setValue('blu');
 
     const searchResults = await harness.getSearchResults();
     await expectAsync(searchResults[0].getDescriptorValue()).toBeResolvedTo(
       'Blue',
     );
+
     await expectAsync(searchResults[0].getText()).toBeResolvedTo('Blue');
 
     await searchResults[0].select();
 
-    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
-      'pre',
-    )?.textContent;
-    expect(JSON.parse(formModel ?? '')).toEqual({
-      favoriteColor: { name: 'Blue' },
-    });
+    await expectAsync(ctrl.getValue()).toBeResolvedTo('Blue');
   });
 });

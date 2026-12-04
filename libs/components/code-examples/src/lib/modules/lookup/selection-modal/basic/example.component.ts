@@ -19,10 +19,10 @@ import { Person } from './person';
   imports: [SkyButton],
 })
 export class LookupSelectionModalBasicExampleComponent {
-  protected readonly selectedPeople = signal<Person[]>([]);
-
   readonly #searchSvc = inject(ExampleService);
   readonly #selectionModalSvc = inject(SkySelectionModalService);
+
+  protected readonly selectedPeople = signal<Person[]>([]);
 
   protected showSelectionModal(): void {
     const instance = this.#selectionModalSvc.open({

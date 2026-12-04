@@ -1,11 +1,15 @@
 import { JsonPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyAutocompleteModule,
   SkyAutocompleteSearchFunctionFilter,
 } from '@skyux/lookup';
+
+interface Color {
+  name: string;
+}
 
 /**
  * @title Autocomplete with search filters
@@ -21,7 +25,7 @@ import {
   ],
 })
 export class LookupAutocompleteSearchFiltersExampleComponent {
-  protected colors: { name: string }[] = [
+  protected colors: Color[] = [
     { name: 'Red' },
     { name: 'Blue' },
     { name: 'Green' },
@@ -35,12 +39,12 @@ export class LookupAutocompleteSearchFiltersExampleComponent {
     { name: 'Black' },
   ];
 
-  protected readonly formGroup = inject(FormBuilder).group({
-    favoriteColor: undefined,
+  protected readonly formGroup = new FormGroup({
+    favoriteColor: new FormControl<Color | undefined>(undefined),
   });
 
   protected searchFilters: SkyAutocompleteSearchFunctionFilter[] = [
-    (searchText: string, item: { name: string }): boolean => {
+    (searchText: string, item: Color): boolean => {
       return item.name !== 'Red';
     },
   ];

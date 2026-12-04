@@ -1,6 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormArray,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import {
   SkyButton,
   SkyCheckboxModule,
@@ -32,7 +37,6 @@ import { Person } from './person';
 })
 export class PickerModalComponent {
   protected readonly context = inject(SkyLookupShowMoreCustomPickerContext);
-  readonly #formBuilder = inject(FormBuilder);
   readonly #modalInstance = inject(SkyModalInstance);
   readonly #svc = inject(DemoService);
 
@@ -49,15 +53,16 @@ export class PickerModalComponent {
       return undefined;
     }
 
-    return this.#formBuilder.group({
-      people: this.#formBuilder.array(
-        people.map((item: Person) =>
-          this.#formBuilder.control(
-            (this.context.initialValue as Person[]).findIndex(
-              (initialItem) => initialItem.name === item.name,
-            ) >= 0,
-            { nonNullable: true },
-          ),
+    return new FormGroup({
+      people: new FormArray(
+        people.map(
+          (item: Person) =>
+            new FormControl(
+              (this.context.initialValue as Person[]).some(
+                (initialItem) => initialItem.name === item.name,
+              ),
+              { nonNullable: true },
+            ),
         ),
       ),
     });

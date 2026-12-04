@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyLookupHarness } from '@skyux/lookup/testing';
 
@@ -14,7 +14,6 @@ describe('Lookup single-select example', () => {
   async function setupTest(): Promise<{
     inputBoxHarness: SkyInputBoxHarness;
     lookupHarness: SkyLookupHarness;
-    fixture: ComponentFixture<LookupSingleSelectExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(LookupSingleSelectExampleComponent);
     const loader = TestbedHarnessEnvironment.loader(fixture);
@@ -24,17 +23,7 @@ describe('Lookup single-select example', () => {
     );
     const lookupHarness = await inputBoxHarness.queryHarness(SkyLookupHarness);
 
-    return { inputBoxHarness, lookupHarness, fixture };
-  }
-
-  function getFormModel(
-    fixture: ComponentFixture<LookupSingleSelectExampleComponent>,
-  ): unknown {
-    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
-      'pre',
-    )?.textContent;
-
-    return JSON.parse(formModel ?? '');
+    return { inputBoxHarness, lookupHarness };
   }
 
   beforeEach(() => {
@@ -59,11 +48,13 @@ describe('Lookup single-select example', () => {
   it('should set the expected initial value', async () => {
     const { lookupHarness } = await setupTest();
 
-    await expectAsync(lookupHarness.getValue()).toBeResolvedTo('Shirley');
+    await expectAsync(
+      (await lookupHarness.getControl()).getValue(),
+    ).toBeResolvedTo('Shirley');
   });
 
   it('should update the form control when a favorite name is selected', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.callFake((searchText) =>
       of({
@@ -80,14 +71,14 @@ describe('Lookup single-select example', () => {
       }),
     );
 
-    await lookupHarness.enterText('b');
+    const ctrl = await lookupHarness.getControl();
+
+    await ctrl.setValue('b');
     await lookupHarness.selectSearchResult({
       text: 'Bernard',
     });
 
-    expect(getFormModel(fixture)).toEqual({
-      favoriteName: [{ name: 'Bernard' }],
-    });
+    await expectAsync(ctrl.getValue()).toBeResolvedTo('Bernard');
   });
 
   it('should respect the selection descriptor', async () => {
@@ -119,7 +110,7 @@ describe('Lookup single-select example', () => {
   });
 
   it('should select a newly added name', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.returnValue(
       of({ hasMore: false, people: [], totalCount: 0 }),
@@ -128,13 +119,12 @@ describe('Lookup single-select example', () => {
     mockSvc.addPerson.and.returnValue(of(1).pipe(delay(10)));
 
     // The add button is displayed in the lookup's search results dropdown.
-    await lookupHarness.enterText('n');
+    const ctrl = await lookupHarness.getControl();
+
+    await ctrl.setValue('n');
     await lookupHarness.clickAddButton();
 
-    await expectAsync(lookupHarness.getValue()).toBeResolvedTo('Newman');
-    expect(getFormModel(fixture)).toEqual({
-      favoriteName: [{ name: 'Newman' }],
-    });
+    await expectAsync(ctrl.getValue()).toBeResolvedTo('Newman');
   });
 
   it('should show an error when a name without the letter E is selected', async () => {
@@ -148,7 +138,7 @@ describe('Lookup single-select example', () => {
       inputBoxHarness.hasCustomFormError('letterE'),
     ).toBeResolvedTo(false);
 
-    await lookupHarness.enterText('t');
+    await (await lookupHarness.getControl()).setValue('t');
     await lookupHarness.selectSearchResult({ text: 'Troy' });
 
     await expectAsync(

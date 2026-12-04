@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyAutocompleteModule,
@@ -24,11 +24,8 @@ import { Planet } from './planet';
   ],
 })
 export class LookupAutocompleteAdvancedExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
-  protected readonly farthestPlanet = this.#formBuilder.control({});
-  protected readonly formGroup = this.#formBuilder.group({
-    farthestPlanet: this.farthestPlanet,
+  protected readonly formGroup = new FormGroup({
+    farthestPlanet: new FormControl<Planet | undefined>(undefined),
   });
 
   protected planets: Planet[] = [

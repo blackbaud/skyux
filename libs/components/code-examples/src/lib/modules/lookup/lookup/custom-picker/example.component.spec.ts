@@ -112,16 +112,6 @@ describe('Lookup custom picker example', () => {
     return { lookupHarness, fixture };
   }
 
-  function getFormModel(
-    fixture: ComponentFixture<LookupCustomPickerExampleComponent>,
-  ): unknown {
-    const formModel = (fixture.nativeElement as HTMLElement).querySelector(
-      'pre',
-    )?.textContent;
-
-    return JSON.parse(formModel ?? '');
-  }
-
   beforeEach(() => {
     // Create a mock search service. In a real-world application, the search
     // service would make a web request which should be avoided in unit tests.
@@ -147,7 +137,7 @@ describe('Lookup custom picker example', () => {
   });
 
   it('should update the form control when a favorite name is selected', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.callFake(() =>
       of({
@@ -162,7 +152,7 @@ describe('Lookup custom picker example', () => {
       }),
     );
 
-    await lookupHarness.enterText('Be');
+    await (await lookupHarness.getControl()).setValue('Be');
 
     const allResultHarnesses = await lookupHarness.getSearchResults();
     const firstResultHarness = allResultHarnesses[0];
@@ -171,12 +161,10 @@ describe('Lookup custom picker example', () => {
       await firstResultHarness.select();
     }
 
-    expect(getFormModel(fixture)).toEqual({
-      favoriteNames: [
-        { name: 'Shirley', formal: 'Ms. Bennett' },
-        { name: 'Abed', formal: 'Mr. Nadir' },
-      ],
-    });
+    await expectAsync(lookupHarness.getSelectionsText()).toBeResolvedTo([
+      'Shirley',
+      'Abed',
+    ]);
   });
 
   it('should use a custom picker', async () => {
@@ -205,11 +193,9 @@ describe('Lookup custom picker example', () => {
 
     await customPickerHarness.save();
 
-    expect(getFormModel(fixture)).toEqual({
-      favoriteNames: [
-        { name: 'Ben', formal: 'Mr. Chang' },
-        { name: 'Garrett', formal: 'Mr. Lambert' },
-      ],
-    });
+    await expectAsync(lookupHarness.getSelectionsText()).toBeResolvedTo([
+      'Ben',
+      'Garrett',
+    ]);
   });
 });

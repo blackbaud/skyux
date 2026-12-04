@@ -49,6 +49,13 @@ examples predate these conventions.
   docs pipeline reads it.
 - Follow Angular best practices in
   [angular.instructions.md](./angular.instructions.md).
+- **Reactive forms**: build them with constructors — `new FormGroup`,
+  `new FormControl`, `new FormArray` — not `FormBuilder`, and never mix the
+  two. Give a control an explicit type when its initial value doesn't convey
+  it (e.g. `new FormControl<Person | undefined>(undefined)`). Constructors
+  are Angular's primary documented pattern, are no longer than the builder
+  for typed controls, and avoid the builder's `['', Validators.required]`
+  array shorthand, which readers misread and which can't carry a type.
 - Keep the example a clear, realistic showcase of the component's public API;
   it is consumer-facing documentation.
 

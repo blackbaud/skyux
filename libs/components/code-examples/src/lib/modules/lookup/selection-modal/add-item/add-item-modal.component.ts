@@ -1,5 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
 
@@ -11,9 +16,9 @@ let nextId = 21;
   imports: [ReactiveFormsModule, SkyButton, SkyInputBoxModule, SkyModalModule],
 })
 export class AddItemModalComponent {
-  protected readonly formGroup = inject(FormBuilder).group({
-    id: [`${nextId++}`],
-    name: ['', Validators.required],
+  protected readonly formGroup = new FormGroup({
+    id: new FormControl(`${nextId++}`),
+    name: new FormControl('', Validators.required),
   });
 
   readonly #modal = inject(SkyModalInstance);
