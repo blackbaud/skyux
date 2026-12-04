@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -28,7 +28,7 @@ export class AutonumericCurrencyExampleComponent {
     digitGroupSeparator: '',
   };
 
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     donationAmount: new FormControl(1234.5678, [Validators.required]),
   });
 }
