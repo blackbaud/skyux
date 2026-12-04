@@ -71,6 +71,14 @@ describe('Basic radio group example', () => {
     await expectAsync(radioButtons[4].getHintText()).toBeResolvedTo('');
   });
 
+  it('should select cash by default', async () => {
+    const harness = await setupTest({ dataSkyId: 'radio-group' });
+
+    const radioButtons = await harness.getRadioButtons();
+
+    await expectAsync(radioButtons[0].isChecked()).toBeResolvedTo(true);
+  });
+
   it('should display an error message when there is a custom validation error', async () => {
     const harness = await setupTest({ dataSkyId: 'radio-group' });
 

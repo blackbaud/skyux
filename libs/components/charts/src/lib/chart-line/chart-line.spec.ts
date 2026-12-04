@@ -893,7 +893,7 @@ describe('Chart line component with a theme service', () => {
 });
 
 describe('Chart line component with a locale', () => {
-  it('should format a time scale for the current locale', () => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TestComponent],
       providers: [
@@ -907,7 +907,9 @@ describe('Chart line component with a locale', () => {
         },
       ],
     });
+  });
 
+  it('should format a time scale for the current locale', () => {
     const fixture = TestBed.createComponent(TestComponent);
     fixture.componentRef.setInput('categories', ['2026-01-15', '2026-04-01']);
     fixture.componentRef.setInput('timeUnit', 'month');
@@ -921,6 +923,20 @@ describe('Chart line component with a locale', () => {
       '15. Jan. 2026',
       '1. Apr. 2026',
     ]);
+
+    fixture.destroy();
+  });
+
+  it('should format values for the current locale', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.componentRef.setInput('values', [1234.5, 20]);
+    fixture.detectChanges();
+
+    const tableSvc = fixture.debugElement
+      .query(By.directive(SkyChart))
+      .injector.get(SkyChartTableService);
+
+    expect(tableSvc.table()?.series[0].values).toEqual(['1.234,5', '20']);
 
     fixture.destroy();
   });
