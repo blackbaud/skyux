@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -32,7 +32,7 @@ export class ModalComponent {
 
   readonly #instance = inject(SkyModalInstance);
 
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     firstName: new FormControl('', Validators.required),
     middleName: new FormControl(''),
     lastName: new FormControl('', Validators.required),

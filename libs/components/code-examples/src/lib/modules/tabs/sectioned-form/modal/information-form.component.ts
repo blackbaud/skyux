@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -25,7 +25,7 @@ export class InformationFormComponent {
   protected id = '5324901';
   protected name = '';
   protected nameRequired = false;
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     name: new FormControl(this.name, { nonNullable: true }),
     nameRequired: new FormControl(this.nameRequired, { nonNullable: true }),
     id: new FormControl(this.id, {
