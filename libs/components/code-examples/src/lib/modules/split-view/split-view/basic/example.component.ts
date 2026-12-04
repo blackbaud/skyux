@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkySummaryActionBarModule } from '@skyux/action-bars';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyDescriptionListModule } from '@skyux/layout';
@@ -20,11 +15,6 @@ import { Subject } from 'rxjs';
 
 import { Record } from './record';
 
-interface DemoForm {
-  approvedAmount: FormControl<number>;
-  comments: FormControl<string>;
-}
-
 /**
  * @title Split view with basic setup
  * @docsDemoHidden
@@ -32,9 +22,7 @@ interface DemoForm {
 @Component({
   selector: 'app-split-view-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyDescriptionListModule,
     SkyInputBoxModule,
@@ -44,17 +32,7 @@ interface DemoForm {
   ],
 })
 export class SplitViewBasicExampleComponent {
-  protected set activeIndex(value: number) {
-    this.#_activeIndex = value;
-    this.activeRecord = this.items[this.#_activeIndex];
-    this.#loadFormGroup(this.activeRecord);
-  }
-
-  protected get activeIndex(): number {
-    return this.#_activeIndex;
-  }
-
-  protected items = [
+  protected readonly items = signal<Record[]>([
     {
       id: 1,
       amount: 73.19,
@@ -91,34 +69,30 @@ export class SplitViewBasicExampleComponent {
       approvedAmount: 1500,
       comments: '',
     },
-  ];
+  ]);
 
-  protected activeRecord: Record;
-  protected splitViewDemoForm: FormGroup<DemoForm>;
+  // Start with the first item selected.
+  protected readonly activeIndex = signal(0);
+  protected readonly activeRecord = computed(
+    () => this.items()[this.activeIndex()],
+  );
+
+  protected readonly splitViewDemoForm = new FormGroup({
+    approvedAmount: new FormControl(this.activeRecord().approvedAmount, {
+      nonNullable: true,
+    }),
+    comments: new FormControl(this.activeRecord().comments, {
+      nonNullable: true,
+    }),
+  });
+
   protected splitViewStream = new Subject<SkySplitViewMessage>();
-
-  #_activeIndex = 0;
 
   readonly #confirmSvc = inject(SkyConfirmService);
 
-  constructor() {
-    // Start with the first item selected.
-    this.activeIndex = 0;
-    this.activeRecord = this.items[this.activeIndex];
-
-    this.splitViewDemoForm = new FormGroup({
-      approvedAmount: new FormControl(this.activeRecord.approvedAmount, {
-        nonNullable: true,
-      }),
-      comments: new FormControl(this.activeRecord.comments, {
-        nonNullable: true,
-      }),
-    });
-  }
-
   protected onItemClick(index: number): void {
     // Prevent workspace from loading new data if the current workspace form is dirty.
-    if (this.splitViewDemoForm.dirty && index !== this.activeIndex) {
+    if (this.splitViewDemoForm.dirty && index !== this.activeIndex()) {
       this.#openConfirmModal(index);
     } else {
       this.#loadWorkspace(index);
@@ -134,17 +108,9 @@ export class SplitViewBasicExampleComponent {
     console.log('Denied clicked!');
   }
 
-  #loadFormGroup(record: Record): void {
-    this.splitViewDemoForm = new FormGroup({
-      approvedAmount: new FormControl(record.approvedAmount, {
-        nonNullable: true,
-      }),
-      comments: new FormControl(record.comments, { nonNullable: true }),
-    });
-  }
-
   #loadWorkspace(index: number): void {
-    this.activeIndex = index;
+    this.activeIndex.set(index);
+    this.splitViewDemoForm.reset(this.activeRecord());
     this.#setFocusInWorkspace();
   }
 
@@ -177,9 +143,20 @@ export class SplitViewBasicExampleComponent {
   }
 
   #saveForm(): void {
-    this.activeRecord.approvedAmount =
-      this.splitViewDemoForm.value.approvedAmount ?? 0;
-    this.activeRecord.comments = this.splitViewDemoForm.value.comments ?? '';
+    const { approvedAmount, comments } = this.splitViewDemoForm.value;
+    const { id } = this.activeRecord();
+
+    this.items.update((items) =>
+      items.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              approvedAmount: approvedAmount ?? 0,
+              comments: comments ?? '',
+            }
+          : item,
+      ),
+    );
 
     this.splitViewDemoForm.reset(this.splitViewDemoForm.value);
   }

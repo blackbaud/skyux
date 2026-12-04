@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   SkyPopoverAlignment,
   SkyPopoverModule,
@@ -11,12 +11,11 @@ import {
 @Component({
   selector: 'app-popovers-popover-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyPopoverModule],
 })
 export class PopoversPopoverBasicExampleComponent {
-  public popoverAlignment: SkyPopoverAlignment | undefined;
-  public popoverBody = 'This is a popover.';
-  public popoverPlacement: SkyPopoverPlacement | undefined;
-  public popoverTitle: string | undefined = 'Did you know?';
+  protected readonly popoverAlignment: SkyPopoverAlignment | undefined;
+  protected readonly popoverBody = 'This is a popover.';
+  protected readonly popoverPlacement: SkyPopoverPlacement | undefined;
+  protected readonly popoverTitle = 'Did you know?';
 }
