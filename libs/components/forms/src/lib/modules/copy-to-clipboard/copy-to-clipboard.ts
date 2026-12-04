@@ -137,9 +137,7 @@ export class SkyCopyToClipboard {
     this.#liveAnnouncer.announce(resultMessage);
     this.#hasAnnounced = true;
 
-    if (previousResultClosed) {
-      await previousResultClosed;
-    }
+    await previousResultClosed;
 
     if (copyId !== this.#latestCopyId) {
       return;

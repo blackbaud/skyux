@@ -414,6 +414,8 @@ describe('Copy to clipboard', () => {
     const component = fixture.debugElement.query(
       By.directive(SkyCopyToClipboard),
     ).componentInstance;
+    // Hold the earlier result's close so the second and third copies both wait
+    // on it, then release it once.
     const onPopoverClosedSpy = spyOn(component, 'onPopoverClosed');
 
     clickButton();
