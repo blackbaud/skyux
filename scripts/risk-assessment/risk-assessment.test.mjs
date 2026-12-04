@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import {
   applyLabels,
+  assessDiff,
   buildComment,
   classifyVersionChange,
   combineRisk,
@@ -199,6 +200,9 @@ describe('classifyVersionChange', () => {
     ['github:org/repo#1.0.0', 'github:org/repo#2.0.0', 'unknown'],
     ['^21.0.0 || ^22.0.0', '^22.0.0', 'major'],
     ['^20.0.0 || ^21.0.0', '^21.0.0 || ^22.0.0', 'major'],
+    ['^20.0.0 || ^21.0.0', '^20.0.0 || ^22.0.0', 'major'],
+    ['^21.1.0 || ^22.0.0', '^21.1.0 || ^22.3.0', 'minor'],
+    ['^21.1.0 || ^22.0.0', '^21.1.0 || ^22.0.1', 'patch'],
   ]) {
     it(`classifies ${before} -> ${after} as ${expected}`, () => {
       assert.equal(classifyVersionChange(before, after), expected);
@@ -270,6 +274,22 @@ describe('scorePackageJson', () => {
         { peerDependencies: { a: '^36.2.0' } },
       ).floor,
       4,
+    );
+  });
+
+  it('floors a raised peer minimum even for an allowlisted package', () => {
+    assert.deepEqual(
+      [
+        score(
+          { peerDependencies: { '@skyux/icons': '^11.6.0' } },
+          { peerDependencies: { '@skyux/icons': '^11.7.0' } },
+        ).risk,
+        score(
+          { peerDependencies: { '@skyux/icons': '^11.6.0' } },
+          { peerDependencies: { '@skyux/icons': '^11.7.0' } },
+        ).floor,
+      ],
+      [4, 4],
     );
   });
 
@@ -378,7 +398,7 @@ describe('parseNumstat', () => {
       [
         { additions: 3, deletions: 1, path: 'a.ts' },
         { additions: 0, deletions: 0, path: 'img.png' },
-        { additions: 0, deletions: 0, path: 'new.ts' },
+        { additions: 0, deletions: 0, path: 'new.ts', from: 'old.ts' },
       ],
     );
   });
@@ -508,8 +528,14 @@ function fakeGitHub({ labels = [], comments = [] } = {}) {
       createLabel: async ({ name }) => {
         state.created.push(name);
       },
-      setLabels: async ({ labels }) => {
-        state.labels = labels;
+      addLabels: async ({ labels }) => {
+        state.labels.push(...labels);
+      },
+      removeLabel: async ({ name }) => {
+        if (!state.labels.includes(name)) {
+          throw notFound();
+        }
+        state.labels = state.labels.filter((l) => l !== name);
       },
       createComment: async ({ body }) => {
         state.comments.push({
@@ -520,12 +546,6 @@ function fakeGitHub({ labels = [], comments = [] } = {}) {
       },
       updateComment: async ({ comment_id, body }) => {
         state.comments.find((c) => c.id === comment_id).body = body;
-      },
-      deleteComment: async ({ comment_id }) => {
-        if (!state.comments.some((c) => c.id === comment_id)) {
-          throw notFound();
-        }
-        state.comments = state.comments.filter((c) => c.id !== comment_id);
       },
     },
   };
@@ -541,15 +561,15 @@ const ownComment = (id, body) => ({
 });
 
 describe('applyLabels', () => {
-  it('replaces managed labels, keeps others, and creates missing labels', async () => {
+  it('adds wanted labels, removes stale managed ones, and keeps others', async () => {
     const { github, state } = fakeGitHub({
-      labels: ['risk: 5', 'complexity: 1', 'existing'],
+      labels: ['risk: 5', 'complexity: 1', 'other'],
     });
     await applyLabels(github, 'o', 'r', 1, [
       label('risk: 3'),
       label('complexity: 1'),
     ]);
-    assert.deepEqual(state.labels, ['existing', 'risk: 3', 'complexity: 1']);
+    assert.deepEqual(state.labels, ['complexity: 1', 'other', 'risk: 3']);
     assert.deepEqual(state.created, ['risk: 3']);
   });
 
@@ -557,7 +577,7 @@ describe('applyLabels', () => {
     const { github, state } = fakeGitHub({
       labels: ['complexity: 2', 'risk: 1'],
     });
-    github.rest.issues.setLabels = () => assert.fail('setLabels called');
+    github.rest.issues.addLabels = () => assert.fail('addLabels called');
     await applyLabels(github, 'o', 'r', 1, [
       label('risk: 1'),
       label('complexity: 2'),
@@ -565,10 +585,15 @@ describe('applyLabels', () => {
     assert.deepEqual(state.created, []);
   });
 
-  it('tolerates a label created by an overlapping run', async () => {
-    const { github, state } = fakeGitHub();
+  it('tolerates labels created or removed by someone else', async () => {
+    const { github, state } = fakeGitHub({ labels: ['risk: 4'] });
     github.rest.issues.createLabel = async () => {
       throw Object.assign(new Error('Validation Failed'), { status: 422 });
+    };
+    const remove = github.rest.issues.removeLabel;
+    github.rest.issues.removeLabel = async (params) => {
+      state.labels = state.labels.filter((l) => l !== params.name);
+      await remove(params);
     };
     await applyLabels(github, 'o', 'r', 1, [label('risk: 2')]);
     assert.deepEqual(state.labels, ['risk: 2']);
@@ -599,24 +624,9 @@ describe('upsertComment', () => {
     assert.match(state.comments[0].body, /No risk or complexity adjustment/);
     assert.equal(state.comments.length, 1);
   });
-
-  it('deletes a duplicate created by an overlapping run', async () => {
-    const { github, state } = fakeGitHub();
-    const create = github.rest.issues.createComment;
-    github.rest.issues.createComment = async (params) => {
-      // The overlapping run creates its comment first.
-      await create({ body: `${marker}\nother run` });
-      await create(params);
-    };
-    await upsertComment(github, 'o', 'r', 1, `${marker}\nthis run`);
-    assert.deepEqual(
-      state.comments.map((c) => c.body),
-      [`${marker}\nother run`],
-    );
-  });
 });
 
-describe('pullRequestPatchId', () => {
+describe('git-based assessment', () => {
   const cwd = process.cwd();
   let repo;
   const git = (...args) =>
@@ -634,6 +644,7 @@ describe('pullRequestPatchId', () => {
       { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     ).trim();
   const commit = (file, text) => {
+    mkdirSync(dirname(join(repo, file)), { recursive: true });
     writeFileSync(join(repo, file), text);
     git('add', file);
     git('commit', '-q', '-m', `${file}: ${text}`);
@@ -653,6 +664,20 @@ describe('pullRequestPatchId', () => {
     git('merge', '-q', '--no-edit', 'main');
     shas.merged = git('rev-parse', 'HEAD');
     shas.changed = commit('a.txt', 'three\n');
+    shas.whitespace = commit('a.txt', 'three \n');
+
+    shas.barrel = commit(
+      'libs/components/a/src/index.ts',
+      "export { SkyA, SkyB } from './a';\n",
+    );
+    git('mv', 'libs/components/a/src/index.ts', 'libs/components/a/src/b.ts');
+    git('commit', '-q', '-m', 'unpublish barrel');
+    shas.unpublished = git('rev-parse', 'HEAD');
+    mkdirSync(join(repo, 'libs/components/z/src'), { recursive: true });
+    git('mv', 'libs/components/a/src/b.ts', 'libs/components/z/src/index.ts');
+    git('commit', '-q', '-m', 'move library');
+    shas.moved = git('rev-parse', 'HEAD');
+
     git('update-ref', 'refs/risk-assessment/base', 'main');
     process.chdir(repo);
   });
@@ -677,7 +702,30 @@ describe('pullRequestPatchId', () => {
     );
   });
 
+  it('differs after a whitespace-only change', () => {
+    assert.notEqual(
+      pullRequestPatchId(shas.whitespace),
+      pullRequestPatchId(shas.changed),
+    );
+  });
+
   it('is undefined for a commit that no longer exists', () => {
     assert.equal(pullRequestPatchId('0'.repeat(40)), undefined);
+  });
+
+  it('floors a barrel renamed to a non-barrel path at 5', () => {
+    assert.deepEqual(assessDiff(shas.barrel, shas.unpublished).risk, {
+      risk: 5,
+      floor: 5,
+      reasons: ['removes or renames public API'],
+    });
+  });
+
+  it('does not count a barrel moved with its exports intact as a removal', () => {
+    const { risk } = assessDiff(shas.barrel, shas.moved);
+    assert.equal(risk.risk, 2);
+    assert.deepEqual(risk.reasons, [
+      'changes public API exports without removing any',
+    ]);
   });
 });

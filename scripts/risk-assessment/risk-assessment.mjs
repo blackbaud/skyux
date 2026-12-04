@@ -212,28 +212,37 @@ export function classifyVersionChange(before, after) {
     return 'widened';
   }
 
-  const from = lowestVersion(beforeRanges);
-  const to = lowestVersion(afterRanges);
+  const from = versionsByMajor(beforeRanges);
+  const to = versionsByMajor(afterRanges);
   if (!from || !to) {
     return 'unknown';
   }
-  if (from[0] !== to[0]) {
+  if (
+    from.size !== to.size ||
+    [...from.keys()].some((major) => !to.has(major))
+  ) {
     return 'major';
   }
-  if (from[1] !== to[1]) {
+  if ([...from].some(([major, [minor]]) => to.get(major)[0] !== minor)) {
     return 'minor';
   }
   return 'patch';
 }
 
-function lowestVersion(ranges) {
+/**
+ * Maps each major version in a `||` range list to its `[minor, patch]`.
+ */
+function versionsByMajor(ranges) {
   const versions = ranges.map((range) => SINGLE_VERSION.exec(range.trim()));
   if (!versions.every(Boolean)) {
     return undefined;
   }
-  return versions
-    .map((version) => version.slice(1, 4).map(Number))
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0];
+  return new Map(
+    versions.map(([, major, minor, patch]) => [
+      Number(major),
+      [Number(minor), Number(patch)],
+    ]),
+  );
 }
 
 function scoreDependencyChange(name, section, before, after) {
@@ -251,14 +260,14 @@ function scoreDependencyChange(name, section, before, after) {
   if (change === 'widened' || change === 'patch') {
     return { risk: 1, reason: `${change} ${name}` };
   }
-  if (change === 'minor' && ROUTINE_MINOR_BUMPS.has(name)) {
-    return { risk: 1, reason: `routine minor bump of ${name}` };
-  }
   if (change === 'major') {
     return { risk: 4, reason: `major bump of ${name}`, floor: true };
   }
   if (change === 'minor' && section === 'peerDependencies') {
     return { risk: 4, reason: `raises the minimum ${name} peer`, floor: true };
+  }
+  if (change === 'minor' && ROUTINE_MINOR_BUMPS.has(name)) {
+    return { risk: 1, reason: `routine minor bump of ${name}` };
   }
   return { risk: 4, reason: `${change} change to ${name}` };
 }
@@ -494,7 +503,7 @@ export function pullRequestPatchId(commit) {
       'refs/risk-assessment/base',
       commit,
     ).trim();
-    return execFileSync('git', ['patch-id', '--stable'], {
+    return execFileSync('git', ['patch-id', '--verbatim'], {
       input: git('diff', mergeBase, commit),
       encoding: 'utf8',
       maxBuffer: 256 * 1024 * 1024,
@@ -505,8 +514,8 @@ export function pullRequestPatchId(commit) {
 }
 
 /**
- * Parses `git diff --numstat -z`. Renamed files report their new path, and
- * binary files count as zero lines.
+ * Parses `git diff --numstat -z`. Renamed files report their new path and
+ * keep the old one as `from`, and binary files count as zero lines.
  */
 export function parseNumstat(output) {
   const fields = output.split('\0');
@@ -519,6 +528,7 @@ export function parseNumstat(output) {
       path,
     };
     if (path === '') {
+      file.from = fields[i + 1];
       file.path = fields[i + 2];
       i += 2;
     }
@@ -527,14 +537,14 @@ export function parseNumstat(output) {
   return files;
 }
 
-function assessDiff(base, head) {
+export function assessDiff(base, head) {
   const files = parseNumstat(git('diff', '--numstat', '-z', '-M', base, head));
 
   const scores = [];
   const barrels = [];
-  for (const { path } of files) {
-    if (isBarrel(path)) {
-      barrels.push(path);
+  for (const { path, from = path } of files) {
+    if (isBarrel(path) || isBarrel(from)) {
+      barrels.push({ path, from });
     } else if (PACKAGE_JSON.test(path)) {
       scores.push(
         ...scorePackageJson(
@@ -547,8 +557,15 @@ function assessDiff(base, head) {
       scores.push(scorePath(path));
     }
   }
-  for (const path of barrels) {
-    scores.push(scoreBarrel(readTextAt(base, path), readTextAt(head, path)));
+  // A barrel renamed to a path that is not a barrel no longer publishes its
+  // exports.
+  for (const { path, from } of barrels) {
+    scores.push(
+      scoreBarrel(
+        isBarrel(from) ? readTextAt(base, from) : '',
+        isBarrel(path) ? readTextAt(head, path) : '',
+      ),
+    );
   }
 
   return { risk: combineRisk(scores), complexity: scoreComplexity(files) };
@@ -582,12 +599,9 @@ async function ensureLabel(github, owner, repo, label) {
   }
 }
 
-/**
- * Replaces the managed labels in one request, so overlapping runs leave the
- * labels of whichever run wrote last rather than a mix of both.
- */
 export async function applyLabels(github, owner, repo, issueNumber, wanted) {
   const managed = [...RISK_LABELS, ...COMPLEXITY_LABELS].map((l) => l.name);
+  const wantedNames = wanted.map((label) => label.name);
   const current = (
     await github.paginate(github.rest.issues.listLabelsOnIssue, {
       owner,
@@ -597,31 +611,41 @@ export async function applyLabels(github, owner, repo, issueNumber, wanted) {
     })
   ).map((label) => label.name);
 
-  const labels = [
-    ...current.filter((name) => !managed.includes(name)),
-    ...wanted.map((label) => label.name),
-  ];
-  if (
-    labels.length === current.length &&
-    labels.every((name) => current.includes(name))
-  ) {
-    return;
+  const toAdd = wanted.filter((label) => !current.includes(label.name));
+  for (const label of toAdd) {
+    await ensureLabel(github, owner, repo, label);
   }
-  for (const label of wanted) {
-    if (!current.includes(label.name)) {
-      await ensureLabel(github, owner, repo, label);
+  if (toAdd.length) {
+    await github.rest.issues.addLabels({
+      owner,
+      repo,
+      issue_number: issueNumber,
+      labels: toAdd.map((label) => label.name),
+    });
+  }
+
+  const toRemove = current.filter(
+    (name) => managed.includes(name) && !wantedNames.includes(name),
+  );
+  for (const name of toRemove) {
+    try {
+      await github.rest.issues.removeLabel({
+        owner,
+        repo,
+        issue_number: issueNumber,
+        name,
+      });
+    } catch (error) {
+      // Someone removed it after the labels were read.
+      if (error.status !== 404) {
+        throw error;
+      }
     }
   }
-  await github.rest.issues.setLabels({
-    owner,
-    repo,
-    issue_number: issueNumber,
-    labels,
-  });
 }
 
-function listOwnComments(github, owner, repo, issueNumber) {
-  return findComments(
+export async function upsertComment(github, owner, repo, issueNumber, body) {
+  const [existing] = await findComments(
     github,
     owner,
     repo,
@@ -630,14 +654,6 @@ function listOwnComments(github, owner, repo, issueNumber) {
       comment.user?.login === ACTIONS_LOGIN &&
       comment.body?.startsWith(COMMENT_MARKER),
   );
-}
-
-/**
- * Keeps one explanation comment per pull request. When overlapping runs both
- * create one, the later comments are deleted.
- */
-export async function upsertComment(github, owner, repo, issueNumber, body) {
-  const [existing] = await listOwnComments(github, owner, repo, issueNumber);
   if (existing) {
     const updated =
       body ??
@@ -650,37 +666,13 @@ export async function upsertComment(github, owner, repo, issueNumber, body) {
         body: updated,
       });
     }
-    return;
-  }
-  if (!body) {
-    return;
-  }
-
-  await github.rest.issues.createComment({
-    owner,
-    repo,
-    issue_number: issueNumber,
-    body,
-  });
-  const [, ...duplicates] = await listOwnComments(
-    github,
-    owner,
-    repo,
-    issueNumber,
-  );
-  for (const duplicate of duplicates) {
-    try {
-      await github.rest.issues.deleteComment({
-        owner,
-        repo,
-        comment_id: duplicate.id,
-      });
-    } catch (error) {
-      // An overlapping run deleted it first.
-      if (error.status !== 404) {
-        throw error;
-      }
-    }
+  } else if (body) {
+    await github.rest.issues.createComment({
+      owner,
+      repo,
+      issue_number: issueNumber,
+      body,
+    });
   }
 }
 

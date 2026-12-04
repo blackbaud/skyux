@@ -21,10 +21,12 @@ jobs:
     name: Check risk labels
     if: ${{ github.event_name == 'pull_request' || (github.event.issue.pull_request && github.event.comment.user.login == 'coderabbitai[bot]') }}
     runs-on: ubuntu-slim
-    # Comment runs use their own group so they never replace a pending required
-    # pull_request run.
+    # Runs for one pull request write its labels and comment one at a time.
+    # Queueing keeps every pending run, so a comment run never replaces a
+    # pending required pull_request run.
     concurrency:
-      group: risk-assessment-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      group: risk-assessment-${{ github.event.pull_request.number || github.event.issue.number }}
+      queue: max
       cancel-in-progress: false
     steps:
       # Comment runs check out the default branch; pull_request runs check out
