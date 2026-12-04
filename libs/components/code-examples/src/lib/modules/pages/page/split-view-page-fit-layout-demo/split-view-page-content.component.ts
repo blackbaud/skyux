@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkySummaryActionBarModule } from '@skyux/action-bars';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyDescriptionListModule } from '@skyux/layout';
@@ -127,9 +127,9 @@ export class SplitViewPageContentComponent {
   protected listWidth: number | undefined;
   protected splitViewStream = new Subject<SkySplitViewMessage>();
 
-  protected readonly splitViewDemoForm = inject(FormBuilder).group({
-    approvedAmount: [this.activeRecord().approvedAmount],
-    comments: [this.activeRecord().comments],
+  protected readonly splitViewDemoForm = new FormGroup({
+    approvedAmount: new FormControl(this.activeRecord().approvedAmount),
+    comments: new FormControl(this.activeRecord().comments),
   });
 
   #confirmSvc = inject(SkyConfirmService);
