@@ -10,7 +10,8 @@ Use this skill to add Storybook stories that drive Percy visual-regression
 snapshots for a component in a published `@skyux/*` library. The file-level
 conventions live in
 [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md)
-(it auto-applies to `**/apps/e2e/*-storybook/src/app/**/*.stories.ts`) — read
+(it auto-applies to the storybook app's `src/app/**` and the
+`*-storybook-e2e` `.cy.ts` specs) — read
 it before writing code rather than guessing.
 
 Read [AGENTS.md](../../../AGENTS.md) first if you are not already familiar with
@@ -75,37 +76,9 @@ those into new stories.
 4. **Capture snapshots.** The `story` generator also creates a Cypress spec at
    `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`
    that visits the story in each theme (`E2eVariations.forEachTheme`) and
-   captures it with a named `.screenshot()` paired with `cy.percySnapshot`.
-   This is the default: add a visit and capture per named story you added, and
-   keep the `.screenshot()` call, which is used during local development. Give
-   each story's captures their own name, such as `<name>-<story>-${theme}`;
-   Percy keeps only the first snapshot with a given name.
-
-   ```typescript
-   import { E2eVariations } from '@skyux-sdk/e2e-schematics';
-
-   describe('<Name>', () => {
-     E2eVariations.forEachTheme((theme) => {
-       describe(`in ${theme} theme`, () => {
-         beforeEach(() =>
-           cy.visit(
-             `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
-           ),
-         );
-
-         it('should render the component', () => {
-           cy.get('app-<name>')
-             .should('exist')
-             .should('be.visible')
-             .screenshot(`<name>-<story>-${theme}`);
-           cy.percySnapshot(`<name>-<story>-${theme}`, {
-             widths: E2eVariations.DISPLAY_WIDTHS,
-           });
-         });
-       });
-     });
-   });
-   ```
+   captures it. Keep that capture pattern, and add a visit and capture with a
+   unique name per named story you added, per
+   [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md#capturing-snapshots).
 
    Whichever capture you use:
    - **Animated or late-settling content** (e.g. charts) — the wrapper can be

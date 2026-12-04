@@ -1,6 +1,6 @@
 ---
 applyTo: '**/apps/e2e/*-storybook/src/app/**, **/apps/e2e/*-storybook-e2e/src/e2e/**/*.cy.ts'
-description: 'SKY UX Copilot instructions for authoring Storybook visual-test stories for components in the e2e storybook apps.'
+description: 'SKY UX Copilot instructions for authoring Storybook visual-test stories and the Cypress specs that capture them for Percy.'
 ---
 
 # SKY UX Copilot Instructions: Visual-Test Stories
@@ -21,8 +21,7 @@ the output; do not hand-build the surrounding app wiring.
 - **Story location**: `apps/e2e/<library>-storybook/src/app/<name>/`
   containing the wrapper component (`<name>.component.ts/.html/.scss`) and the
   story (`<name>.component.stories.ts`). Keep these generator names and the
-  `<Name>Component` class name; the AGENTS.md rule against `.component`
-  suffixes does not apply to story wrappers.
+  `<Name>Component` class name.
 - **Capture spec**: `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`,
   also created by the generator.
 - **Generate with**:
