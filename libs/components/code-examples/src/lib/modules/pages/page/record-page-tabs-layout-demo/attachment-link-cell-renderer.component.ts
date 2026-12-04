@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
@@ -12,20 +12,19 @@ import { Attachment } from './attachment';
   selector: 'app-attachment-link-cell-renderer',
   template: `<a
     href="/"
-    [attr.aria-label]="'View attachment details for ' + value"
-    >{{ value }}</a
+    [attr.aria-label]="'View attachment details for ' + value()"
+    >{{ value() }}</a
   >`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttachmentLinkCellRendererComponent implements ICellRendererAngularComp {
-  protected value = '';
+  protected readonly value = signal('');
 
   public agInit(params: ICellRendererParams<Attachment, string>): void {
-    this.value = params.value || '';
+    this.value.set(params.value || '');
   }
 
   public refresh(params: ICellRendererParams<Attachment, string>): boolean {
-    this.value = params.value || '';
+    this.value.set(params.value || '');
     return true;
   }
 }
