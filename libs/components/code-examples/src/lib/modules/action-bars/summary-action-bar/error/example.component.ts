@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   SkySummaryActionBarError,
   SkySummaryActionBarModule,
@@ -21,7 +21,6 @@ interface donationSummary {
 @Component({
   selector: 'app-action-bars-summary-action-bar-error-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyKeyInfoModule, SkySummaryActionBarModule, ReactiveFormsModule],
 })
 export class ActionBarsSummaryActionBarErrorExampleComponent {
@@ -39,7 +38,7 @@ export class ActionBarsSummaryActionBarErrorExampleComponent {
       label: 'Given all time',
     },
   ]);
-  protected exampleForm = inject(FormBuilder).group({
+  protected readonly exampleForm = new FormGroup({
     donationSummary: this.donationSummary,
   });
 
