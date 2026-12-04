@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   SkyFilterItemModal,
   SkyFilterItemModalInstance,
@@ -15,7 +15,7 @@ import { SkyModalModule } from '@skyux/modals';
 export class OrangeModalComponent implements SkyFilterItemModal {
   public readonly modalInstance = inject(SkyFilterItemModalInstance);
 
-  protected hideOrange = inject(FormBuilder).control(
+  protected hideOrange = new FormControl(
     !!this.modalInstance.context.filterValue?.value,
   );
   protected modalLabel = this.modalInstance.context.filterLabelText;

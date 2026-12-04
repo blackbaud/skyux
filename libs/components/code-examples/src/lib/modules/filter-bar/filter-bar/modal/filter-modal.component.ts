@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   SkyFilterItemModal,
   SkyFilterItemModalInstance,
@@ -21,7 +21,6 @@ import { SkyModalModule } from '@skyux/modals';
 export class FilterModalComponent implements SkyFilterItemModal {
   public readonly modalInstance = inject(SkyFilterItemModalInstance);
   readonly #context = this.modalInstance.context;
-  readonly #formBuilder = inject(FormBuilder);
   protected headingText = this.#context.filterLabelText;
   protected options = [
     { value: null, displayValue: 'All' },
@@ -30,10 +29,8 @@ export class FilterModalComponent implements SkyFilterItemModal {
   ];
   protected selectedValue = this.#context.filterValue;
 
-  protected readonly formGroup = this.#formBuilder.group({
-    selectedOption: this.#formBuilder.control(
-      this.selectedValue?.value ?? null,
-    ),
+  protected readonly formGroup = new FormGroup({
+    selectedOption: new FormControl(this.selectedValue?.value ?? null),
   });
 
   protected save(): void {
