@@ -371,6 +371,7 @@ export class SkyRepeaterItemComponent
   readonly #idSvc = inject(SkyIdService);
 
   constructor() {
+    this.#repeaterService.registerItem(this);
     this.#slideForExpanded();
 
     this.#resourceService
@@ -408,7 +409,6 @@ export class SkyRepeaterItemComponent
   }
 
   public ngOnInit(): void {
-    this.#repeaterService.registerItem(this);
     this.#repeaterService.activeItemChange
       .pipe(takeUntil(this.#ngUnsubscribe))
       .subscribe((item) => {
