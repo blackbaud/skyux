@@ -1108,6 +1108,31 @@ describe('Popover directive', () => {
       expect(isElementVisible(getPopoverElement())).toBeTrue();
     }));
 
+    it('should report closing once when closed twice while the popover fades out', fakeAsync(() => {
+      const closedSpy = spyOn(fixture.componentInstance, 'onPopoverClosed');
+      detectChangesFakeAsync();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Open);
+      detectChangesFakeAsync();
+
+      expect(isElementVisible(getPopoverElement())).toBeTrue();
+
+      fixture.componentInstance.popoverRef?.close();
+      fixture.componentInstance.popoverRef?.close();
+
+      expect(closedSpy).not.toHaveBeenCalled();
+
+      detectChangesFakeAsync();
+
+      expect(closedSpy).toHaveBeenCalledTimes(1);
+      expect(getPopoverElement()).toBeNull();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Open);
+      detectChangesFakeAsync();
+
+      expect(isElementVisible(getPopoverElement())).toBeTrue();
+    }));
+
     it('should focus the popover', fakeAsync(() => {
       detectChangesFakeAsync();
 
