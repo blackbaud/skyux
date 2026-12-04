@@ -69,9 +69,9 @@ corresponding file below, stop and read it first.
 
 Multi-step workflows (adding a component, a library, a harness, a code example,
 an instrumentation event, unit tests, or visual tests, and reviewing a change)
-are documented as skills in [.github/skills/](.github/skills/), surfaced to
-Claude Code via `.claude/skills/`. Prefer an existing skill over improvising the
-steps.
+are documented as skills in [.claude/skills/](.claude/skills/), which both
+Claude Code and GitHub Copilot load. Prefer an existing skill over improvising
+the steps.
 
 ## Persona
 

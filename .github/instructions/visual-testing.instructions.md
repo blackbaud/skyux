@@ -92,7 +92,7 @@ it('should render the component', () => {
 Use `cy.skyVisualTest` instead only when a Percy DOM snapshot does not render
 the component correctly (for example canvas content, virtualized grids, or
 focus states). The
-[add-component-visual-tests](../skills/add-component-visual-tests/SKILL.md)
+[add-component-visual-tests](../../.claude/skills/add-component-visual-tests/SKILL.md)
 skill covers that path, plus waiting for late-rendering content and capturing
 portaled overlays.
 

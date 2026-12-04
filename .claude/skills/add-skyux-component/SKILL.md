@@ -40,7 +40,7 @@ tooling.
   the decorator. OnPush is Angular's default change detection, so do NOT set
   `changeDetection` in the decorator either. Use `input()`/`output()` and
   signals. Follow
-  [angular.instructions.md](../../instructions/angular.instructions.md).
+  [angular.instructions.md](../../../.github/instructions/angular.instructions.md).
 - Many existing components still use `*.component.*` file names, a
   `Component` class suffix, and an `NgModule` wrapper. That is a legacy
   pattern — do NOT copy it into new components.
@@ -65,7 +65,7 @@ which likely uses the legacy pattern described above.
    [add-skyux-library](../add-skyux-library/SKILL.md) skill.
 2. **Scaffold the component.** Create `<name>.ts`, `<name>.html`, and
    `<name>.scss` following Angular best practices in
-   [angular.instructions.md](../../instructions/angular.instructions.md).
+   [angular.instructions.md](../../../.github/instructions/angular.instructions.md).
 3. **Export from the barrel.** Add the component and any public types to
    `libs/components/<library>/src/index.ts`, using the `sky`/`Sky` prefix.
    Export a new component by its own name (not an obscured
@@ -76,7 +76,7 @@ which likely uses the legacy pattern described above.
    assertable).
 5. **Add a test harness.** Create the harness, filters, and harness spec
    under `libs/components/<library>/testing/src/modules/<module>/` per
-   [component-harnesses.instructions.md](../../instructions/component-harnesses.instructions.md).
+   [component-harnesses.instructions.md](../../../.github/instructions/component-harnesses.instructions.md).
    Export the harness and filters from `testing/src/public-api.ts`.
 6. **Add visual tests.** Create a Storybook story for the component in the
    library's e2e app per the
@@ -99,7 +99,7 @@ which likely uses the legacy pattern described above.
    ```
 10. **Commit.** Use a Conventional Commit with the matching
     `components/<library>` scope per
-    [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+    [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 
