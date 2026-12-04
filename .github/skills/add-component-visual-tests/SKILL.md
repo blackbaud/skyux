@@ -92,9 +92,9 @@ those into new stories.
      viewport: `cy.screenshot(name, { capture: 'viewport' })` alongside
      `cy.percySnapshot`, or `cy.skyVisualTest(name, { capture: 'viewport' })`.
 
-   Only when a Percy DOM snapshot does not render the component correctly (for
-   example canvas content, virtualized grids, or focus states), use
-   `skyVisualTest` (from `@skyux-sdk/cypress-commands`, already loaded by the
+   When the fallback in
+   [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md#capturing-snapshots)
+   applies, use `skyVisualTest` (from `@skyux-sdk/cypress-commands`, already loaded by the
    e2e app) instead. It sends screenshots to Percy only when the e2e app's
    `cypress.config.ts` registers `sendCypressScreenshotsToPercy` in
    `setupNodeEvents`; newly generated apps already do, but check an existing
@@ -144,8 +144,8 @@ those into new stories.
   visual state is captured as a `StoryObj` named story or args permutation,
   with no assertion/interaction logic.
 - The Cypress spec captures each named story in every theme
-  (`forEachTheme`), with `.screenshot()` + `cy.percySnapshot()` unless a
-  DOM snapshot cannot render the component, and portaled overlays such as a modal (`sky-modal`) are
+  (`forEachTheme`), with `.screenshot()` + `cy.percySnapshot()` unless the
+  instructions' fallback applies, and portaled overlays such as a modal (`sky-modal`) are
   captured at the viewport rather than scoped to the wrapper.
 - Each named story's captures have their own name, and specs for late-settling
   content wait for a content-specific element to be visible before capture.

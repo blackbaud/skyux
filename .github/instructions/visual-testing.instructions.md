@@ -3,7 +3,7 @@ applyTo: '**/apps/e2e/*-storybook/src/app/**, **/apps/e2e/*-storybook-e2e/src/e2
 description: 'SKY UX Copilot instructions for authoring Storybook visual-test stories and the Cypress specs that capture them for Percy.'
 ---
 
-# SKY UX Copilot Instructions: Visual-Test Stories
+# SKY UX Copilot Instructions: Visual-Test Stories and Capture Specs
 
 ## Overview
 
