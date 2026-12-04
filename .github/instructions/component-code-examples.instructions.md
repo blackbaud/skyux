@@ -108,6 +108,13 @@ harness method should appear because the scenario needs it, not to tick it off.
   harness and assert their effect on the example
 - Use harness getters to assert state the example is responsible for, not to
   re-read the values you just filtered by
+- Assert a form control's value through the field's harness (e.g.
+  `getControl().getValue()`, `getSelectionsText()`), not by querying the DOM
+  or parsing the example's `<pre>` form-model display — that display is demo
+  chrome, and consumers' apps won't have it
+- Don't call deprecated harness methods; use the replacement named in the
+  `@deprecated` tag. `@typescript-eslint/no-deprecated` only warns here, and
+  `npm run lint:affected` runs with `--quiet`, which hides warnings
 - Use **sub-harnesses** (context menus, forms, buttons, etc.) when the
   scenario reaches them
 - Include **error scenarios** when the example handles them (e.g. validation)
