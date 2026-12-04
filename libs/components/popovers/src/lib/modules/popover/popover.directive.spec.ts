@@ -849,6 +849,33 @@ describe('Popover directive', () => {
         expect(isElementFocused(focusableItems?.item(0))).toEqual(true);
       }));
 
+      it('should not move focus into a popover opened by click after an alt+arrowup open was closed before it finished', fakeAsync(() => {
+        fixture.componentInstance.showFocusableChildren = true;
+        detectChangesFakeAsync();
+
+        const button = getCallerElement();
+        button?.focus();
+
+        SkyAppTestUtility.fireDomEvent(document, 'keydown', {
+          keyboardEventInit: {
+            key: 'ArrowUp',
+            altKey: true,
+          },
+        });
+        SkyAppTestUtility.fireDomEvent(button, 'keydown', {
+          keyboardEventInit: { key: 'Escape' },
+        });
+        detectChangesFakeAsync();
+
+        expect(getPopoverElement()).toBeNull();
+
+        button?.click();
+        detectChangesFakeAsync();
+
+        expect(isElementVisible(getPopoverElement())).toEqual(true);
+        expect(isElementFocused(button)).toEqual(true);
+      }));
+
       it('should leave focus on the trigger when the popover has no focusable content', fakeAsync(() => {
         detectChangesFakeAsync();
 
