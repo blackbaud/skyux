@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyInlineFormButtonLayout,
@@ -29,7 +29,7 @@ interface Item {
 })
 export class ListsRepeaterInlineFormExampleComponent {
   protected readonly activeInlineFormId = signal<string | undefined>(undefined);
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     id: new FormControl('', { nonNullable: true }),
     title: new FormControl('', { nonNullable: true }),
     note: new FormControl('', { nonNullable: true }),
