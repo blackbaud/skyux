@@ -1,10 +1,11 @@
 # Changelog
 
 
-## [15.16.1](https://github.com/blackbaud/skyux/compare/15.16.0...15.16.1) (2026-12-03)
+## [15.16.1](https://github.com/blackbaud/skyux/compare/15.16.0...15.16.1) (2026-12-04)
 
 ### Bug Fixes
 
+* **components/datetime:** bundle moment locale data so the datepicker uses regional date formats with esbuild ([#4995](https://github.com/blackbaud/skyux/issues/4995)) ([e72f201](https://github.com/blackbaud/skyux/commit/e72f20174b3c318dbd514a6506b09a9a964b6d4a)), references [engineeringsystem/skyux-spa-payables#2389](https://github.com/engineeringsystem/skyux-spa-payables/issues/2389)
 * **components/packages:** add missing SKY UX peer dependencies when converting Stache code components ([#5032](https://github.com/blackbaud/skyux/issues/5032)) ([a9a036b](https://github.com/blackbaud/skyux/commit/a9a036b57e798047bd54f26ac79be55ac159b95c))
 
 ## [15.16.0](https://github.com/blackbaud/skyux/compare/15.15.0...15.16.0) (2026-12-02)
