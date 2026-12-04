@@ -88,12 +88,10 @@ describe('Basic input box example', () => {
 
       fixture.detectChanges();
 
-      const characterCounter = await inputBoxHarness.getCharacterCounter();
-
-      await expectAsync(characterCounter.getCharacterCount()).toBeResolvedTo(0);
-      await expectAsync(
-        characterCounter.getCharacterCountLimit(),
-      ).toBeResolvedTo(250);
+      await expectAsync(inputBoxHarness.getCharacterCount()).toBeResolvedTo(0);
+      await expectAsync(inputBoxHarness.getCharacterLimit()).toBeResolvedTo(
+        250,
+      );
     });
 
     it('should show hint text', async () => {

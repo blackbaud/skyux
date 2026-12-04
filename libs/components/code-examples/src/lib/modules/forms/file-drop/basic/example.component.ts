@@ -1,9 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -47,7 +47,7 @@ export class FormsFileDropBasicExampleComponent {
   protected readonly fileDrop = new FormControl<
     (SkyFileItem | SkyFileLink)[] | null | undefined
   >(undefined, [Validators.required, customValidator]);
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     fileDrop: this.fileDrop,
   });
 

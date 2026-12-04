@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyFieldGroupModule, SkyInputBoxModule } from '@skyux/forms';
 import { SkyFluidGridModule } from '@skyux/layout';
 
@@ -17,13 +17,11 @@ import { SkyFluidGridModule } from '@skyux/layout';
   ],
 })
 export class FormsFieldGroupBasicExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
-  protected readonly formGroup = this.#formBuilder.group({
-    streetAddress: this.#formBuilder.control(undefined),
-    city: this.#formBuilder.control(undefined),
-    state: this.#formBuilder.control(undefined),
-    zipCode: this.#formBuilder.control(undefined),
+  protected readonly formGroup = new FormGroup({
+    streetAddress: new FormControl<string | undefined>(undefined),
+    city: new FormControl<string | undefined>(undefined),
+    state: new FormControl<string | undefined>(undefined),
+    zipCode: new FormControl<string | undefined>(undefined),
   });
 
   protected helpPopoverContent =

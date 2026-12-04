@@ -1,5 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyPhoneFieldModule } from '@skyux/phone-field';
 
@@ -12,16 +17,14 @@ import { SkyPhoneFieldModule } from '@skyux/phone-field';
   imports: [ReactiveFormsModule, SkyInputBoxModule, SkyPhoneFieldModule],
 })
 export class PhoneFieldBasicExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
-  public readonly phoneControl = this.#formBuilder.control<string | undefined>(
+  public readonly phoneControl = new FormControl<string | undefined>(
     undefined,
     {
       validators: Validators.required,
     },
   );
 
-  protected readonly phoneForm = this.#formBuilder.group({
+  protected readonly phoneForm = new FormGroup({
     phoneControl: this.phoneControl,
   });
 }

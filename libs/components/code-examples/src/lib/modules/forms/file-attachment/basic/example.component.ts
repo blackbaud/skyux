@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -41,7 +41,7 @@ export class FormsFileAttachmentBasicExampleComponent {
     validators: [Validators.required, customValidator],
   });
 
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     attachment: this.attachment,
   });
 

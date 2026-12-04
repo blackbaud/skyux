@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -29,7 +29,7 @@ export class FormsInputBoxWithCustomFormErrorsExampleComponent {
     validators: [validateColor],
   });
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     favoriteColor: this.favoriteColor,
   });
 }

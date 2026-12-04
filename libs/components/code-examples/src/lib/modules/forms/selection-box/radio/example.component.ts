@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyRadioModule, SkySelectionBoxModule } from '@skyux/forms';
 import { SkyIconModule } from '@skyux/icon';
 
@@ -40,7 +40,7 @@ export class FormsSelectionBoxRadioExampleComponent {
     },
   ];
 
-  protected readonly formGroup = inject(FormBuilder).group({
-    myOption: this.items[2]['value'],
+  protected readonly formGroup = new FormGroup({
+    myOption: new FormControl(this.items[2]['value']),
   });
 }

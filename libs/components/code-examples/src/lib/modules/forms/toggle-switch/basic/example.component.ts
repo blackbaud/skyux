@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyToggleSwitchModule } from '@skyux/forms';
 
 /**
@@ -11,7 +11,7 @@ import { SkyToggleSwitchModule } from '@skyux/forms';
   imports: [ReactiveFormsModule, SkyToggleSwitchModule],
 })
 export class FormsToggleSwitchBasicExampleComponent {
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = new FormGroup({
     registration: new FormControl(false),
   });
 

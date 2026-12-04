@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyRadioModule } from '@skyux/forms';
 
 interface Item {
@@ -23,7 +23,7 @@ export class FormsRadioIconExampleComponent {
     { iconName: 'location', label: 'Map', name: 'map' },
   ];
 
-  protected readonly formGroup = inject(FormBuilder).group({
-    myView: this.views[0].name,
+  protected readonly formGroup = new FormGroup({
+    myView: new FormControl(this.views[0].name),
   });
 }

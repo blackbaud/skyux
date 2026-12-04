@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
+  FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -30,8 +31,6 @@ function validatePaymentMethod(
   imports: [ReactiveFormsModule, SkyRadioModule],
 })
 export class FormsRadioHelpKeyExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
   protected hintText = 'Card methods require proof of identification.';
 
   protected paymentOptions: Item[] = [
@@ -50,14 +49,14 @@ export class FormsRadioHelpKeyExampleComponent {
     { name: 'Debit', value: 'debit' },
   ];
 
-  protected readonly paymentMethod = this.#formBuilder.control(
+  protected readonly paymentMethod = new FormControl(
     this.paymentOptions[0].name,
     {
       validators: [validatePaymentMethod],
     },
   );
 
-  protected readonly formGroup = this.#formBuilder.group({
+  protected readonly formGroup = new FormGroup({
     paymentMethod: this.paymentMethod,
   });
 }

@@ -1,7 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
@@ -18,9 +17,7 @@ import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
   imports: [ReactiveFormsModule, SkyButton, SkyCheckboxModule],
 })
 export class FormsCheckboxHelpKeyExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
-  protected readonly contactMethod = this.#formBuilder.group(
+  protected readonly contactMethod = new FormGroup(
     {
       email: new FormControl(false),
       phone: new FormControl(false),
@@ -42,7 +39,7 @@ export class FormsCheckboxHelpKeyExampleComponent {
     },
   );
 
-  protected readonly formGroup = this.#formBuilder.group({
+  protected readonly formGroup = new FormGroup({
     contactMethod: this.contactMethod,
     terms: new FormControl(false),
   });

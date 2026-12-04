@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
+  FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -30,8 +31,6 @@ function validatePaymentMethod(
   imports: [ReactiveFormsModule, SkyRadioModule],
 })
 export class FormsRadioStandardExampleComponent {
-  readonly #formBuilder = inject(FormBuilder);
-
   protected helpPopoverContent =
     "We don't charge fees for any payment method. The only exception is when credit card payments are late, which incurs a 2% fee.";
   protected helpPopoverTitle = 'Are there fees?';
@@ -54,14 +53,14 @@ export class FormsRadioStandardExampleComponent {
     { name: 'Debit', value: 'debit' },
   ];
 
-  protected readonly paymentMethod = this.#formBuilder.control(
+  protected readonly paymentMethod = new FormControl(
     this.paymentOptions[0].name,
     {
       validators: [validatePaymentMethod],
     },
   );
 
-  protected readonly formGroup = this.#formBuilder.group({
+  protected readonly formGroup = new FormGroup({
     paymentMethod: this.paymentMethod,
   });
 }

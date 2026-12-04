@@ -1,5 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component } from '@angular/core';
+import {
+  FormArray,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { SkyCheckboxModule, SkySelectionBoxModule } from '@skyux/forms';
 import { SkyIconModule } from '@skyux/icon';
 
@@ -42,13 +47,9 @@ export class FormsSelectionBoxCheckboxExampleComponent {
     },
   ];
 
-  readonly #formBuilder = inject(FormBuilder);
-
-  protected readonly formGroup = this.#formBuilder.group({
-    checkboxes: this.#formBuilder.array(
-      this.selectionBoxes.map((checkbox) =>
-        this.#formBuilder.control(checkbox.selected),
-      ),
+  protected readonly formGroup = new FormGroup({
+    checkboxes: new FormArray(
+      this.selectionBoxes.map((checkbox) => new FormControl(checkbox.selected)),
     ),
   });
 
