@@ -9,7 +9,7 @@ argument-hint: '<library> <ComponentName> (e.g. avatar Avatar)'
 Use this skill to add Storybook stories that drive Percy visual-regression
 snapshots for a component in a published `@skyux/*` library. The file-level
 conventions live in
-[visual-testing.instructions.md](../../instructions/visual-testing.instructions.md)
+[visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md)
 (it auto-applies to `**/apps/e2e/*-storybook/src/app/**/*.stories.ts`) — read
 it before writing code rather than guessing.
 
@@ -37,7 +37,7 @@ Do NOT use this skill for:
 Work top to bottom. Mirror an existing sibling story in the same storybook app
 (or the closest analog) for demo data and scenario style, but take the file
 shape from the generator and
-[visual-testing.instructions.md](../../instructions/visual-testing.instructions.md).
+[visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md).
 Many existing stories still use an NgModule wrapper, a `moduleMetadata`
 decorator, and a `render: (args) => ({ props: args })` function; do not copy
 those into new stories.
@@ -67,7 +67,7 @@ those into new stories.
 3. **Fill in the wrapper and stories.** Edit the generated wrapper component
    (`app-<name>`) to import the real SKY UX component(s) and supply demo data,
    then author the named stories per
-   [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md).
+   [visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md).
    Add a distinct story or args permutation for each meaningful visual state
    (default, key inputs, selected/disabled/error/empty/loading) the snapshot
    should capture. Do not add assertions or interaction logic.
@@ -126,7 +126,7 @@ those into new stories.
 
 6. **Commit.** Use a Conventional Commit with the `components/<library>` scope
    per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 
