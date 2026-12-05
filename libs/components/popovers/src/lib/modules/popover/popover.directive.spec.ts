@@ -2,6 +2,7 @@ import {
   ComponentFixture,
   TestBed,
   fakeAsync,
+  flushMicrotasks,
   inject,
   tick,
 } from '@angular/core/testing';
@@ -331,6 +332,27 @@ describe('Popover directive', () => {
       popover = getPopoverElement();
 
       expect(popover).toBeNull();
+    }));
+
+    it('should report closing when the trigger is clicked again before the popover opens', fakeAsync(() => {
+      const closedSpy = spyOn(fixture.componentInstance, 'onPopoverClosed');
+      fixture.componentInstance.trigger = 'click';
+      detectChangesFakeAsync();
+
+      const button = getCallerElement();
+
+      button?.click();
+      button?.click();
+      detectChangesFakeAsync();
+
+      expect(closedSpy).toHaveBeenCalledTimes(1);
+      expect(fixture.componentInstance.popoverRef?.isActive).toBeFalse();
+      expect(getPopoverElement()).toBeNull();
+
+      button?.click();
+      detectChangesFakeAsync();
+
+      expect(isElementVisible(getPopoverElement())).toBeTrue();
     }));
 
     it('should open and close popover via mouse hover', fakeAsync(() => {
@@ -827,6 +849,33 @@ describe('Popover directive', () => {
         expect(isElementFocused(focusableItems?.item(0))).toEqual(true);
       }));
 
+      it('should not move focus into a popover opened by click after an alt+arrowup open was closed before it finished', fakeAsync(() => {
+        fixture.componentInstance.showFocusableChildren = true;
+        detectChangesFakeAsync();
+
+        const button = getCallerElement();
+        button?.focus();
+
+        SkyAppTestUtility.fireDomEvent(document, 'keydown', {
+          keyboardEventInit: {
+            key: 'ArrowUp',
+            altKey: true,
+          },
+        });
+        SkyAppTestUtility.fireDomEvent(button, 'keydown', {
+          keyboardEventInit: { key: 'Escape' },
+        });
+        detectChangesFakeAsync();
+
+        expect(getPopoverElement()).toBeNull();
+
+        button?.click();
+        detectChangesFakeAsync();
+
+        expect(isElementVisible(getPopoverElement())).toEqual(true);
+        expect(isElementFocused(button)).toEqual(true);
+      }));
+
       it('should leave focus on the trigger when the popover has no focusable content', fakeAsync(() => {
         detectChangesFakeAsync();
 
@@ -1062,6 +1111,53 @@ describe('Popover directive', () => {
 
       // The popover should not have re-opened.
       expect(isElementVisible(getPopoverElement())).not.toEqual(true);
+    }));
+
+    it('should report closing when closed before the open timer fires', fakeAsync(() => {
+      const closedSpy = spyOn(fixture.componentInstance, 'onPopoverClosed');
+      const openedSpy = spyOn(fixture.componentInstance, 'onPopoverOpened');
+      detectChangesFakeAsync();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Open);
+      // Let the popover start opening, but close it before it becomes visible.
+      flushMicrotasks();
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Close);
+      detectChangesFakeAsync();
+
+      expect(closedSpy).toHaveBeenCalledTimes(1);
+      expect(openedSpy).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.popoverRef?.isActive).toBeFalse();
+      expect(getPopoverElement()).toBeNull();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Open);
+      detectChangesFakeAsync();
+
+      expect(isElementVisible(getPopoverElement())).toBeTrue();
+    }));
+
+    it('should report closing once when closed twice while the popover fades out', fakeAsync(() => {
+      const closedSpy = spyOn(fixture.componentInstance, 'onPopoverClosed');
+      detectChangesFakeAsync();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Open);
+      detectChangesFakeAsync();
+
+      expect(isElementVisible(getPopoverElement())).toBeTrue();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Close);
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Close);
+
+      expect(closedSpy).not.toHaveBeenCalled();
+
+      detectChangesFakeAsync();
+
+      expect(closedSpy).toHaveBeenCalledTimes(1);
+      expect(getPopoverElement()).toBeNull();
+
+      fixture.componentInstance.sendMessage(SkyPopoverMessageType.Open);
+      detectChangesFakeAsync();
+
+      expect(isElementVisible(getPopoverElement())).toBeTrue();
     }));
 
     it('should focus the popover', fakeAsync(() => {

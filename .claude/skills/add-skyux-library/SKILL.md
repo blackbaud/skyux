@@ -179,7 +179,7 @@ Work top to bottom. **Always mirror an existing sibling library** (e.g.
 
 9. **Commit.** Use a Conventional Commit with the `components/<library>`
    scope per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 

@@ -1,17 +1,6 @@
-import {
-  booleanAttribute,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { SkyAppLocaleProvider } from '@skyux/i18n';
-
-import { map } from 'rxjs/operators';
+import { booleanAttribute, Component, input } from '@angular/core';
 
 import { SkyChartValueFormat } from '../shared/value-format';
-import { createSkyChartValueFormatter } from '../shared/value-formatter';
 import { SkyChartValueScaleType } from '../shared/value-scale-type';
 import { optionalNumberAttribute } from './optional-number-attribute';
 
@@ -25,13 +14,6 @@ import { optionalNumberAttribute } from './optional-number-attribute';
   template: '',
 })
 export class SkyChartAxisValue {
-  readonly #localeProvider = inject(SkyAppLocaleProvider);
-
-  readonly #locale = toSignal(
-    this.#localeProvider.getLocaleInfo().pipe(map((info) => info.locale)),
-    { initialValue: this.#localeProvider.defaultLocale },
-  );
-
   /**
    * The ISO 4217 currency code used when `format` is `currency`. When unset,
    * currency values format as `USD`.
@@ -86,18 +68,4 @@ export class SkyChartAxisValue {
    * @default 'linear'
    */
   public readonly scaleType = input<SkyChartValueScaleType>('linear');
-
-  /**
-   * Formats a numeric value according to this axis's `format`, `currencyCode`,
-   * and the current locale.
-   * @internal
-   */
-  public readonly formatValue = computed<(value: number) => string>(() =>
-    createSkyChartValueFormatter({
-      format: this.format(),
-      currencyCode: this.currencyCode(),
-      digits: this.digits(),
-      locale: this.#locale(),
-    }),
-  );
 }

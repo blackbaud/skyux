@@ -20,7 +20,6 @@
   "@skyux/animations:skyAnimationSlide",
   "@skyux/avatar/testing:SkyAvatarFixture",
   "@skyux/colorpicker/testing:SkyColorpickerFixture",
-  "@skyux/colorpicker:SkyColorpickerInputDirective:initialColor",
   "@skyux/colorpicker:SkyColorpickerInputDirective:returnFormat",
   "@skyux/config:SkyAppConfigHost",
   "@skyux/config:SkyAppConfigModule",

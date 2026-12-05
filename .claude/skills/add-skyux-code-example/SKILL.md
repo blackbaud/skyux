@@ -11,7 +11,7 @@ component in a published `@skyux/*` library. Examples live in the
 `@skyux/code-examples` package and are rendered in the docs and StackBlitz.
 
 The conventions for **both the example component and its spec** live in
-[component-code-examples.instructions.md](../../instructions/component-code-examples.instructions.md)
+[component-code-examples.instructions.md](../../../.github/instructions/component-code-examples.instructions.md)
 (it auto-applies to `libs/components/code-examples/**`) — read it before writing
 code rather than guessing. This skill covers the workflow around those
 conventions: picking a sibling, wiring the barrel/routes/docs, and the
@@ -37,7 +37,7 @@ Do NOT use this skill for:
 
 All file-layout, naming, `@title`, standalone, barrel, route, and
 `documentation.json` conventions are defined in
-[component-code-examples.instructions.md](../../instructions/component-code-examples.instructions.md).
+[component-code-examples.instructions.md](../../../.github/instructions/component-code-examples.instructions.md).
 The steps below are the workflow that applies them.
 
 ## Procedure
@@ -54,7 +54,7 @@ wiring), not to copy its structure.
    (plus any service the example needs) per the component conventions in the
    instruction file (class name, `@title` JSDoc, standalone, imports) and
    Angular best practices in
-   [angular.instructions.md](../../instructions/angular.instructions.md).
+   [angular.instructions.md](../../../.github/instructions/angular.instructions.md).
 
 3. **Export from the barrel.** Add the example to
    `libs/components/code-examples/src/index.ts`:
@@ -75,7 +75,7 @@ wiring), not to copy its structure.
    `documentation.json` under `groups.<library>.codeExamples.docsIds`.
 
 6. **Write the example spec.** Add `example.spec.ts` following
-   [component-code-examples.instructions.md](../../instructions/component-code-examples.instructions.md).
+   [component-code-examples.instructions.md](../../../.github/instructions/component-code-examples.instructions.md).
    The spec should test the example's behavior the way a consumer would, using
    the harness (its filters, getters, and sub-harnesses) wherever the scenarios
    call for it, and reach the project's coverage threshold.
@@ -90,7 +90,7 @@ wiring), not to copy its structure.
 
 8. **Commit.** Use a Conventional Commit with the `components/<library>` scope
    per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 
