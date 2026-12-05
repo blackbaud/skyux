@@ -1,6 +1,21 @@
 # Changelog
 
 
+## [15.16.1](https://github.com/blackbaud/skyux/compare/15.16.0...15.16.1) (2026-12-05)
+
+### Bug Fixes
+
+* **components/charts:** move value formatting from the value axis to the plot ([#5002](https://github.com/blackbaud/skyux/issues/5002)) ([a040df9](https://github.com/blackbaud/skyux/commit/a040df953b31b84883f9883eec9b542d65a7c025))
+* **components/code-examples:** correct initial and option values in field group and radio examples ([#5007](https://github.com/blackbaud/skyux/issues/5007)) ([b71b83d](https://github.com/blackbaud/skyux/commit/b71b83d91d789be0c8ea491fa0653f1e464decbd)), references [#5006](https://github.com/blackbaud/skyux/issues/5006)
+* **components/code-examples:** modernize lookup examples for Angular 22 ([#5017](https://github.com/blackbaud/skyux/issues/5017)) ([181da6b](https://github.com/blackbaud/skyux/commit/181da6bf1c9edb93612589a726fc6ca144b87d36)), references [#4942](https://github.com/blackbaud/skyux/issues/4942) [#4325](https://github.com/blackbaud/skyux/issues/4325)
+* **components/colorpicker:** undeprecate the `initialColor` input and name the reset button after the field label ([#5003](https://github.com/blackbaud/skyux/issues/5003)) ([843920d](https://github.com/blackbaud/skyux/commit/843920d402989740178d621a0fc63407f196a573)), references [#4794](https://github.com/blackbaud/skyux/issues/4794)
+* **components/datetime:** bundle moment locale data so the datepicker uses regional date formats with esbuild ([#4995](https://github.com/blackbaud/skyux/issues/4995)) ([e72f201](https://github.com/blackbaud/skyux/commit/e72f20174b3c318dbd514a6506b09a9a964b6d4a)), references [engineeringsystem/skyux-spa-payables#2389](https://github.com/engineeringsystem/skyux-spa-payables/issues/2389)
+* **components/icon:** skip fetching the icon sprite when SKY_ICON_SVG_URL is empty ([#5034](https://github.com/blackbaud/skyux/issues/5034)) ([540207f](https://github.com/blackbaud/skyux/commit/540207f443a49bca154f37645bc839adb1966dd7))
+* **components/lookup:** update OnPush parent views after an item is added in single select mode ([#5038](https://github.com/blackbaud/skyux/issues/5038)) ([df5c6e6](https://github.com/blackbaud/skyux/commit/df5c6e60e15a7ad3f53ec940b8a9e7f49540d6e2))
+* **components/packages:** add missing SKY UX peer dependencies when converting Stache code components ([#5032](https://github.com/blackbaud/skyux/issues/5032)) ([a9a036b](https://github.com/blackbaud/skyux/commit/a9a036b57e798047bd54f26ac79be55ac159b95c))
+* **components/popovers:** emit `popoverClosed` when a popover is closed before it finishes opening ([#5035](https://github.com/blackbaud/skyux/issues/5035)) ([f8a6ee1](https://github.com/blackbaud/skyux/commit/f8a6ee1ece96864a8257b229bbf19cfe4eef7ec0))
+* reduce main-thread blocking when rendering long repeaters ([#5005](https://github.com/blackbaud/skyux/issues/5005)) ([b5a61a9](https://github.com/blackbaud/skyux/commit/b5a61a9affeb0cb8ca6f2bf057c308b124102d99))
+
 ## [15.16.0](https://github.com/blackbaud/skyux/compare/15.15.0...15.16.0) (2026-12-02)
 
 ### Features
