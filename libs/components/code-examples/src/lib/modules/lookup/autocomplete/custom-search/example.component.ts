@@ -1,12 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { JsonPipe } from '@angular/common';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyIconModule } from '@skyux/icon';
 import {
@@ -23,10 +17,8 @@ import { Ocean } from './ocean';
 @Component({
   selector: 'app-lookup-autocomplete-custom-search-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    CommonModule,
-    FormsModule,
+    JsonPipe,
     ReactiveFormsModule,
     SkyAutocompleteModule,
     SkyIconModule,
@@ -34,8 +26,9 @@ import { Ocean } from './ocean';
   ],
 })
 export class LookupAutocompleteCustomSearchExampleComponent {
-  protected formGroup: FormGroup;
-  protected largestOcean: FormControl;
+  protected readonly formGroup = new FormGroup({
+    largestOcean: new FormControl<Ocean>({ title: 'Arctic', id: 1 }),
+  });
 
   protected oceans: Ocean[] = [
     { title: 'Arctic', id: 1 },
@@ -43,15 +36,6 @@ export class LookupAutocompleteCustomSearchExampleComponent {
     { title: 'Indian', id: 3 },
     { title: 'Pacific', id: 4 },
   ];
-
-  readonly #formBuilder = inject(FormBuilder);
-
-  constructor() {
-    this.largestOcean = this.#formBuilder.control({ title: 'Arctic', id: 1 });
-    this.formGroup = this.#formBuilder.group({
-      largestOcean: this.largestOcean,
-    });
-  }
 
   protected getOceanSearchFunction(): SkyAutocompleteSearchFunction {
     const searchFunction = (

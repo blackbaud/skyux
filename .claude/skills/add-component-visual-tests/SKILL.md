@@ -9,9 +9,8 @@ argument-hint: '<library> <ComponentName> (e.g. avatar Avatar)'
 Use this skill to add Storybook stories that drive Percy visual-regression
 snapshots for a component in a published `@skyux/*` library. The file-level
 conventions live in
-[visual-testing.instructions.md](../../instructions/visual-testing.instructions.md)
-(it auto-applies to `**/apps/e2e/*-storybook/src/app/**/*.stories.ts`) — read
-it before writing code rather than guessing.
+[visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md)
+— read it before writing code rather than guessing.
 
 Read [AGENTS.md](../../../AGENTS.md) first if you are not already familiar with
 the monorepo's conventions (Nx tasks, the e2e/storybook app layout, and
@@ -37,7 +36,7 @@ Do NOT use this skill for:
 Work top to bottom. Mirror an existing sibling story in the same storybook app
 (or the closest analog) for demo data and scenario style, but take the file
 shape from the generator and
-[visual-testing.instructions.md](../../instructions/visual-testing.instructions.md).
+[visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md).
 Many existing stories still use an NgModule wrapper, a `moduleMetadata`
 decorator, and a `render: (args) => ({ props: args })` function; do not copy
 those into new stories.
@@ -67,7 +66,7 @@ those into new stories.
 3. **Fill in the wrapper and stories.** Edit the generated wrapper component
    (`app-<name>`) to import the real SKY UX component(s) and supply demo data,
    then author the named stories per
-   [visual-testing.instructions.md](../../instructions/visual-testing.instructions.md).
+   [visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md).
    Add a distinct story or args permutation for each meaningful visual state
    (default, key inputs, selected/disabled/error/empty/loading) the snapshot
    should capture. Do not add assertions or interaction logic.
@@ -75,24 +74,30 @@ those into new stories.
 4. **Capture snapshots.** The `story` generator also creates a Cypress spec at
    `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`
    that visits the story in each theme (`E2eVariations.forEachTheme`) and
-   captures it with `cy.screenshot` + `cy.percySnapshot`. Keep that pattern
-   for components that render inline and settle immediately; add a visit and
-   capture per named story you added.
+   captures it. Keep that capture pattern, and add a visit and capture with a
+   unique name per named story you added, per
+   [visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md#capturing-snapshots).
 
-   For complex rendering, consider `skyVisualTest` (from
-   `@skyux-sdk/cypress-commands`, already loaded by the e2e app) instead. It
-   sends screenshots to Percy only when the e2e app's `cypress.config.ts`
-   registers `sendCypressScreenshotsToPercy` in `setupNodeEvents`; newly
-   generated apps already do, but check an existing app and add it if missing.
-   - **Animated or late-settling content** (e.g. charts) — `cy.skyReady` and
-     `disableTimersAndAnimations: true` only confirm the wrapper is visible and
-     stop animations; they do not ensure the content inside it has rendered.
-     Pass a content-specific selector to `cy.skyReady`'s third argument
+   Whichever capture you use:
+   - **Animated or late-settling content** (e.g. charts) — the wrapper can be
+     visible before the content inside it has rendered. Call
+     `cy.skyReady('app-<name>', [], ['<content-selector>'])` before capturing,
+     passing a content-specific selector as the third argument
      (`additionalVisibleEls`) so the capture waits for it to be visible.
    - **Portaled overlays** — a component that renders outside the wrapper
      (such as a modal `sky-modal`, flyout, or dropdown) is missed by a
      wrapper-scoped capture. Assert the overlay is visible, then capture the
-     viewport: `cy.skyVisualTest(name, { capture: 'viewport' })`.
+     viewport: `cy.screenshot(name, { capture: 'viewport' })` alongside
+     `cy.percySnapshot`, or `cy.skyVisualTest(name, { capture: 'viewport' })`.
+
+   When the fallback in
+   [visual-testing.instructions.md](../../../.github/instructions/visual-testing.instructions.md#capturing-snapshots)
+   applies, use `skyVisualTest` (from `@skyux-sdk/cypress-commands`, already loaded by the
+   e2e app) instead. It sends screenshots to Percy only when the e2e app's
+   `cypress.config.ts` registers `sendCypressScreenshotsToPercy` in
+   `setupNodeEvents`; newly generated apps already do, but check an existing
+   app and add it if missing. Its `disableTimersAndAnimations: true` option
+   stops animations but does not replace the `cy.skyReady` wait above.
 
    ```typescript
    import { E2eVariations } from '@skyux-sdk/e2e-schematics';
@@ -105,7 +110,7 @@ those into new stories.
              `/iframe.html?globals=theme:${theme}&id=<storyId>--<story>`,
            );
            cy.skyReady('app-<name>', [], ['<content-selector>']);
-           cy.get('app-<name>').skyVisualTest(`<name>-${theme}`, {
+           cy.get('app-<name>').skyVisualTest(`<name>-<story>-${theme}`, {
              overwrite: true,
              disableTimersAndAnimations: true,
            });
@@ -126,7 +131,7 @@ those into new stories.
 
 6. **Commit.** Use a Conventional Commit with the `components/<library>` scope
    per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 
@@ -137,10 +142,12 @@ those into new stories.
   visual state is captured as a `StoryObj` named story or args permutation,
   with no assertion/interaction logic.
 - The Cypress spec captures each named story in every theme
-  (`forEachTheme`), and portaled overlays such as a modal (`sky-modal`) are
+  (`forEachTheme`), with `.screenshot()` + `cy.percySnapshot()` unless the
+  instructions' fallback applies, and portaled overlays such as a modal (`sky-modal`) are
   captured at the viewport rather than scoped to the wrapper.
+- Each named story's captures have their own name, and specs for late-settling
+  content wait for a content-specific element to be visible before capture.
 - Any spec using `skyVisualTest` runs in an e2e app whose `cypress.config.ts`
-  registers `sendCypressScreenshotsToPercy`, and waits for a content-specific
-  element to be visible before capture.
+  registers `sendCypressScreenshotsToPercy`.
 - `npx nx build <library>-storybook` compiles, lint is clean, and changed
   files are formatted.

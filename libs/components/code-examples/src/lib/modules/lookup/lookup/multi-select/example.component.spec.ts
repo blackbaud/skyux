@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyLookupHarness } from '@skyux/lookup/testing';
 
@@ -13,7 +13,6 @@ describe('Lookup multi-select example', () => {
 
   async function setupTest(): Promise<{
     lookupHarness: SkyLookupHarness;
-    fixture: ComponentFixture<LookupMultiSelectExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(LookupMultiSelectExampleComponent);
     const loader = TestbedHarnessEnvironment.loader(fixture);
@@ -24,7 +23,7 @@ describe('Lookup multi-select example', () => {
       )
     ).queryHarness(SkyLookupHarness);
 
-    return { lookupHarness, fixture };
+    return { lookupHarness };
   }
 
   beforeEach(() => {
@@ -52,7 +51,7 @@ describe('Lookup multi-select example', () => {
   });
 
   it('should update the form control when a favorite name is selected', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.callFake((searchText) =>
       of({
@@ -69,14 +68,15 @@ describe('Lookup multi-select example', () => {
       }),
     );
 
-    await lookupHarness.enterText('b');
+    await (await lookupHarness.getControl()).setValue('b');
     await lookupHarness.selectSearchResult({
       text: 'Bernard',
     });
 
-    expect(fixture.componentInstance.favoritesForm.value.favoriteNames).toEqual(
-      [{ name: 'Shirley' }, { name: 'Bernard' }],
-    );
+    await expectAsync(lookupHarness.getSelectionsText()).toBeResolvedTo([
+      'Shirley',
+      'Bernard',
+    ]);
   });
 
   it('should respect the selection descriptor', async () => {

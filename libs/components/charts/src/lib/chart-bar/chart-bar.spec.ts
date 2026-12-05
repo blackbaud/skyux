@@ -1,8 +1,9 @@
-import { Component, ViewChild, input } from '@angular/core';
+import { Component, input, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLogService } from '@skyux/core';
+import { type SkyAppLocaleInfo, SkyAppLocaleProvider } from '@skyux/i18n';
 import {
   SkyTheme,
   SkyThemeMode,
@@ -11,7 +12,7 @@ import {
   type SkyThemeSettingsChange,
 } from '@skyux/theme';
 import { Chart, type TooltipItem } from 'chart.js';
-import { ReplaySubject } from 'rxjs';
+import { type Observable, of, ReplaySubject } from 'rxjs';
 
 import { SkyChartAxisCategory } from '../chart-axis/chart-axis-category';
 import { SkyChartAxisCategoryTime } from '../chart-axis/chart-axis-category-time';
@@ -1338,6 +1339,36 @@ describe('Chart bar component with a theme service', () => {
 
     expect(container.style.height).not.toBe(initialHeight);
     expect(container.style.height).toContain('33vh');
+
+    fixture.destroy();
+  });
+});
+
+describe('Chart bar component with a locale', () => {
+  it('should format values for the current locale', () => {
+    TestBed.configureTestingModule({
+      imports: [TestComponent],
+      providers: [
+        {
+          provide: SkyAppLocaleProvider,
+          useValue: {
+            defaultLocale: 'en-US',
+            getLocaleInfo: (): Observable<SkyAppLocaleInfo> =>
+              of({ locale: 'de-DE' }),
+          },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.componentRef.setInput('values', [1234.5, 20]);
+    fixture.detectChanges();
+
+    const tableSvc = fixture.debugElement
+      .query(By.directive(SkyChart))
+      .injector.get(SkyChartTableService);
+
+    expect(tableSvc.table()?.series[0].values).toEqual(['1.234,5', '20']);
 
     fixture.destroy();
   });

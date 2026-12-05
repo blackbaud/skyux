@@ -9,7 +9,7 @@ argument-hint: '<library> <ComponentName> (e.g. forms SkyCheckbox)'
 Use this skill to backfill or add a CDK component test harness for a component
 that already lives in a published `@skyux/*` library. The detailed conventions
 live in
-[component-harnesses.instructions.md](../../instructions/component-harnesses.instructions.md)
+[component-harnesses.instructions.md](../../../.github/instructions/component-harnesses.instructions.md)
 (it auto-applies to `**/libs/components/**/testing/src/modules/**`) — read it
 before writing code rather than guessing.
 
@@ -33,7 +33,7 @@ Do NOT use this skill to:
 ## Procedure
 
 Work top to bottom. Follow the canonical patterns in
-[component-harnesses.instructions.md](../../instructions/component-harnesses.instructions.md)
+[component-harnesses.instructions.md](../../../.github/instructions/component-harnesses.instructions.md)
 for all code-level detail; open a sibling harness only to look up **facts**
 (which sub-harness a child component exposes, the template's CSS classes), not
 to copy its structure or naming.
@@ -53,7 +53,7 @@ to copy its structure or naming.
    `libs/components/<library>/testing/src/modules/<module>/`
    (`<component>-harness.ts`, `<component>-harness-filters.ts`, and
    `<component>-harness.spec.ts`) following
-   [component-harnesses.instructions.md](../../instructions/component-harnesses.instructions.md)
+   [component-harnesses.instructions.md](../../../.github/instructions/component-harnesses.instructions.md)
    for the class structure, locators, filters, and spec conventions. The
    harness must expose the public API surface identified in step 1, and the
    spec must cover every public method and thrown-error path (most projects
@@ -77,7 +77,7 @@ to copy its structure or naming.
 
 7. **Commit.** Use a Conventional Commit with the `components/<library>` scope
    per
-   [commit-message.instructions.md](../../instructions/commit-message.instructions.md).
+   [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 

@@ -116,8 +116,36 @@ describe('Convert Stache code block to code block', () => {
     `);
     const dependencies = getDependencies(result);
     expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
     expect(warnings).toEqual([]);
+  });
+
+  it('should add only the SKY UX peers the workspace does not install', async () => {
+    const tree = await setup(
+      {
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: '<sky-code-block [code]="code" />',
+          })
+          export class FooComponent {}
+        `,
+      },
+      { [STACHE_PACKAGE]: '14.0.0', '@skyux/forms': '^15.0.0' },
+    );
+    // npm doesn't install a peer-only entry when `legacy-peer-deps` is set.
+    const packageJson = JSON.parse(tree.readText('package.json'));
+    packageJson.peerDependencies = { '@skyux/popovers': '^15.0.0' };
+    tree.overwrite('package.json', JSON.stringify(packageJson, null, 2));
+
+    const dependencies = getDependencies(await convert(tree));
+    expect(dependencies['@skyux/forms']).toEqual('^15.0.0');
+    expect(dependencies['@skyux/popovers']).toEqual('0.0.0-PLACEHOLDER');
   });
 
   it('should convert a multi-line inline template and a multi-line import', async () => {

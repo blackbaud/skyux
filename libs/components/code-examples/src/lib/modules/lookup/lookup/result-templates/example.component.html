@@ -17,7 +17,7 @@
       [enableShowMore]="true"
       [searchResultTemplate]="dropdownItemTemplate"
       [showAddButton]="true"
-      [showMoreConfig]="showMoreConfig"
+      [showMoreConfig]="showMoreConfig()"
       (addClick)="addClick($event)"
       (searchAsync)="searchAsync($event)"
     />

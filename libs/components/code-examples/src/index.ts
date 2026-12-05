@@ -51,6 +51,7 @@ export { CodeCodeBlockFileNameExample } from './lib/modules/code/code-block/file
 export { CodeInlineTextExample } from './lib/modules/code/code/inline-text/example';
 export { ColorpickerBasicExampleComponent } from './lib/modules/colorpicker/colorpicker/basic/example.component';
 export { ColorpickerHelpKeyExampleComponent } from './lib/modules/colorpicker/colorpicker/help-key/example.component';
+export { ColorpickerInitialColorExample } from './lib/modules/colorpicker/colorpicker/initial-color/example';
 export { ColorpickerProgrammaticExampleComponent } from './lib/modules/colorpicker/colorpicker/programmatic/example.component';
 export { CoreIdExampleComponent } from './lib/modules/core/id/example.component';
 export { CoreInstrumentationBasicExample } from './lib/modules/core/instrumentation/basic/example';

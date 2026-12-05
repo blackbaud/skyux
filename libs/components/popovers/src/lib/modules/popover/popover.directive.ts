@@ -338,8 +338,12 @@ export class SkyPopoverDirective implements OnInit, OnDestroy {
       return;
     }
 
-    this.#shortcutFocusSubscription = this.skyPopover?.popoverOpened
-      .pipe(take(1))
+    const popover = this.skyPopover;
+
+    // A popover closed before it finishes opening never emits popoverOpened,
+    // so stop waiting once it closes.
+    this.#shortcutFocusSubscription = popover?.popoverOpened
+      .pipe(take(1), takeUntil(popover.popoverClosed))
       .subscribe(() => {
         if (this.skyPopover?.hasFocusableContent()) {
           this.#sendMessage(SkyPopoverMessageType.Focus);
