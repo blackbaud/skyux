@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyFlyoutInstance, SkyFlyoutService } from '@skyux/flyout';
 import { SkyButton } from '@skyux/forms';
 
@@ -13,10 +13,7 @@ import { FlyoutComponent } from './flyout.component';
   imports: [SkyButton],
 })
 export class FlyoutCustomHeadersExampleComponent {
-  protected readonly recordNumber = signal(0);
-  protected primaryActionCallback(): void {
-    alert('Primary action clicked!');
-  }
+  #recordNumber = 0;
 
   #flyout: SkyFlyoutInstance<FlyoutComponent> | undefined;
 
@@ -32,7 +29,7 @@ export class FlyoutCustomHeadersExampleComponent {
 
     this.#flyout.iteratorNextButtonClick.subscribe(() => {
       alert('Next iterator button clicked!');
-      this.recordNumber.update((recordNumber) => recordNumber + 1);
+      this.#recordNumber += 1;
       this.#flyout!.iteratorNextButtonDisabled = this.#nextButtonDisabled();
       this.#flyout!.iteratorPreviousButtonDisabled =
         this.#previousButtonDisabled();
@@ -40,7 +37,7 @@ export class FlyoutCustomHeadersExampleComponent {
 
     this.#flyout.iteratorPreviousButtonClick.subscribe(() => {
       alert('Previous iterator button clicked!');
-      this.recordNumber.update((recordNumber) => recordNumber - 1);
+      this.#recordNumber -= 1;
       this.#flyout!.iteratorNextButtonDisabled = this.#nextButtonDisabled();
       this.#flyout!.iteratorPreviousButtonDisabled =
         this.#previousButtonDisabled();
@@ -57,7 +54,7 @@ export class FlyoutCustomHeadersExampleComponent {
       primaryAction: {
         label: 'Save',
         callback: () => {
-          this.primaryActionCallback();
+          this.#primaryActionCallback();
         },
       },
     });
@@ -100,10 +97,14 @@ export class FlyoutCustomHeadersExampleComponent {
   }
 
   #nextButtonDisabled(): boolean {
-    return this.recordNumber() >= 3;
+    return this.#recordNumber >= 3;
   }
 
   #previousButtonDisabled(): boolean {
-    return this.recordNumber() <= 0;
+    return this.#recordNumber <= 0;
+  }
+
+  #primaryActionCallback(): void {
+    alert('Primary action clicked!');
   }
 }
