@@ -65,12 +65,10 @@ export class SkyCopyToClipboardHarness extends SkyComponentHarness {
 
     // Read the popover type rather than the message, so the result doesn't
     // depend on the message's wording or language.
-    const container = await (
+    const popoverType = await (
       await popover.getPopoverContent()
-    ).querySelector('.sky-popover-container');
+    ).getPopoverType();
 
-    return (await container.hasClass('sky-popover-danger'))
-      ? 'failure'
-      : 'success';
+    return popoverType === 'danger' ? 'failure' : 'success';
   }
 }
