@@ -212,7 +212,7 @@ export class SplitViewPageBoundExampleComponent {
       ),
     );
 
-    this.splitViewDemoForm.reset(this.splitViewDemoForm.value);
+    this.splitViewDemoForm.reset(this.activeRecord());
   }
 
   #setFocusInWorkspace(): void {
