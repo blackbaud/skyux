@@ -151,7 +151,7 @@ export class SplitViewBasicExampleComponent {
         item.id === id
           ? {
               ...item,
-              approvedAmount: parseFloat(`${approvedAmount ?? 0}`),
+              approvedAmount: approvedAmount ?? 0,
               comments: comments ?? '',
             }
           : item,
