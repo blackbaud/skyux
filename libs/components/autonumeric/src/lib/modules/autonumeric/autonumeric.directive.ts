@@ -136,15 +136,22 @@ export class SkyAutonumericDirective
     this.#isWritingValue = true;
 
     if (this.#value !== value) {
-      const control = this.#control;
-      const wasPristine = control?.pristine;
+      const pristineControls: AbstractControl[] = [];
+      for (
+        let control = this.#control ?? null;
+        control?.pristine;
+        control = control.parent
+      ) {
+        pristineControls.push(control);
+      }
 
       this.#value = value;
       this.#onChange(value);
 
-      // Setting the value from code is not a user edit.
-      if (control && wasPristine) {
-        control.markAsPristine();
+      // Setting the value from code is not a user edit, so restore only the
+      // controls it marked dirty and leave any dirty state the consumer set.
+      for (const control of pristineControls) {
+        control.markAsPristine({ onlySelf: true });
       }
     }
 

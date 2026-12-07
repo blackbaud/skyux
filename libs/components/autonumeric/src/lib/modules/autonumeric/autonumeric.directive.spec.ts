@@ -537,6 +537,26 @@ describe('Autonumeric directive', () => {
       });
     }));
 
+    it('should keep the parent form pristine when the value is set more than once', fakeAsync(() => {
+      setValue(1000);
+      setValue(2000);
+
+      expect(fixture.componentInstance.formGroup.pristine).toBeTrue();
+    }));
+
+    it('should keep the parent form dirty when the consumer marked it dirty', fakeAsync(() => {
+      setValue(1000);
+      fixture.componentInstance.formGroup.markAsDirty();
+
+      setValue(2000);
+
+      expect(fixture.componentInstance.formGroup.dirty).toBeTrue();
+      verifyFormControlStatuses({
+        dirty: false,
+        pristine: true,
+      });
+    }));
+
     it('should keep the control dirty when the value is set after a user edit', fakeAsync(() => {
       detectChangesTick();
       triggerInput();
