@@ -76,26 +76,24 @@ describe('Copy to clipboard harness', () => {
     );
   });
 
-  it('should copy the text and get the success message', async () => {
+  it('should copy the text and get a successful result', async () => {
     const writeTextSpy = spyOn(
       navigator.clipboard,
       'writeText',
     ).and.resolveTo();
     const { harness } = await setupTest();
 
-    await expectAsync(harness.getResultMessage()).toBeResolvedTo(undefined);
+    await expectAsync(harness.getResult()).toBeResolvedTo(undefined);
 
     await harness.click();
 
     expect(writeTextSpy).toHaveBeenCalledOnceWith(
       'https://www.example.com/events/annual-gala',
     );
-    await expectAsync(harness.getResultMessage()).toBeResolvedTo(
-      'Copied to clipboard',
-    );
+    await expectAsync(harness.getResult()).toBeResolvedTo('success');
   });
 
-  it('should get the failure message', async () => {
+  it('should get a failed result', async () => {
     spyOn(navigator.clipboard, 'writeText').and.rejectWith(
       new DOMException('Denied', 'NotAllowedError'),
     );
@@ -103,8 +101,6 @@ describe('Copy to clipboard harness', () => {
 
     await harness.click();
 
-    await expectAsync(harness.getResultMessage()).toBeResolvedTo(
-      'Copy to clipboard failed. Try copying the text manually.',
-    );
+    await expectAsync(harness.getResult()).toBeResolvedTo('failure');
   });
 });

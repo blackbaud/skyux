@@ -41,9 +41,7 @@ describe('Copy to clipboard as a borderless icon button example', () => {
     expect(writeTextSpy).toHaveBeenCalledOnceWith(
       'https://www.example.com/events/annual-gala',
     );
-    await expectAsync(copyButtonHarness.getResultMessage()).toBeResolvedTo(
-      'Copied to clipboard',
-    );
+    await expectAsync(copyButtonHarness.getResult()).toBeResolvedTo('success');
   });
 
   it('should tell the user to copy the confirmation code manually when copying fails', async () => {
@@ -54,8 +52,6 @@ describe('Copy to clipboard as a borderless icon button example', () => {
 
     await copyButtonHarness.click();
 
-    await expectAsync(copyButtonHarness.getResultMessage()).toBeResolvedTo(
-      'Copy to clipboard failed. Try copying the text manually.',
-    );
+    await expectAsync(copyButtonHarness.getResult()).toBeResolvedTo('failure');
   });
 });

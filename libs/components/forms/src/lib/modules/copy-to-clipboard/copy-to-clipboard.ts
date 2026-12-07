@@ -32,9 +32,11 @@ const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 @Component({
   selector: 'sky-copy-to-clipboard',
   templateUrl: './copy-to-clipboard.html',
+  host: { '(click)': 'copy()' },
   imports: [SkyButton, SkyFormsResourcesModule, SkyPopoverModule],
 })
 export class SkyCopyToClipboard {
+  readonly #destroyRef = inject(DestroyRef);
   readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #injector = inject(Injector);
   readonly #liveAnnouncer = inject(SkyLiveAnnouncerService);
@@ -73,43 +75,35 @@ export class SkyCopyToClipboard {
 
   protected readonly popoverMessageStream = new Subject<SkyPopoverMessage>();
 
-  #hasAnnounced = false;
-
   #autoCloseTimeout: number | undefined;
+
+  #copyPending = false;
 
   readonly #resultClosed = new Subject<void>();
 
-  // Only the latest copy reports its result. Destroying the component also
-  // moves this on, so a copy still pending then reports nothing.
-  #latestCopyId = 0;
-
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      this.#latestCopyId++;
-      this.#clearAutoClose();
-    });
+    this.#destroyRef.onDestroy(() => this.#clearAutoClose());
   }
 
+  // Listens on the host so the copy starts after the popover trigger has
+  // toggled the previous result's popover on the same click.
   protected async copy(): Promise<void> {
-    const copyId = ++this.#latestCopyId;
-    this.#clearAutoClose();
-
-    // A click while a result is showing also closes that result's popover, so
-    // wait for it to close before showing the new result. Clicks made while it
-    // is still closing wait for the same close.
-    const previousResultClosed = this.popoverAttached()
-      ? firstValueFrom(this.#resultClosed)
-      : undefined;
+    if (this.#copyPending) {
+      return;
+    }
 
     // Read the content outside the clipboard error handling so a target that
     // isn't an element fails loudly instead of reporting a failed copy.
     const content = getContentToCopy(this.copyTarget());
 
-    // The announcer is shared, so don't clear it before this component has
-    // announced anything; after that, clear it so a repeated result is re-read.
-    if (this.#hasAnnounced) {
-      this.#liveAnnouncer.clear();
-    }
+    this.#copyPending = true;
+    this.#clearAutoClose();
+
+    // This click also closes the result that's showing, so wait for it to
+    // close before showing the new result.
+    const previousResultClosed = this.popoverAttached()
+      ? firstValueFrom(this.#resultClosed)
+      : undefined;
 
     let copyFailed = false;
 
@@ -121,28 +115,14 @@ export class SkyCopyToClipboard {
     }
 
     const resultMessage = await this.#getResultMessage(copyFailed);
+    await previousResultClosed;
+    this.#copyPending = false;
 
-    // Wait for a later task before announcing and showing the result. Screen
-    // readers only re-read a repeated message when it's cleared and set again
-    // in separate tasks, and the popover trigger toggles the popover when the
-    // click reaches it, which can happen after the copy finishes.
-    await new Promise((resolve) =>
-      this.#windowRef.nativeWindow.setTimeout(resolve),
-    );
-
-    if (copyId !== this.#latestCopyId) {
+    if (this.#destroyRef.destroyed) {
       return;
     }
 
     this.#liveAnnouncer.announce(resultMessage);
-    this.#hasAnnounced = true;
-
-    await previousResultClosed;
-
-    if (copyId !== this.#latestCopyId) {
-      return;
-    }
-
     this.#showResult(copyFailed);
   }
 

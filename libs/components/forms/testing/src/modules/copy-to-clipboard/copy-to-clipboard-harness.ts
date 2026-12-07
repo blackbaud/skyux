@@ -53,10 +53,10 @@ export class SkyCopyToClipboardHarness extends SkyComponentHarness {
   }
 
   /**
-   * Gets the message that reports whether the text was copied, or `undefined`
-   * when no message is showing.
+   * Gets the result of the last copy while its message is showing, or
+   * `undefined` when no message is showing.
    */
-  public async getResultMessage(): Promise<string | undefined> {
+  public async getResult(): Promise<'success' | 'failure' | undefined> {
     const popover = await this.#getResultPopover();
 
     if (!(await popover.isOpen())) {
@@ -65,7 +65,8 @@ export class SkyCopyToClipboardHarness extends SkyComponentHarness {
 
     const text = await (await popover.getPopoverContent()).getBodyText();
 
-    // The failure message spans two lines; join them with one space.
-    return text.replace(/\s+/g, ' ');
+    // Assumes English resources, so consumers' tests don't depend on the
+    // message's wording.
+    return text.trim() === 'Copied to clipboard' ? 'success' : 'failure';
   }
 }

@@ -6,7 +6,6 @@ import {
   flushMicrotasks,
   tick,
 } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLiveAnnouncerService, provideNoopSkyAnimations } from '@skyux/core';
 
@@ -237,40 +236,6 @@ describe('Copy to clipboard', () => {
     expect(getButtonHost().getAttribute('aria-expanded')).toBe('true');
   }));
 
-  it('should not clear the shared announcement before it has announced anything', fakeAsync(() => {
-    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
-    const clearSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'clear');
-    fixture.detectChanges();
-
-    clickButton();
-
-    expect(clearSpy).not.toHaveBeenCalled();
-    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
-
-    flush();
-  }));
-
-  it('should clear its announcement before announcing again in a later task', fakeAsync(() => {
-    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
-    const clearSpy = spyOn(TestBed.inject(SkyLiveAnnouncerService), 'clear');
-    fixture.detectChanges();
-
-    clickButton();
-    announceSpy.calls.reset();
-
-    getButton().click();
-    flushMicrotasks();
-
-    expect(clearSpy).toHaveBeenCalledTimes(1);
-    expect(announceSpy).not.toHaveBeenCalled();
-
-    tick();
-
-    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
-
-    flush();
-  }));
-
   it('should throw instead of reporting a failed copy when the target is not an element', fakeAsync(() => {
     const writeTextSpy = spyOn(
       navigator.clipboard,
@@ -380,73 +345,18 @@ describe('Copy to clipboard', () => {
     flush();
   }));
 
-  it('should report only the latest result when clicked again while a message is closing', fakeAsync(() => {
-    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
-      () =>
-        writeTextSpy.calls.count() === 3
-          ? Promise.reject(new DOMException('Denied', 'NotAllowedError'))
-          : Promise.resolve(),
-    );
-    fixture.detectChanges();
-
-    clickButton();
-    getButton().click();
-    getButton().click();
-    detectChangesFakeAsync();
-    detectChangesFakeAsync();
-
-    expect(writeTextSpy).toHaveBeenCalledTimes(3);
-    expect(announceSpy.calls.allArgs()).toEqual([
-      ['Copied to clipboard'],
-      ['Copy to clipboard failed. Try copying the text manually.'],
-    ]);
-    expect(getPopover()).toHaveCssClass('sky-popover-danger');
-
-    flush();
-  }));
-
-  it('should show only the latest result when copied again while waiting for a message to close', fakeAsync(() => {
-    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.callFake(
-      () =>
-        writeTextSpy.calls.count() === 3
-          ? Promise.reject(new DOMException('Denied', 'NotAllowedError'))
-          : Promise.resolve(),
-    );
-    fixture.detectChanges();
-    const component = fixture.debugElement.query(
-      By.directive(SkyCopyToClipboard),
-    ).componentInstance;
-    // Hold the earlier result's close so the second and third copies both wait
-    // on it, then release it once.
-    const onPopoverClosedSpy = spyOn(component, 'onPopoverClosed');
-
-    clickButton();
-    clickButton();
-    clickButton();
-
-    onPopoverClosedSpy.and.callThrough();
-    component.onPopoverClosed();
-    detectChangesFakeAsync();
-    detectChangesFakeAsync();
-
-    expect(announceSpy.calls.allArgs()).toEqual([
-      ['Copied to clipboard'],
-      ['Copied to clipboard'],
-      ['Copy to clipboard failed. Try copying the text manually.'],
-    ]);
-    expect(getPopover()).toHaveCssClass('sky-popover-danger');
-
-    flush();
-  }));
-
-  it('should announce once when copies overlap', fakeAsync(() => {
-    spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+  it('should ignore clicks while a copy is pending', fakeAsync(() => {
+    const writeTextSpy = spyOn(
+      navigator.clipboard,
+      'writeText',
+    ).and.resolveTo();
     fixture.detectChanges();
 
     getButton().click();
     getButton().click();
     detectChangesFakeAsync();
 
+    expect(writeTextSpy).toHaveBeenCalledTimes(1);
     expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
     expect(getPopoverText()).toEqual(['Copied to clipboard']);
 
