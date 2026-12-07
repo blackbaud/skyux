@@ -354,6 +354,16 @@ describe('Code block component', () => {
       await expectAsync(fixture.nativeElement).toBeAccessible();
     });
 
+    it('should be accessible with a default-style copy button', async () => {
+      await render({
+        code: longCode,
+        copyButtonStyle: 'default',
+        fileName: 'message.ts',
+      });
+
+      await expectAsync(fixture.nativeElement).toBeAccessible();
+    });
+
     it('should be accessible with a header and no copy button', async () => {
       await render({
         code: longCode,

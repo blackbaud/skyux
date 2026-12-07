@@ -45,7 +45,7 @@ const LANGUAGE_NAMES: Record<
 };
 
 // Removes surrounding blank lines and the shared indentation, keeping all other
-// whitespace so copied code matches the original.
+// whitespace so displayed and copied code match the original.
 function normalizeCode(code: string): string {
   const lines = code.split(/\r?\n/);
   const isBlank = (line: string): boolean => /^[ \t]*$/.test(line);
@@ -142,6 +142,8 @@ export class SkyCodeBlock {
   protected readonly languageNames = LANGUAGE_NAMES;
 
   // The output's text is the normalized code, so copying it keeps the dedent.
+  // Copy to clipboard trims the text, which only drops the first line's
+  // indentation when a later line is indented less.
   protected readonly output = viewChild.required(SkyCodeBlockOutput, {
     read: ElementRef,
   });
