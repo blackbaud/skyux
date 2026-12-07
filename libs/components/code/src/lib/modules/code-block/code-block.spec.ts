@@ -216,17 +216,11 @@ describe('Code block component', () => {
     expect(button.getAttribute('aria-label')).toBe('Copy app.ts to clipboard');
   });
 
-  it('should label the copy button with the language name without a file name', async () => {
+  it('should label the copy button without a descriptor when there is no file name', async () => {
     await render({ code: 'a', languageType: 'typescript' });
 
     expect(getCopyButton().getAttribute('aria-label')).toBe(
-      'Copy TypeScript to clipboard',
-    );
-
-    await render({ languageType: 'plaintext' });
-
-    expect(getCopyButton().getAttribute('aria-label')).toBe(
-      'Copy Plain text to clipboard',
+      'Copy to clipboard',
     );
   });
 

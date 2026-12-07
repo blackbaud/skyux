@@ -1,23 +1,23 @@
 @let language = languageType();
 @if (!headerHidden()) {
-  @let languageName =
-    language === 'plaintext'
-      ? ('skyux_code_block_plain_text' | skyLibResources)
-      : languageNames[language];
   <div class="sky-code-block-header">
     <span class="sky-code-block-title">
       @if (fileName()) {
         <span class="sky-code-block-file-name">{{ fileName() }}</span>
         <span class="sky-code-block-separator"> - </span>
       }
-      <span class="sky-code-block-language">{{ languageName }}</span>
+      <span class="sky-code-block-language">{{
+        language === 'plaintext'
+          ? ('skyux_code_block_plain_text' | skyLibResources)
+          : languageNames[language]
+      }}</span>
     </span>
     @if (!copyButtonHidden()) {
       <sky-copy-to-clipboard
         class="sky-code-block-copy-button"
         [buttonStyle]="copyButtonStyle()"
         [copyTarget]="output().nativeElement"
-        [copyTargetDescriptor]="fileName() || languageName"
+        [copyTargetDescriptor]="fileName()"
       />
     }
   </div>
