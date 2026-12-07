@@ -637,6 +637,20 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'FormsCopyToClipboardBorderlessIconButtonExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ FormsCopyToClipboardBorderlessIconButtonExample: c }) => c,
+      ),
+  },
+  {
+    path: 'FormsCopyToClipboardSecondaryButtonExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ FormsCopyToClipboardSecondaryButtonExample: c }) => c,
+      ),
+  },
+  {
     path: 'FormsFieldGroupBasicExampleComponent',
     loadComponent: () =>
       import('@skyux/code-examples').then(
