@@ -1,7 +1,7 @@
 # Changelog
 
 
-## [15.16.1](https://github.com/blackbaud/skyux/compare/15.16.0...15.16.1) (2026-12-06)
+## [15.16.1](https://github.com/blackbaud/skyux/compare/15.16.0...15.16.1) (2026-12-07)
 
 ### Bug Fixes
 
