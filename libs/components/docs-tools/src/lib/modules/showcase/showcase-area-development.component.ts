@@ -6,6 +6,7 @@ import { SkyDescriptionListModule } from '@skyux/layout';
 
 import { SkyDocsHeadingAnchorModule } from '../heading-anchor/heading-anchor.module';
 import { SkyDocsHeadingAnchorService } from '../heading-anchor/heading-anchor.service';
+import { SkyDocsToolsResourcesModule } from '../shared/sky-docs-tools-resources.module';
 import { SkyDocsTableOfContentsModule } from '../table-of-contents/table-of-contents.module';
 import { SkyDocsTypeDefinitionModule } from '../type-definition/type-definition.module';
 
@@ -22,6 +23,7 @@ import { SkyDocsShowcaseHostService } from './showcase-host.service';
     SkyCopyToClipboard,
     SkyDescriptionListModule,
     SkyDocsHeadingAnchorModule,
+    SkyDocsToolsResourcesModule,
     SkyDocsTableOfContentsModule,
     SkyDocsTypeDefinitionModule,
   ],

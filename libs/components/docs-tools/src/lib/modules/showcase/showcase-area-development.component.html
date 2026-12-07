@@ -34,7 +34,10 @@
             </sky-code>
             <sky-copy-to-clipboard
               buttonStyle="icon-borderless"
-              copyTargetDescriptor="install command"
+              [copyTargetDescriptor]="
+                'sky_docs_showcase_area_development_install_command_descriptor'
+                  | skyLibResources
+              "
               [copyTarget]="installationRef"
             />
           </sky-description-list-description>
