@@ -67,7 +67,6 @@ export class SkyAutonumericDirective
   #autonumericInstance: AutoNumeric;
   #autonumericOptions: SkyAutonumericOptions | undefined;
   #control: AbstractControl | undefined;
-  #isFirstChange = true;
   #isWritingValue = false;
   #value: number | undefined;
 
@@ -135,17 +134,7 @@ export class SkyAutonumericDirective
 
   public writeValue(value: number | undefined): void {
     this.#isWritingValue = true;
-
-    if (this.#value !== value) {
-      this.#value = value;
-      this.#onChange(value);
-
-      // Mark the control as "pristine" if it is initialized with a value.
-      if (this.#isFirstChange && this.#control && this.#value !== null) {
-        this.#isFirstChange = false;
-        this.#control.markAsPristine();
-      }
-    }
+    this.#value = value;
 
     if (typeof value === 'number') {
       if (this.skyAutonumericFormChangesUnformatted) {

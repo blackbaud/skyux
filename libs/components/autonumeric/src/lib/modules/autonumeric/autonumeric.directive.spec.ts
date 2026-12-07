@@ -527,6 +527,16 @@ describe('Autonumeric directive', () => {
       });
     }));
 
+    it('should keep the control pristine when the value is set more than once', fakeAsync(() => {
+      setValue(1000);
+      setValue(2000);
+
+      verifyFormControlStatuses({
+        dirty: false,
+        pristine: true,
+      });
+    }));
+
     it('should mark the control as touched on blur', fakeAsync(() => {
       detectChangesTick();
 
