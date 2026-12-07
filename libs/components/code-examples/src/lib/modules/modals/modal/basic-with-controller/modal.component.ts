@@ -19,10 +19,12 @@ import { ModalContext } from './modal-context';
           <sky-button
             buttonStyle="primary"
             buttonType="submit"
+            data-sky-id="modal-save-button"
             labelText="Save"
           />
           <sky-button
             buttonStyle="link"
+            data-sky-id="modal-cancel-button"
             labelText="Cancel"
             (buttonClick)="cancelForm()"
           />

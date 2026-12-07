@@ -1,3 +1,4 @@
+import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
@@ -8,26 +9,14 @@ import { ModalContext } from './modal-context';
 import { ModalComponent } from './modal.component';
 
 describe('Modal component opened by the testing controller example', () => {
-  async function setupTest(): Promise<{
-    getButton: (labelText: string) => Promise<SkyButtonHarness>;
-    inputBoxHarness: SkyInputBoxHarness;
+  function setupTest(): {
+    loader: HarnessLoader;
     modalInstance: SkyModalInstance;
-  }> {
+  } {
     const fixture = TestBed.createComponent(ModalComponent);
-    const loader = TestbedHarnessEnvironment.loader(fixture);
-
-    const inputBoxHarness = await loader.getHarness(SkyInputBoxHarness);
-
-    async function getButton(labelText: string): Promise<SkyButtonHarness> {
-      const buttons = await loader.getAllHarnesses(SkyButtonHarness);
-      const labels = await Promise.all(buttons.map((b) => b.getLabelText()));
-
-      return buttons[labels.indexOf(labelText)];
-    }
 
     return {
-      getButton,
-      inputBoxHarness,
+      loader: TestbedHarnessEnvironment.loader(fixture),
       modalInstance: TestBed.inject(SkyModalInstance),
     };
   }
@@ -47,27 +36,34 @@ describe('Modal component opened by the testing controller example', () => {
   });
 
   it('should show the value passed in the modal context', async () => {
-    const { inputBoxHarness } = await setupTest();
+    const { loader } = setupTest();
 
+    const inputBoxHarness = await loader.getHarness(SkyInputBoxHarness);
     const input = await inputBoxHarness.querySelector('input');
 
     await expectAsync(input.getProperty('value')).toBeResolvedTo('Hello!');
   });
 
   it('should save the modal when the save button is clicked', async () => {
-    const { getButton, modalInstance } = await setupTest();
+    const { loader, modalInstance } = setupTest();
     const saveSpy = spyOn(modalInstance, 'save');
 
-    await (await getButton('Save')).click();
+    const saveButton = await loader.getHarness(
+      SkyButtonHarness.with({ dataSkyId: 'modal-save-button' }),
+    );
+    await saveButton.click();
 
     expect(saveSpy).toHaveBeenCalledWith({});
   });
 
   it('should cancel the modal when the cancel button is clicked', async () => {
-    const { getButton, modalInstance } = await setupTest();
+    const { loader, modalInstance } = setupTest();
     const cancelSpy = spyOn(modalInstance, 'cancel');
 
-    await (await getButton('Cancel')).click();
+    const cancelButton = await loader.getHarness(
+      SkyButtonHarness.with({ dataSkyId: 'modal-cancel-button' }),
+    );
+    await cancelButton.click();
 
     expect(cancelSpy).toHaveBeenCalled();
   });

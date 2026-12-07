@@ -9,7 +9,7 @@ import { ModalsModalBasicWithBannerExampleComponent } from './example.component'
 describe('Modal with banner', () => {
   async function setupTest(): Promise<{
     fixture: ComponentFixture<ModalsModalBasicWithBannerExampleComponent>;
-    modalHarness: SkyModalHarness;
+    openButton: SkyButtonHarness;
   }> {
     const fixture = TestBed.createComponent(
       ModalsModalBasicWithBannerExampleComponent,
@@ -20,27 +20,17 @@ describe('Modal with banner', () => {
         SkyButtonHarness,
       );
 
-    await openButton.click();
-
-    const modalHarness = await TestbedHarnessEnvironment.documentRootLoader(
-      fixture,
-    ).getHarness(
-      SkyModalHarness.with({ dataSkyId: 'modal-with-banner-example' }),
-    );
-
-    return { fixture, modalHarness };
+    return { fixture, openButton };
   }
 
-  async function getModalCount(
+  async function getModals(
     fixture: ComponentFixture<ModalsModalBasicWithBannerExampleComponent>,
-  ): Promise<number> {
-    const modals = await TestbedHarnessEnvironment.documentRootLoader(
+  ): Promise<SkyModalHarness[]> {
+    return await TestbedHarnessEnvironment.documentRootLoader(
       fixture,
     ).getAllHarnesses(
       SkyModalHarness.with({ dataSkyId: 'modal-with-banner-example' }),
     );
-
-    return modals.length;
   }
 
   beforeEach(() => {
@@ -51,19 +41,17 @@ describe('Modal with banner', () => {
   });
 
   it('should mark the open button as opening a dialog', async () => {
-    const fixture = TestBed.createComponent(
-      ModalsModalBasicWithBannerExampleComponent,
-    );
-    const openButton =
-      await TestbedHarnessEnvironment.loader(fixture).getHarness(
-        SkyButtonHarness,
-      );
+    const { openButton } = await setupTest();
 
     await expectAsync(openButton.getAriaHasPopup()).toBeResolvedTo('dialog');
   });
 
   it('should open a modal with a banner image', async () => {
-    const { modalHarness } = await setupTest();
+    const { fixture, openButton } = await setupTest();
+
+    await openButton.click();
+
+    const [modalHarness] = await getModals(fixture);
 
     await expectAsync(modalHarness.getHeadingText()).toBeResolvedTo(
       'New feature: Modal with banner support',
@@ -84,7 +72,9 @@ describe('Modal with banner', () => {
   });
 
   it('should close the modal when the close button is clicked', async () => {
-    const { fixture } = await setupTest();
+    const { fixture, openButton } = await setupTest();
+
+    await openButton.click();
 
     const closeButton = await TestbedHarnessEnvironment.documentRootLoader(
       fixture,
@@ -94,13 +84,15 @@ describe('Modal with banner', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    await expectAsync(getModalCount(fixture)).toBeResolvedTo(0);
+    await expectAsync(getModals(fixture)).toBeResolvedTo([]);
   });
 
   it('should close any open modal when the example is destroyed', async () => {
-    const { fixture } = await setupTest();
+    const { fixture, openButton } = await setupTest();
 
-    await expectAsync(getModalCount(fixture)).toBeResolvedTo(1);
+    await openButton.click();
+
+    expect((await getModals(fixture)).length).toBe(1);
 
     fixture.destroy();
     await fixture.whenStable();
