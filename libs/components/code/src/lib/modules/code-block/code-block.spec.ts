@@ -231,11 +231,11 @@ describe('Code block component', () => {
     );
   });
 
-  it('should label the copy button without a descriptor when there is no file name', async () => {
+  it('should describe the copy button as code when there is no file name', async () => {
     await render({ code: 'a', languageType: 'typescript' });
 
     expect(getCopyButton().getAttribute('aria-label')).toBe(
-      'Copy to clipboard',
+      'Copy code to clipboard',
     );
   });
 
