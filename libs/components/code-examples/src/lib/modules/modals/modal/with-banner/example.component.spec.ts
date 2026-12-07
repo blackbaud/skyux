@@ -20,8 +20,6 @@ describe('Modal with banner', () => {
         SkyButtonHarness,
       );
 
-    await expectAsync(openButton.getAriaHasPopup()).toBeResolvedTo('dialog');
-
     await openButton.click();
 
     const modalHarness = await TestbedHarnessEnvironment.documentRootLoader(
@@ -50,6 +48,18 @@ describe('Modal with banner', () => {
       imports: [ModalsModalBasicWithBannerExampleComponent],
       providers: [provideNoopSkyAnimations()],
     });
+  });
+
+  it('should mark the open button as opening a dialog', async () => {
+    const fixture = TestBed.createComponent(
+      ModalsModalBasicWithBannerExampleComponent,
+    );
+    const openButton =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        SkyButtonHarness,
+      );
+
+    await expectAsync(openButton.getAriaHasPopup()).toBeResolvedTo('dialog');
   });
 
   it('should open a modal with a banner image', async () => {
@@ -95,6 +105,7 @@ describe('Modal with banner', () => {
     fixture.destroy();
     await fixture.whenStable();
 
+    // Harness loaders can't be used after their fixture is destroyed.
     expect(document.querySelector('sky-modal')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { ModalComponent } from './modal.component';
  * @title Modal with banner
  */
 @Component({
-  selector: 'app-modals-modal-basic-with-controller-example',
+  selector: 'app-modals-modal-with-banner-example',
   imports: [SkyButton],
   template: `<sky-button
     ariaHasPopup="dialog"

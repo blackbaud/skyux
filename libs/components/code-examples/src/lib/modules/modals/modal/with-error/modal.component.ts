@@ -18,11 +18,11 @@ export class ModalComponent {
   readonly #instance = inject(SkyModalInstance);
   readonly #waitSvc = inject(SkyWaitService);
 
+  protected readonly errors = signal<SkyModalError[]>([]);
+
   protected readonly exampleForm = new FormGroup({
     value1: new FormControl(this.#context.data.value1),
   });
-
-  protected readonly errors = signal<SkyModalError[]>([]);
 
   protected saveForm(): void {
     // Use the data service to save the data.

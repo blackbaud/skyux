@@ -47,7 +47,7 @@ describe('Testing with SkyConfirmTestingController', () => {
     confirmController.ok();
     confirmController.expectNone();
 
-    expect(fixture.componentInstance.selectedAction()).toEqual('ok');
+    expect(fixture.componentInstance.selectedAction).toEqual('ok');
   });
 
   it('should cancel the confirmation dialog', async () => {
@@ -62,6 +62,6 @@ describe('Testing with SkyConfirmTestingController', () => {
     confirmController.cancel();
     confirmController.expectNone();
 
-    expect(fixture.componentInstance.selectedAction()).toEqual('cancel');
+    expect(fixture.componentInstance.selectedAction).toEqual('cancel');
   });
 });

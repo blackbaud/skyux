@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { SkyHelpService } from '@skyux/core';
 import { SkyButton } from '@skyux/forms';
 import {
@@ -26,7 +26,7 @@ import { ModalComponent } from './modal.component';
 export class ModalsModalBasicWithControllerExampleComponent {
   public hasErrors = false;
 
-  protected readonly errors = signal<SkyModalError[]>([]);
+  protected errors: SkyModalError[] = [];
 
   readonly #instances: SkyModalInstance[] = [];
   readonly #modalSvc = inject(SkyModalService);
@@ -58,11 +58,11 @@ export class ModalsModalBasicWithControllerExampleComponent {
 
     instance.beforeClose.subscribe((handler) => {
       if (this.hasErrors && handler.closeArgs.reason !== 'cancel') {
-        this.errors.set([
+        this.errors = [
           {
             message: 'Something bad happened.',
           },
-        ]);
+        ];
       } else {
         handler.closeModal();
       }

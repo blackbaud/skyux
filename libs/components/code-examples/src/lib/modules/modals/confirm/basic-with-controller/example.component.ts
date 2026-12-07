@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyConfirmService } from '@skyux/modals';
 
@@ -15,7 +15,7 @@ import { SkyConfirmService } from '@skyux/modals';
   />`,
 })
 export class ModalsConfirmBasicWithControllerExampleComponent {
-  public readonly selectedAction = signal<string | undefined>(undefined);
+  public selectedAction: string | undefined;
 
   readonly #confirmSvc = inject(SkyConfirmService);
 
@@ -25,7 +25,7 @@ export class ModalsConfirmBasicWithControllerExampleComponent {
     });
 
     dialog.closed.subscribe((args) => {
-      this.selectedAction.set(args.action);
+      this.selectedAction = args.action;
     });
   }
 }
