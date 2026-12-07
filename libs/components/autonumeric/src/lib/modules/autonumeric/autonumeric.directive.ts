@@ -134,7 +134,19 @@ export class SkyAutonumericDirective
 
   public writeValue(value: number | undefined): void {
     this.#isWritingValue = true;
-    this.#value = value;
+
+    if (this.#value !== value) {
+      const control = this.#control;
+      const wasPristine = control?.pristine;
+
+      this.#value = value;
+      this.#onChange(value);
+
+      // Setting the value from code is not a user edit.
+      if (control && wasPristine) {
+        control.markAsPristine();
+      }
+    }
 
     if (typeof value === 'number') {
       if (this.skyAutonumericFormChangesUnformatted) {

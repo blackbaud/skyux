@@ -537,6 +537,19 @@ describe('Autonumeric directive', () => {
       });
     }));
 
+    it('should keep the control dirty when the value is set after a user edit', fakeAsync(() => {
+      detectChangesTick();
+      triggerInput();
+      detectChangesTick();
+
+      setValue(1000);
+
+      verifyFormControlStatuses({
+        dirty: true,
+        pristine: false,
+      });
+    }));
+
     it('should mark the control as touched on blur', fakeAsync(() => {
       detectChangesTick();
 
