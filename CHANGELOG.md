@@ -5,6 +5,7 @@
 
 ### Features
 
+* **components/forms:** add copy to clipboard button ([#4997](https://github.com/blackbaud/skyux/issues/4997)) ([7c21c2f](https://github.com/blackbaud/skyux/commit/7c21c2ff9bdf352ce38044a90b9bc3c55f8e2f6e))
 * **components/popovers:** add `getPopoverType()` to the popover content harness ([#5045](https://github.com/blackbaud/skyux/issues/5045)) ([fc476b6](https://github.com/blackbaud/skyux/commit/fc476b6bdcbb53c7f5c0d4d7d132f0425dc90e2b))
 
 ### Bug Fixes
