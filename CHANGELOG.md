@@ -1,7 +1,11 @@
 # Changelog
 
 
-## [15.16.1](https://github.com/blackbaud/skyux/compare/15.16.0...15.16.1) (2026-12-07)
+## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-07)
+
+### Features
+
+* **components/popovers:** add `getPopoverType()` to the popover content harness ([#5045](https://github.com/blackbaud/skyux/issues/5045)) ([fc476b6](https://github.com/blackbaud/skyux/commit/fc476b6bdcbb53c7f5c0d4d7d132f0425dc90e2b))
 
 ### Bug Fixes
 
