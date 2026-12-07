@@ -1,10 +1,7 @@
 <sky-button
   iconName="copy"
   [ariaLabel]="
-    copyTargetDescriptor()
-      ? ('skyux_copy_to_clipboard_label_with_descriptor'
-        | skyLibResources: copyTargetDescriptor())
-      : ('skyux_copy_to_clipboard_label' | skyLibResources)
+    'skyux_copy_to_clipboard_label' | skyLibResources: copyTargetDescriptor()
   "
   [buttonStyle]="buttonStyle()"
   [labelHidden]="buttonStyle() === 'icon-borderless'"

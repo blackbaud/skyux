@@ -25,6 +25,7 @@
     <span #eventLink2>{{ eventUrl }}</span>
     <sky-copy-to-clipboard
       class="sky-theme-margin-left-s"
+      copyTargetDescriptor="event link"
       data-sky-id="copy-event-link-secondary"
       [copyTarget]="eventLink2"
     />
@@ -35,6 +36,7 @@
     </sky-code>
     <sky-copy-to-clipboard
       class="sky-theme-margin-left-s"
+      copyTargetDescriptor="confirmation code"
       data-sky-id="copy-confirmation-code-secondary"
       [copyTarget]="confirmationCodeValue2"
     />

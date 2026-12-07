@@ -33,6 +33,7 @@
           <span #urlValue2>{{ url }}</span>
           <sky-copy-to-clipboard
             class="sky-theme-margin-left-s"
+            copyTargetDescriptor="URL"
             [copyTarget]="urlValue2"
           />
         </p>
@@ -63,11 +64,12 @@
           </button>
         </p>
         <p>
-          <span #defaultLabel>Default label</span>
+          <span #sampleText>Sample text</span>
           <sky-copy-to-clipboard
             buttonStyle="icon-borderless"
             class="sky-theme-margin-left-xs"
-            [copyTarget]="defaultLabel"
+            copyTargetDescriptor="sample text"
+            [copyTarget]="sampleText"
           />
         </p>
       </sky-box-content>

@@ -65,7 +65,7 @@ export class SkyCopyToClipboard {
    * to clipboard", so screen reader users can tell copy to clipboard buttons
    * apart. The visible label is always "Copy".
    */
-  public readonly copyTargetDescriptor = input<string>();
+  public readonly copyTargetDescriptor = input.required<string>();
 
   protected readonly copyFailed = signal(false);
 

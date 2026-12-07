@@ -18,6 +18,7 @@ import { SkyCopyToClipboardHarness } from './copy-to-clipboard-harness';
     <span #confirmationCode>GALA-2026-0412</span>
     <sky-copy-to-clipboard
       buttonStyle="icon-borderless"
+      copyTargetDescriptor="confirmation code"
       data-sky-id="other-copy-button"
       [copyTarget]="confirmationCode"
     />
@@ -65,14 +66,6 @@ describe('Copy to clipboard harness', () => {
 
     await expectAsync(harness.getAriaLabel()).toBeResolvedTo(
       'Copy URL to clipboard',
-    );
-  });
-
-  it('should get the default accessible label', async () => {
-    const { harness } = await setupTest('other-copy-button');
-
-    await expectAsync(harness.getAriaLabel()).toBeResolvedTo(
-      'Copy to clipboard',
     );
   });
 

@@ -109,12 +109,6 @@ describe('Copy to clipboard', () => {
     fixture.destroy();
   });
 
-  it('should use a default accessible label', () => {
-    fixture.detectChanges();
-
-    expect(getAccessibleLabel()).toBe('Copy to clipboard');
-  });
-
   it('should include the copy target descriptor in the accessible label', () => {
     fixture.componentInstance.copyTargetDescriptor.set('URL');
     fixture.detectChanges();
@@ -128,6 +122,7 @@ describe('Copy to clipboard', () => {
       'copyTarget',
       document.createElement('span'),
     );
+    defaultFixture.componentRef.setInput('copyTargetDescriptor', 'event link');
     defaultFixture.detectChanges();
 
     const button: HTMLButtonElement =
@@ -243,6 +238,10 @@ describe('Copy to clipboard', () => {
     ).and.resolveTo();
     const targetlessFixture = TestBed.createComponent(SkyCopyToClipboard);
     targetlessFixture.componentRef.setInput('copyTarget', {} as HTMLElement);
+    targetlessFixture.componentRef.setInput(
+      'copyTargetDescriptor',
+      'event link',
+    );
     targetlessFixture.detectChanges();
 
     targetlessFixture.nativeElement.querySelector('button').click();

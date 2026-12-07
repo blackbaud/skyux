@@ -23,10 +23,7 @@ const RESOURCES: Record<string, SkyLibResources> = {
     skyux_copy_to_clipboard_failure_hint: {
       message: 'Try copying the text manually.',
     },
-    skyux_copy_to_clipboard_label: { message: 'Copy to clipboard' },
-    skyux_copy_to_clipboard_label_with_descriptor: {
-      message: 'Copy {0} to clipboard',
-    },
+    skyux_copy_to_clipboard_label: { message: 'Copy {0} to clipboard' },
     skyux_copy_to_clipboard_success: { message: 'Copied to clipboard' },
     skyux_copy_to_clipboard_visible_label: { message: 'Copy' },
     skyux_form_error_character_count: {

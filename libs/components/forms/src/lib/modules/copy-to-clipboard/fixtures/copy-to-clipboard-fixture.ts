@@ -26,7 +26,7 @@ export class CopyToClipboardFixture {
   public readonly buttonStyle = signal<'default' | 'icon-borderless'>(
     'icon-borderless',
   );
-  public readonly copyTargetDescriptor = signal<string | undefined>(undefined);
+  public readonly copyTargetDescriptor = signal('event link');
   public readonly target = signal<'input' | 'text' | 'textarea'>('text');
   public readonly text = signal('https://www.example.com/events/annual-gala');
 }
