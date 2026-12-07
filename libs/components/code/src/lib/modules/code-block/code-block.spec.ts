@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect, expectAsync } from '@skyux-sdk/testing';
-import { SkyLiveAnnouncerService } from '@skyux/core';
 
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { CodeBlockFixture } from './fixtures/code-block-fixture';
@@ -13,6 +12,7 @@ describe('Code block component', () => {
       code: string;
       fileName: string;
       copyButtonHidden: boolean;
+      copyButtonStyle: 'default' | 'icon-borderless';
       headerHidden: boolean;
       languageType: SkyCodeBlockLanguageType;
     }>,
@@ -37,6 +37,12 @@ describe('Code block component', () => {
   function getCode(): HTMLElement {
     return fixture.nativeElement.querySelector(
       'pre.sky-code-block-output code',
+    );
+  }
+
+  function getCopyButton(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector(
+      '.sky-code-block-copy-button button',
     );
   }
 
@@ -200,18 +206,37 @@ describe('Code block component', () => {
     );
   });
 
-  it('should show an icon-only copy button labeled Copy', async () => {
-    await render({ code: 'a' });
+  it('should show an icon-only copy button labeled with the file name', async () => {
+    await render({ code: 'a', fileName: 'app.ts' });
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.sky-code-block-copy-button button',
-    );
-
-    const labelId = button.getAttribute('aria-labelledby') ?? '';
+    const button = getCopyButton();
 
     expect(button).toHaveCssClass('sky-btn-icon-borderless');
-    expect(button.querySelector('sky-icon')).toExist();
-    expect(document.getElementById(labelId)).toHaveText('Copy');
+    expect(button.textContent?.trim()).toBe('');
+    expect(button.getAttribute('aria-label')).toBe('Copy app.ts to clipboard');
+  });
+
+  it('should label the copy button with the language name without a file name', async () => {
+    await render({ code: 'a', languageType: 'typescript' });
+
+    expect(getCopyButton().getAttribute('aria-label')).toBe(
+      'Copy TypeScript to clipboard',
+    );
+
+    await render({ languageType: 'plaintext' });
+
+    expect(getCopyButton().getAttribute('aria-label')).toBe(
+      'Copy Plain text to clipboard',
+    );
+  });
+
+  it('should show a secondary copy button when copyButtonStyle is default', async () => {
+    await render({ code: 'a', copyButtonStyle: 'default' });
+
+    const button = getCopyButton();
+
+    expect(button).toHaveCssClass('sky-btn-default');
+    expect(button.textContent?.trim()).toBe('Copy');
   });
 
   it('should name every language type in the header', async () => {
@@ -269,40 +294,16 @@ describe('Code block component', () => {
       navigator.clipboard,
       'writeText',
     ).and.resolveTo();
-    const announceSpy = spyOn(
-      TestBed.inject(SkyLiveAnnouncerService),
-      'announce',
-    );
 
-    await render({ code: '\n    <p>Hi</p>\n  ' });
+    await render({
+      code: '\n    <div>\n      <p>Hi</p>\n    </div>\n  ',
+      languageType: 'html',
+    });
 
-    fixture.nativeElement
-      .querySelector('.sky-code-block-copy-button button')
-      .click();
+    getCopyButton().click();
     await stabilize();
 
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('<p>Hi</p>');
-    expect(announceSpy).toHaveBeenCalledOnceWith('Copied');
-  });
-
-  it('should announce when the code cannot be copied', async () => {
-    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.rejectWith(
-      new DOMException('Denied', 'NotAllowedError'),
-    );
-    const announceSpy = spyOn(
-      TestBed.inject(SkyLiveAnnouncerService),
-      'announce',
-    );
-
-    await render({ code: 'a' });
-
-    fixture.nativeElement
-      .querySelector('.sky-code-block-copy-button button')
-      .click();
-    await stabilize();
-
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('a');
-    expect(announceSpy).toHaveBeenCalledOnceWith('Unable to copy');
+    expect(writeTextSpy).toHaveBeenCalledOnceWith('<div>\n  <p>Hi</p>\n</div>');
   });
 
   it('should make the code region keyboard focusable', async () => {

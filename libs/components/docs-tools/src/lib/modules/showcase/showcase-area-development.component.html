@@ -32,16 +32,11 @@
                 >npm install --save-exact {{ packageInfo.packageName }}</span
               >
             </sky-code>
-            <button
-              class="sky-btn sky-btn-default"
-              type="button"
-              skyDocsClipboardButton
-              copySuccessMessage="Command copied"
-              [clipboardTarget]="installationRef"
-            >
-              <sky-icon iconName="clipboard-multiple" />
-              Copy
-            </button>
+            <sky-copy-to-clipboard
+              buttonStyle="icon-borderless"
+              copyTargetDescriptor="install command"
+              [copyTarget]="installationRef"
+            />
           </sky-description-list-description>
         </sky-description-list-content>
       </sky-description-list>

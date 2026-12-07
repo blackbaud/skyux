@@ -12,6 +12,7 @@ import { SkyCodeBlockLanguageType } from '../code-block-language-type';
       [code]="code()"
       [fileName]="fileName()"
       [copyButtonHidden]="copyButtonHidden()"
+      [copyButtonStyle]="copyButtonStyle()"
       [headerHidden]="headerHidden()"
       [languageType]="languageType()"
     />
@@ -21,6 +22,9 @@ export class CodeBlockFixture {
   public readonly code = signal('');
   public readonly fileName = signal<string | undefined>(undefined);
   public readonly copyButtonHidden = signal(false);
+  public readonly copyButtonStyle = signal<'default' | 'icon-borderless'>(
+    'icon-borderless',
+  );
   public readonly headerHidden = signal(false);
   public readonly languageType = signal<SkyCodeBlockLanguageType>('xml');
 }

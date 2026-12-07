@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyCode } from '@skyux/code';
-import { SkyIconModule } from '@skyux/icon';
+import { SkyCopyToClipboard } from '@skyux/forms';
 import { SkyDescriptionListModule } from '@skyux/layout';
 
-import { SkyDocsClipboardModule } from '../clipboard/clipboard.module';
 import { SkyDocsHeadingAnchorModule } from '../heading-anchor/heading-anchor.module';
 import { SkyDocsHeadingAnchorService } from '../heading-anchor/heading-anchor.service';
 import { SkyDocsTableOfContentsModule } from '../table-of-contents/table-of-contents.module';
@@ -20,12 +19,11 @@ import { SkyDocsShowcaseHostService } from './showcase-host.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SkyCode,
+    SkyCopyToClipboard,
     SkyDescriptionListModule,
-    SkyDocsClipboardModule,
     SkyDocsHeadingAnchorModule,
     SkyDocsTableOfContentsModule,
     SkyDocsTypeDefinitionModule,
-    SkyIconModule,
   ],
   providers: [SkyDocsHeadingAnchorService],
   selector: 'sky-docs-showcase-area-development',

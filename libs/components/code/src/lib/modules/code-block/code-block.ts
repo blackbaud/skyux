@@ -1,16 +1,14 @@
 import {
   Component,
+  ElementRef,
   booleanAttribute,
   computed,
   inject,
   input,
+  viewChild,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { SkyAppWindowRef, SkyLiveAnnouncerService } from '@skyux/core';
-import { SkyButton } from '@skyux/forms';
-import { SkyLibResourcesService } from '@skyux/i18n';
-
-import { firstValueFrom } from 'rxjs';
+import { SkyCopyToClipboard } from '@skyux/forms';
 
 import { SkyCodeResourcesModule } from '../shared/sky-code-resources.module';
 
@@ -85,13 +83,10 @@ function normalizeCode(code: string): string {
   selector: 'sky-code-block',
   templateUrl: './code-block.html',
   styleUrl: './code-block.scss',
-  imports: [SkyButton, SkyCodeBlockOutput, SkyCodeResourcesModule],
+  imports: [SkyCodeBlockOutput, SkyCodeResourcesModule, SkyCopyToClipboard],
 })
 export class SkyCodeBlock {
-  readonly #liveAnnouncer = inject(SkyLiveAnnouncerService);
-  readonly #resources = inject(SkyLibResourcesService);
   readonly #sanitizer = inject(DomSanitizer);
-  readonly #windowRef = inject(SkyAppWindowRef);
 
   /**
    * The code to display. Bind this input to a property in your component when
@@ -107,6 +102,15 @@ export class SkyCodeBlock {
   public readonly copyButtonHidden = input(false, {
     transform: booleanAttribute,
   });
+
+  /**
+   * The display style of the button that copies the code. Use `default` for a
+   * secondary button with a visible label.
+   * @default "icon-borderless"
+   */
+  public readonly copyButtonStyle = input<'default' | 'icon-borderless'>(
+    'icon-borderless',
+  );
 
   /**
    * The name of the file that contains the code, displayed in the header.
@@ -137,20 +141,8 @@ export class SkyCodeBlock {
 
   protected readonly languageNames = LANGUAGE_NAMES;
 
-  protected async copyCode(): Promise<void> {
-    let resourceKey = 'skyux_code_block_copy_success';
-
-    try {
-      await this.#windowRef.nativeWindow.navigator.clipboard.writeText(
-        this.source(),
-      );
-    } catch {
-      // The clipboard is unavailable or access was denied.
-      resourceKey = 'skyux_code_block_copy_failure';
-    }
-
-    this.#liveAnnouncer.announce(
-      await firstValueFrom(this.#resources.getString(resourceKey)),
-    );
-  }
+  // The output's text is the normalized code, so copying it keeps the dedent.
+  protected readonly output = viewChild.required(SkyCodeBlockOutput, {
+    read: ElementRef,
+  });
 }
