@@ -30,6 +30,7 @@ describe('SkyLiveAnnouncer', () => {
       By.css('button'),
     ).nativeElement;
     buttonElement?.click();
+    tick(100);
     const ariaLiveElement = getLiveElement();
 
     expect(ariaLiveElement?.textContent).toBe('Test');
@@ -37,6 +38,7 @@ describe('SkyLiveAnnouncer', () => {
 
   it('should clear the announcement after a given duration', fakeAsync(() => {
     announcer.announce('Hey Google', { duration: 15000 });
+    tick(100);
     const ariaLiveElement = getLiveElement();
 
     expect(ariaLiveElement?.textContent).toBe('Hey Google');
@@ -46,6 +48,7 @@ describe('SkyLiveAnnouncer', () => {
 
   it('should clear the announcement after a calculated duration using the number of words if no duration is given', fakeAsync(() => {
     announcer.announce('Hey Google');
+    tick(100);
     const ariaLiveElement = getLiveElement();
 
     expect(ariaLiveElement?.textContent).toBe('Hey Google');
@@ -55,6 +58,7 @@ describe('SkyLiveAnnouncer', () => {
     expect(ariaLiveElement?.textContent).toBe('');
 
     announcer.announce('Hey Google I am testing');
+    tick(100);
 
     expect(ariaLiveElement?.textContent).toBe('Hey Google I am testing');
     tick(5624);
@@ -65,6 +69,7 @@ describe('SkyLiveAnnouncer', () => {
 
   it('should correctly update the politeness attribute', fakeAsync(() => {
     announcer.announce('Hey Google', { politeness: 'assertive' });
+    tick(100);
     const ariaLiveElement = getLiveElement();
 
     expect(ariaLiveElement?.textContent).toBe('Hey Google');
@@ -73,6 +78,7 @@ describe('SkyLiveAnnouncer', () => {
 
   it('should apply the aria-live value polite by default', fakeAsync(() => {
     announcer.announce('Hey Google');
+    tick(100);
     const ariaLiveElement = getLiveElement();
 
     expect(ariaLiveElement?.textContent).toBe('Hey Google');
@@ -81,12 +87,61 @@ describe('SkyLiveAnnouncer', () => {
 
   it('should be able to clear out the aria-live element manually', fakeAsync(() => {
     announcer.announce('Hey Google');
+    tick(100);
     const ariaLiveElement = getLiveElement();
 
     expect(ariaLiveElement?.textContent).toBe('Hey Google');
 
     announcer.clear();
     expect(ariaLiveElement?.textContent).toBeFalsy();
+  }));
+
+  it('should clear the live region before setting a repeated message in a later task', fakeAsync(() => {
+    const ariaLiveElement = getLiveElement();
+
+    announcer.announce('Copied');
+    tick(100);
+    expect(ariaLiveElement?.textContent).toBe('Copied');
+
+    announcer.announce('Copied');
+    expect(ariaLiveElement?.textContent).toBe('');
+
+    tick(99);
+    expect(ariaLiveElement?.textContent).toBe('');
+
+    tick(1);
+    expect(ariaLiveElement?.textContent).toBe('Copied');
+  }));
+
+  it('should not clear a new message when the previous message duration elapses', fakeAsync(() => {
+    const ariaLiveElement = getLiveElement();
+
+    announcer.announce('First', { duration: 1000 });
+    tick(600);
+    announcer.announce('Second', { duration: 5000 });
+    tick(1000);
+
+    expect(ariaLiveElement?.textContent).toBe('Second');
+  }));
+
+  it('should cancel a pending announcement when cleared', fakeAsync(() => {
+    const ariaLiveElement = getLiveElement();
+
+    announcer.announce('Hey Google');
+    announcer.clear();
+    tick(100);
+
+    expect(ariaLiveElement?.textContent).toBe('');
+  }));
+
+  it('should cancel a pending announcement on destroy', fakeAsync(() => {
+    const ariaLiveElement = getLiveElement();
+
+    announcer.announce('Hey Google');
+    announcer.ngOnDestroy();
+    tick(100);
+
+    expect(ariaLiveElement?.textContent).toBe('');
   }));
 
   it('should remove the aria-live element from the DOM on destroy', fakeAsync(() => {

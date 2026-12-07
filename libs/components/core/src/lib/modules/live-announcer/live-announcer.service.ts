@@ -18,6 +18,7 @@ export class SkyLiveAnnouncerService implements OnDestroy {
     1,
   );
 
+  #announceTimeout: number | undefined;
   #announcerElement: HTMLElement | undefined;
   #document = inject(DOCUMENT);
   #idService = inject(SkyIdService);
@@ -42,18 +43,24 @@ export class SkyLiveAnnouncerService implements OnDestroy {
       this.announcerElementChanged.next(this.#announcerElement);
     }
 
+    const announcerElement = this.#announcerElement;
     const politeness = args?.politeness ?? 'polite';
-    this.#announcerElement.setAttribute('aria-live', politeness);
+    announcerElement.setAttribute('aria-live', politeness);
 
     this.clear();
-    clearTimeout(this.#durationTimeout);
 
-    this.#announcerElement.textContent = message;
+    // Screen readers skip a live region whose text is cleared and set again in
+    // the same task, so a repeated message would go unread. Setting the text in
+    // a later task makes them treat it as a new announcement. 100ms matches the
+    // Angular CDK live announcer.
     this.#ngZone.runOutsideAngular(() => {
-      this.#durationTimeout = setTimeout(
-        () => this.clear(),
-        args?.duration ?? this.#calculateDefaultDurationFromString(message),
-      ) as unknown as number;
+      this.#announceTimeout = setTimeout(() => {
+        announcerElement.textContent = message;
+        this.#durationTimeout = setTimeout(
+          () => this.clear(),
+          args?.duration ?? this.#calculateDefaultDurationFromString(message),
+        ) as unknown as number;
+      }, 100) as unknown as number;
     });
   }
 
@@ -63,6 +70,9 @@ export class SkyLiveAnnouncerService implements OnDestroy {
    * through the page landmarks.
    */
   public clear(): void {
+    clearTimeout(this.#announceTimeout);
+    clearTimeout(this.#durationTimeout);
+
     if (this.#announcerElement) {
       this.#announcerElement.textContent = '';
     }
@@ -75,6 +85,7 @@ export class SkyLiveAnnouncerService implements OnDestroy {
     this.#announcerElement?.remove();
     this.#announcerElement = undefined;
     this.announcerElementChanged.next(undefined);
+    clearTimeout(this.#announceTimeout);
     clearTimeout(this.#durationTimeout);
   }
 
