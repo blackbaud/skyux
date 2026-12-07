@@ -25,7 +25,10 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep components small and focused on a single responsibility
 - Use `input()` and `output()` functions instead of decorators
 - Use `computed()` for derived state
-- Do NOT set `changeDetection` in the `@Component` decorator of a new component; OnPush is the default. When modernizing an existing component, remove its `changeDetection` setting only after moving any template-bound state that changes after initialization into signals
+- Do NOT set `changeDetection` in the `@Component` decorator of a new component; OnPush is the default. When modernizing an existing component, remove `changeDetection: ChangeDetectionStrategy.Eager` only after:
+  - Converting every mutable field the template reads to a signal (an input or an observable read with the `async` pipe also works). Under OnPush, a plain field set in a subscription, callback or timer stops updating the view.
+  - In a library component, adding or updating a spec that changes that state through public behavior (a harness interaction or a host component's input binding) and asserts the rendered result.
+  - In a published library component, confirming consumers can't mutate an input's object or array in place and expect an update. If they can, keep `Eager`: switching to OnPush is a breaking change.
 - Prefer Reactive forms instead of Template-driven ones
 - Do NOT use `ngClass`, use `class` bindings instead
 - DO NOT use `ngStyle`, use `style` bindings instead
