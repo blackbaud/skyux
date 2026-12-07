@@ -8,7 +8,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { SkyCopyToClipboard } from '@skyux/forms';
+import {
+  SkyCopyToClipboard,
+  SkyCopyToClipboardButtonStyle,
+} from '@skyux/forms';
 
 import { SkyCodeResourcesModule } from '../shared/sky-code-resources.module';
 
@@ -109,9 +112,8 @@ export class SkyCodeBlock {
    * icon-only button.
    * @default "default"
    */
-  public readonly copyButtonStyle = input<'default' | 'icon-borderless'>(
-    'default',
-  );
+  public readonly copyButtonStyle =
+    input<SkyCopyToClipboardButtonStyle>('default');
 
   /**
    * The name of the file that contains the code, displayed in the header.

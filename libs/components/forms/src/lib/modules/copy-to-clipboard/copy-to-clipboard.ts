@@ -21,6 +21,8 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { SkyButton } from '../button/button';
 import { SkyFormsResourcesModule } from '../shared/sky-forms-resources.module';
 
+import { SkyCopyToClipboardButtonStyle } from './copy-to-clipboard-button-style';
+
 // The default theme doesn't define the auto-dismiss duration token.
 const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 
@@ -49,7 +51,7 @@ export class SkyCopyToClipboard {
    * with a visible label.
    * @default "default"
    */
-  public readonly buttonStyle = input<'default' | 'icon-borderless'>('default');
+  public readonly buttonStyle = input<SkyCopyToClipboardButtonStyle>('default');
 
   /**
    * The element that contains the content to copy. For an `input` or `textarea`
