@@ -88,6 +88,8 @@ export { FormsButtonToolbarExample } from './lib/modules/forms/button/toolbar/ex
 export { FormsCheckboxBasicExampleComponent } from './lib/modules/forms/checkbox/basic/example.component';
 export { FormsCheckboxHelpKeyExampleComponent } from './lib/modules/forms/checkbox/help-key/example.component';
 export { FormsCheckboxIconGroupExampleComponent } from './lib/modules/forms/checkbox/icon-group/example.component';
+export { FormsCopyToClipboardBorderlessIconButtonExample } from './lib/modules/forms/copy-to-clipboard/borderless-icon-button/example';
+export { FormsCopyToClipboardSecondaryButtonExample } from './lib/modules/forms/copy-to-clipboard/secondary-button/example';
 export { FormsFieldGroupBasicExampleComponent } from './lib/modules/forms/field-group/basic/example.component';
 export { FormsFieldGroupHelpKeyExampleComponent } from './lib/modules/forms/field-group/help-key/example.component';
 export { FormsFileAttachmentBasicExampleComponent } from './lib/modules/forms/file-attachment/basic/example.component';
