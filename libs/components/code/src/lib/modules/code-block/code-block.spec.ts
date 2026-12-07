@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 
+import { SkyCodeBlock } from './code-block';
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { CodeBlockFixture } from './fixtures/code-block-fixture';
 
@@ -206,14 +207,28 @@ describe('Code block component', () => {
     );
   });
 
-  it('should show an icon-only copy button labeled with the file name', async () => {
+  it('should show a secondary copy button by default', async () => {
+    const defaultFixture = TestBed.createComponent(SkyCodeBlock);
+    defaultFixture.componentRef.setInput('code', 'a');
+    defaultFixture.componentRef.setInput('languageType', 'typescript');
+    defaultFixture.autoDetectChanges();
+    await defaultFixture.whenStable();
+
+    const button: HTMLButtonElement =
+      defaultFixture.nativeElement.querySelector(
+        '.sky-code-block-copy-button button',
+      );
+
+    expect(button).toHaveCssClass('sky-btn-default');
+    expect(button.textContent?.trim()).toBe('Copy');
+  });
+
+  it('should label the copy button with the file name', async () => {
     await render({ code: 'a', fileName: 'app.ts' });
 
-    const button = getCopyButton();
-
-    expect(button).toHaveCssClass('sky-btn-icon-borderless');
-    expect(button.textContent?.trim()).toBe('');
-    expect(button.getAttribute('aria-label')).toBe('Copy app.ts to clipboard');
+    expect(getCopyButton().getAttribute('aria-label')).toBe(
+      'Copy app.ts to clipboard',
+    );
   });
 
   it('should label the copy button without a descriptor when there is no file name', async () => {
@@ -224,13 +239,13 @@ describe('Code block component', () => {
     );
   });
 
-  it('should show a secondary copy button when copyButtonStyle is default', async () => {
-    await render({ code: 'a', copyButtonStyle: 'default' });
+  it('should show an icon-only copy button when copyButtonStyle is icon-borderless', async () => {
+    await render({ code: 'a', copyButtonStyle: 'icon-borderless' });
 
     const button = getCopyButton();
 
-    expect(button).toHaveCssClass('sky-btn-default');
-    expect(button.textContent?.trim()).toBe('Copy');
+    expect(button).toHaveCssClass('sky-btn-icon-borderless');
+    expect(button.textContent?.trim()).toBe('');
   });
 
   it('should name every language type in the header', async () => {
@@ -348,10 +363,10 @@ describe('Code block component', () => {
       await expectAsync(fixture.nativeElement).toBeAccessible();
     });
 
-    it('should be accessible with a default-style copy button', async () => {
+    it('should be accessible with an icon-only copy button', async () => {
       await render({
         code: longCode,
-        copyButtonStyle: 'default',
+        copyButtonStyle: 'icon-borderless',
         fileName: 'message.ts',
       });
 

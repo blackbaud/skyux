@@ -105,11 +105,12 @@ export class SkyCodeBlock {
 
   /**
    * The display style of the button that copies the code. Use `default` for a
-   * secondary button with a visible label.
-   * @default "icon-borderless"
+   * secondary button with a visible label, or `icon-borderless` for an
+   * icon-only button.
+   * @default "default"
    */
   public readonly copyButtonStyle = input<'default' | 'icon-borderless'>(
-    'icon-borderless',
+    'default',
   );
 
   /**

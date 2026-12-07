@@ -23,7 +23,7 @@ export class CodeBlockFixture {
   public readonly fileName = signal<string | undefined>(undefined);
   public readonly copyButtonHidden = signal(false);
   public readonly copyButtonStyle = signal<'default' | 'icon-borderless'>(
-    'icon-borderless',
+    'default',
   );
   public readonly headerHidden = signal(false);
   public readonly languageType = signal<SkyCodeBlockLanguageType>('xml');
