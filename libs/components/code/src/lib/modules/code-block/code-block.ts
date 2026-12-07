@@ -145,7 +145,7 @@ export class SkyCodeBlock {
   // The output's text is the normalized code, so copying it keeps the dedent.
   // Copy to clipboard trims the text, which only drops the first line's
   // indentation when a later line is indented less.
-  protected readonly output = viewChild.required(SkyCodeBlockOutput, {
+  protected readonly codeOutput = viewChild.required(SkyCodeBlockOutput, {
     read: ElementRef,
   });
 }
