@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [15.17.1](https://github.com/blackbaud/skyux/compare/15.17.0...15.17.1) (2026-12-08)
+
+### Bug Fixes
+
+* **components/modals:** restore host sibling aria-hidden after stacked modals close ([#5054](https://github.com/blackbaud/skyux/issues/5054)) ([1ab1979](https://github.com/blackbaud/skyux/commit/1ab1979730b90ed94d710005e1846e25407d79f8))
+
 ## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-08)
 
 ### Features
