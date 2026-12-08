@@ -331,6 +331,10 @@ export class SkyRadioGroupComponent implements AfterContentInit, OnDestroy {
   }
 
   public ngAfterContentInit(): void {
+    // Name the radios before they first render. Otherwise their inputs render
+    // without a group name and the browser unchecks all but one of them.
+    this.#updateRadioButtonNames();
+
     // Let child radio components render before updating.
     setTimeout(() => {
       this.#resetRadioButtons();
