@@ -106,8 +106,10 @@ export class SkyCodeBlock {
 
   /**
    * The display style of the button that copies the code. Use `default` for a
-   * secondary button with a visible label, or `icon-borderless` for an
-   * icon-only button.
+   * secondary button with a visible label when copying the code is essential to
+   * completing the task, such as a command users must run or a snippet they must
+   * add to their project. Use `icon-borderless` for an icon-only button when the
+   * code is mainly for reference and copying it is only a convenience.
    * @default "default"
    */
   public readonly copyButtonStyle =

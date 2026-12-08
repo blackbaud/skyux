@@ -46,9 +46,11 @@ export class SkyCopyToClipboard {
   readonly #windowRef = inject(SkyAppWindowRef);
 
   /**
-   * The display style of the button. Use `icon-borderless` for an icon-only
-   * button beside the content it copies, or `default` for a secondary button
-   * with a visible label.
+   * The display style of the button. Use `default` for a secondary button with a
+   * visible label when copying is essential to completing the task, such as
+   * copying a value to configure a connection or a snippet to embed a form on a
+   * website. Use `icon-borderless` for an icon-only button when copying is
+   * helpful but not required.
    * @default "default"
    */
   public readonly buttonStyle = input<SkyCopyToClipboardButtonStyle>('default');
