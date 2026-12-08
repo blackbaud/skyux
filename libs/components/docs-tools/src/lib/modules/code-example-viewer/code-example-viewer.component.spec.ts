@@ -158,6 +158,9 @@ class FooExampleComponent {}`,
     await expectAsync(
       Promise.all(codeBlocks.map((codeBlock) => codeBlock.getLanguageName())),
     ).toBeResolvedTo(['HTML', 'CSS', 'TypeScript']);
+    await expectAsync(
+      Promise.all(codeBlocks.map((codeBlock) => codeBlock.getLabelText())),
+    ).toBeResolvedTo(Object.keys(defaults.files));
     await expectAsync(codeBlocks[1].getCode()).toBeResolvedTo(
       defaults.files['example.component.scss'],
     );

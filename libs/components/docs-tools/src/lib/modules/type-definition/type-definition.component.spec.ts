@@ -1,6 +1,8 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Params, provideRouter } from '@angular/router';
 import { expect, expectAsync } from '@skyux-sdk/testing';
+import { SkyCodeBlockHarness } from '@skyux/code/testing';
 import { SkyLogService } from '@skyux/core';
 import type {
   SkyManifestClassDefinition,
@@ -73,6 +75,17 @@ describe('Type definition component', () => {
         `${selector} a.sky-docs-codespan-anchor`,
       ),
     ).map((link) => `${link.textContent}${link.hash}`);
+  }
+
+  async function getCodeBlockLabels(): Promise<string[]> {
+    const codeBlocks =
+      await TestbedHarnessEnvironment.loader(fixture).getAllHarnesses(
+        SkyCodeBlockHarness,
+      );
+
+    return await Promise.all(
+      codeBlocks.map((codeBlock) => codeBlock.getLabelText()),
+    );
   }
 
   async function render(
@@ -181,6 +194,10 @@ describe('Type definition component', () => {
         'SkyExampleConfig#interface_sky-example-config',
       ]);
       expect(getSnippetText()).toBe('<sky-example />');
+      await expectAsync(getCodeBlockLabels()).toBeResolvedTo([
+        'SkyExampleFormatter example',
+      ]);
+      expect(getElement().querySelector('sky-copy-to-clipboard')).toBeNull();
     });
   });
 
@@ -415,6 +432,9 @@ describe('Type definition component', () => {
         'config: SkyExampleConfig',
       ]);
       expect(getSnippetText()).toBe('service.isOpen;');
+      await expectAsync(getCodeBlockLabels()).toBeResolvedTo([
+        'isOpen example',
+      ]);
       expect(getTexts('.sky-docs-type-definition-box-body h4')).toEqual([
         'Parameters',
         'Returns',
@@ -472,6 +492,9 @@ describe('Type definition component', () => {
       await render(createDefinition('interface', 'SkyExampleEmpty'));
 
       expect(getSnippetText()).toBe('interface SkyExampleEmpty {}');
+      await expectAsync(getCodeBlockLabels()).toBeResolvedTo([
+        'SkyExampleEmpty',
+      ]);
     });
 
     it('should render an enumeration', async () => {
@@ -646,6 +669,7 @@ describe('Type definition component', () => {
         'component',
         'SkyExampleComponent',
         {
+          codeExample: '<sky-example heading="Example" />',
           isPreview: true,
           selector: 'sky-example',
           children: [
@@ -677,7 +701,13 @@ describe('Type definition component', () => {
         {
           description: 'Opens examples.',
           children: [
-            { kind: 'class-property', name: 'isOpen', type: 'boolean' },
+            {
+              kind: 'class-property',
+              name: 'isOpen',
+              type: 'boolean',
+              codeExample: 'service.isOpen;',
+              codeExampleLanguage: 'typescript',
+            },
             {
               kind: 'class-method',
               name: 'open',
