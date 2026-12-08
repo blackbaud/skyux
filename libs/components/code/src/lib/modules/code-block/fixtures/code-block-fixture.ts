@@ -11,20 +11,18 @@ import { SkyCodeBlockLanguageType } from '../code-block-language-type';
     <sky-code-block
       data-sky-id="code-block"
       [code]="code()"
-      [fileName]="fileName()"
       [copyButtonHidden]="copyButtonHidden()"
       [copyButtonStyle]="copyButtonStyle()"
-      [headerHidden]="headerHidden()"
+      [labelText]="labelText()"
       [languageType]="languageType()"
     />
   `,
 })
 export class CodeBlockFixture {
   public readonly code = signal('');
-  public readonly fileName = signal<string | undefined>(undefined);
   public readonly copyButtonHidden = signal(false);
   public readonly copyButtonStyle =
     signal<SkyCodeBlockCopyButtonStyle>('default');
-  public readonly headerHidden = signal(false);
+  public readonly labelText = signal('example.ts');
   public readonly languageType = signal<SkyCodeBlockLanguageType>('xml');
 }

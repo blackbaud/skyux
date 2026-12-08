@@ -15,7 +15,7 @@
       }
     },
     "code-block": {
-      "summary": "The code block component displays a block of formatted, syntax-highlighted code with an optional file name and copy button.",
+      "summary": "The code block component displays a block of formatted, syntax-highlighted code with a labeled header and copy button.",
       "development": {
         "docsIds": [
           "SkyCodeBlock",
