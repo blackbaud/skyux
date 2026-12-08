@@ -5,6 +5,7 @@
 
 ### Bug Fixes
 
+* **components/forms:** check the selected radio in each radio group on first render ([#5055](https://github.com/blackbaud/skyux/issues/5055)) ([d0c7745](https://github.com/blackbaud/skyux/commit/d0c7745acd0824704a45297de9ce5901db153fcb))
 * **components/modals:** restore host sibling aria-hidden after stacked modals close ([#5054](https://github.com/blackbaud/skyux/issues/5054)) ([1ab1979](https://github.com/blackbaud/skyux/commit/1ab1979730b90ed94d710005e1846e25407d79f8))
 * **sdk/e2e-schematics:** retry the E2E Visual Review while step conclusions are unrecorded ([#5052](https://github.com/blackbaud/skyux/issues/5052)) ([a5c2499](https://github.com/blackbaud/skyux/commit/a5c24990f1a8bebdd2bed5e54029dfaef6b1db76))
 
