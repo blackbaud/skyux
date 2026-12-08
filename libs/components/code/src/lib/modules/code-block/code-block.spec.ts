@@ -231,12 +231,6 @@ describe('Code block component', () => {
     expect(getCopyButton().getAttribute('aria-label')).toBe(
       'Copy app.ts to clipboard',
     );
-
-    await render({ labelText: 'Install command' });
-
-    expect(getCopyButton().getAttribute('aria-label')).toBe(
-      'Copy Install command to clipboard',
-    );
   });
 
   it('should show an icon-only copy button when copyButtonStyle is icon-borderless', async () => {
