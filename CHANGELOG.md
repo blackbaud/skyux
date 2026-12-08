@@ -1,7 +1,7 @@
 # Changelog
 
 
-## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-07)
+## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-08)
 
 ### Features
 
