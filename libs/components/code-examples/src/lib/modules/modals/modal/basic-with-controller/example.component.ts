@@ -44,7 +44,7 @@ export class ModalsModalBasicWithControllerExampleComponent {
       providers: [
         {
           provide: ModalContext,
-          useValue: { value1: 'Hello!' },
+          useValue: { data: { value1: 'Hello!' } },
         },
         // NOTE: The help service is normally provided at the application root, but
         // it is added here purely for demonstration purposes.
