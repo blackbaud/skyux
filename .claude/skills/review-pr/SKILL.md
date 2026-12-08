@@ -103,9 +103,10 @@ agent memories or earlier conversation.
      record whether a different hook, event, or contract removes it.
    - **Each new public member**: anything newly exported from a public barrel
      (a class, function, type, or constant, such as a `provideSky…` function),
-     and each new selector, input, output, or public method on an exported
-     component, service, or harness. Search for how siblings name and shape
-     the same concept, and record that precedent or that there is none.
+     and each new public member (a selector, input, output, property, or
+     method) of anything a public barrel exports, new or existing. Search for
+     how siblings name and shape the same concept, and record that precedent
+     or that there is none.
 
    Record all three lists in the report's Design pass section. Apply the
    Simplicity, Duplication, and Naming criteria in AGENTS.md to what you find,
