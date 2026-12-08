@@ -1,19 +1,18 @@
 import {
   Component,
+  ElementRef,
   booleanAttribute,
   computed,
   inject,
   input,
+  viewChild,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { SkyAppWindowRef, SkyLiveAnnouncerService } from '@skyux/core';
-import { SkyButton } from '@skyux/forms';
-import { SkyLibResourcesService } from '@skyux/i18n';
-
-import { firstValueFrom } from 'rxjs';
+import { SkyCopyToClipboard } from '@skyux/forms';
 
 import { SkyCodeResourcesModule } from '../shared/sky-code-resources.module';
 
+import { SkyCodeBlockCopyButtonStyle } from './code-block-copy-button-style';
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { highlightCodeBlock } from './code-block-languages';
 import { SkyCodeBlockOutput } from './code-block-output';
@@ -47,7 +46,7 @@ const LANGUAGE_NAMES: Record<
 };
 
 // Removes surrounding blank lines and the shared indentation, keeping all other
-// whitespace so copied code matches the original.
+// whitespace so displayed and copied code match the original.
 function normalizeCode(code: string): string {
   const lines = code.split(/\r?\n/);
   const isBlank = (line: string): boolean => /^[ \t]*$/.test(line);
@@ -85,13 +84,10 @@ function normalizeCode(code: string): string {
   selector: 'sky-code-block',
   templateUrl: './code-block.html',
   styleUrl: './code-block.scss',
-  imports: [SkyButton, SkyCodeBlockOutput, SkyCodeResourcesModule],
+  imports: [SkyCodeBlockOutput, SkyCodeResourcesModule, SkyCopyToClipboard],
 })
 export class SkyCodeBlock {
-  readonly #liveAnnouncer = inject(SkyLiveAnnouncerService);
-  readonly #resources = inject(SkyLibResourcesService);
   readonly #sanitizer = inject(DomSanitizer);
-  readonly #windowRef = inject(SkyAppWindowRef);
 
   /**
    * The code to display. Bind this input to a property in your component when
@@ -107,6 +103,17 @@ export class SkyCodeBlock {
   public readonly copyButtonHidden = input(false, {
     transform: booleanAttribute,
   });
+
+  /**
+   * The display style of the button that copies the code. Use `default` for a
+   * secondary button with a visible label when copying the code is essential to
+   * completing the task, such as a command users must run or a snippet they must
+   * add to their project. Use `icon-borderless` for an icon-only button when the
+   * code is mainly for reference and copying it is only a convenience.
+   * @default "default"
+   */
+  public readonly copyButtonStyle =
+    input<SkyCodeBlockCopyButtonStyle>('default');
 
   /**
    * The name of the file that contains the code, displayed in the header.
@@ -137,20 +144,10 @@ export class SkyCodeBlock {
 
   protected readonly languageNames = LANGUAGE_NAMES;
 
-  protected async copyCode(): Promise<void> {
-    let resourceKey = 'skyux_code_block_copy_success';
-
-    try {
-      await this.#windowRef.nativeWindow.navigator.clipboard.writeText(
-        this.source(),
-      );
-    } catch {
-      // The clipboard is unavailable or access was denied.
-      resourceKey = 'skyux_code_block_copy_failure';
-    }
-
-    this.#liveAnnouncer.announce(
-      await firstValueFrom(this.#resources.getString(resourceKey)),
-    );
-  }
+  // The output's text is the normalized code, so copying it keeps the dedent.
+  // Copy to clipboard trims the text, which only drops the first line's
+  // indentation when a later line is indented less.
+  protected readonly codeOutput = viewChild.required(SkyCodeBlockOutput, {
+    read: ElementRef,
+  });
 }
