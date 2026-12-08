@@ -28,6 +28,7 @@ import {
   type Plugin,
   PointElement,
   Tooltip,
+  type TooltipModel,
 } from 'chart.js';
 import { fromEvent } from 'rxjs';
 
@@ -132,6 +133,7 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
 
   #chart: Chart<TType> | undefined;
   #chartFontsLoaded: Event | undefined;
+  #focusedDataPoint: SkyChartJsDataPointIndex | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -146,8 +148,13 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       // when it changes.
       this.#tableSvc.table();
       const fontsLoaded = this.#fontsLoaded();
+      let tooltipShown = false;
 
       if (this.#chart && fontsLoaded !== this.#chartFontsLoaded) {
+        // The tooltip plugin is always registered (see above).
+        tooltipShown =
+          (this.#chart.tooltip as TooltipModel<TType>).getActiveElements()
+            .length > 0;
         this.#chart.destroy();
         this.#chart = undefined;
       }
@@ -164,6 +171,12 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
           plugins: [this.#dataPointPlugin.plugin as Plugin<TType>],
         });
         this.#chartFontsLoaded = fontsLoaded;
+
+        // A new chart starts without a tooltip, and the focused data point
+        // keeps focus, so no focus change would show its tooltip again.
+        if (tooltipShown) {
+          this.#dataPointPlugin.setFocusedDataPoint(this.#focusedDataPoint);
+        }
       }
     });
   }
@@ -171,6 +184,7 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
   protected onDataPointFocusChange(
     dataPoint: SkyChartJsDataPointIndex | undefined,
   ): void {
+    this.#focusedDataPoint = dataPoint;
     this.#dataPointPlugin.setFocusedDataPoint(dataPoint);
   }
 

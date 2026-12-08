@@ -214,6 +214,31 @@ describe('Chart.js component', () => {
       expect(recreated.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
+    it('should keep the focused data point and its tooltip when web fonts finish loading', async () => {
+      await render();
+
+      getDataPoint('b', 'First').focus();
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      await render();
+
+      expect(getFocusedDataPoint()).toBe('b/First');
+      expect(getChart().tooltip?.getActiveElements()).toEqual([
+        jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
+      ]);
+    });
+
+    it('should keep a dismissed tooltip closed when web fonts finish loading', async () => {
+      await render();
+
+      getDataPoint('b', 'First').focus();
+      pressKey(getDataPoint('b', 'First'), 'Escape');
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      await render();
+
+      expect(getFocusedDataPoint()).toBe('b/First');
+      expect(getChart().tooltip?.getActiveElements()).toEqual([]);
+    });
+
     it('should destroy the chart when destroyed', () => {
       fixture.detectChanges();
 
