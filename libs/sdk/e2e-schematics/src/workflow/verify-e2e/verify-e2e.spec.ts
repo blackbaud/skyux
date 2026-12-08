@@ -95,6 +95,7 @@ describe('verify-e2e', () => {
   }
 
   afterEach(() => {
+    jest.useRealTimers();
     jest.resetAllMocks();
     jest.resetModules();
   });
@@ -352,6 +353,76 @@ More unrelated log output
       exit,
     );
     expect(core.setFailed).toHaveBeenCalledWith(`E2E workflow failed.`);
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+
+  it('should re-fetch jobs while a step conclusion has not been recorded', async () => {
+    jest.useFakeTimers();
+    const { verifyE2e, core, githubApi, exit, fetch } = await setupTest();
+    const jobsWithStepConclusion = (conclusion: string | null): unknown[][] => [
+      [
+        {
+          name: 'E2E Visual Review',
+          steps: [{ name: 'Verify E2E Visual Review', conclusion: null }],
+        },
+        {
+          name: 'End to end tests (project1,',
+          steps: [
+            { name: 'npm install', conclusion },
+            { name: 'Percy project1', conclusion: 'success' },
+          ],
+        },
+      ],
+    ];
+    githubApi.listJobsForWorkflowRun
+      .mockResolvedValueOnce(jobsWithStepConclusion(null))
+      .mockResolvedValue(jobsWithStepConclusion('success'));
+    const verification = verifyE2e(
+      ['project1'],
+      ['/tmp/path/percy-build-project1.txt'],
+      core,
+      githubApi,
+      true, // allowMissingScreenshots
+      fetch,
+      exit,
+    );
+    await jest.runAllTimersAsync();
+    await verification;
+    expect(githubApi.listJobsForWorkflowRun).toHaveBeenCalledTimes(2);
+    expect(core.setFailed).not.toHaveBeenCalled();
+    expect(core.info).toHaveBeenCalledWith('E2E Visual Review passed!');
+  });
+
+  it('should fail when a step conclusion stays unrecorded', async () => {
+    jest.useFakeTimers();
+    const { verifyE2e, core, githubApi, exit, fetch } = await setupTest();
+    githubApi.listJobsForWorkflowRun.mockResolvedValue([
+      [
+        {
+          name: 'End to end tests (project1,',
+          steps: [
+            { name: 'npm install', conclusion: null },
+            { name: 'Percy project1', conclusion: 'success' },
+          ],
+        },
+      ],
+    ]);
+    const verification = verifyE2e(
+      ['project1'],
+      ['/tmp/path/percy-build-project1.txt'],
+      core,
+      githubApi,
+      true, // allowMissingScreenshots
+      fetch,
+      exit,
+    );
+    await jest.runAllTimersAsync();
+    await verification;
+    expect(githubApi.listJobsForWorkflowRun).toHaveBeenCalledTimes(4);
+    expect(core.info).toHaveBeenCalledWith(
+      'End to end tests (project1,: npm install null',
+    );
+    expect(core.setFailed).toHaveBeenCalledWith('E2E workflow failed.');
     expect(exit).toHaveBeenCalledWith(1);
   });
 
