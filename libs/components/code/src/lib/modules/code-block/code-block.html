@@ -13,13 +13,14 @@
       }}</span>
     </span>
     @if (!copyButtonHidden()) {
-      <sky-button
-        buttonStyle="icon-borderless"
+      <sky-copy-to-clipboard
         class="sky-code-block-copy-button"
-        iconName="copy"
-        labelHidden
-        [labelText]="'skyux_code_block_copy_button' | skyLibResources"
-        (buttonClick)="copyCode()"
+        [buttonStyle]="copyButtonStyle()"
+        [copyTarget]="codeOutput().nativeElement"
+        [copyTargetDescriptor]="
+          fileName() ||
+          ('skyux_code_block_copy_target_descriptor' | skyLibResources)
+        "
       />
     }
   </div>
