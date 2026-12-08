@@ -229,6 +229,7 @@ jobs:
           cache: 'npm'
           node-version-file: '.nvmrc'
       - name: npm install
+        if: ${{ matrix.project != 'skip' }}
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
