@@ -70,9 +70,18 @@ jobs:
       - name: Run build, lint, test, and posttest
         # Both commands share the Nx Cloud agents, so run them at the same time instead of one after the other.
         run: |
-          (set -o pipefail; npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm' 2>&1 | sed -u 's/^/[npm] /') &
+          npm_packages() { npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm'; }
+          non_npm_packages() { npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm'; }
+          if [ -z "$NX_CLOUD_ACCESS_TOKEN" ]; then
+            # Without Nx Cloud (e.g. fork PRs) both commands would run on this runner and could run a shared
+            # task such as testing-private:test at the same time, writing to the same coverage directory.
+            npm_packages
+            non_npm_packages
+            exit
+          fi
+          (set -o pipefail; npm_packages 2>&1 | sed -u 's/^/[npm] /') &
           npm_packages=$!
-          (set -o pipefail; npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm' 2>&1 | sed -u 's/^/[non-npm] /') &
+          (set -o pipefail; non_npm_packages 2>&1 | sed -u 's/^/[non-npm] /') &
           non_npm_packages=$!
           status=0
           wait $npm_packages || status=1
