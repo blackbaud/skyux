@@ -668,6 +668,7 @@ describe('Type definition component', () => {
         'component',
         'SkyExampleComponent',
         {
+          codeExample: '<sky-example heading="Example" />',
           isPreview: true,
           selector: 'sky-example',
           children: [
@@ -699,7 +700,13 @@ describe('Type definition component', () => {
         {
           description: 'Opens examples.',
           children: [
-            { kind: 'class-property', name: 'isOpen', type: 'boolean' },
+            {
+              kind: 'class-property',
+              name: 'isOpen',
+              type: 'boolean',
+              codeExample: 'service.isOpen;',
+              codeExampleLanguage: 'typescript',
+            },
             {
               kind: 'class-method',
               name: 'open',
