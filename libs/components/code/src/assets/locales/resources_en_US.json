@@ -1,15 +1,7 @@
 {
-  "skyux_code_block_copy_button": {
-    "_description": "Label for the button that copies the code in a code block to the clipboard",
-    "message": "Copy"
-  },
-  "skyux_code_block_copy_failure": {
-    "_description": "Screen reader announcement when the code in a code block could not be copied to the clipboard",
-    "message": "Unable to copy"
-  },
-  "skyux_code_block_copy_success": {
-    "_description": "Screen reader announcement after the code in a code block is copied to the clipboard",
-    "message": "Copied"
+  "skyux_code_block_copy_target_descriptor": {
+    "_description": "Describes the code in a code block that has no file name, completing the copy button's screen reader label: Copy {code} to clipboard",
+    "message": "code"
   },
   "skyux_code_block_plain_text": {
     "_description": "Name shown in a code block header for code with no syntax highlighting",

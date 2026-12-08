@@ -14,5 +14,9 @@
   "sky_docs_code_example_viewer_show_code_button_label": {
     "_description": "The ARIA label for the button that shows the example code snippet",
     "message": "Show code"
+  },
+  "sky_docs_showcase_area_development_install_command_descriptor": {
+    "_description": "Describes the npm install command on the Development tab, completing the copy button's screen reader label: Copy {install command} to clipboard",
+    "message": "install command"
   }
 }
