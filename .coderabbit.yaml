@@ -34,6 +34,30 @@ reviews:
   # are resolved and no check is failing.
   request_changes_workflow: true
 
+  # CodeRabbit suggests only labels listed here, so turning on auto-apply
+  # cannot attach any label other than these two.
+  auto_apply_labels: true
+  labeling_instructions:
+    - label: 'breaking'
+      instructions: |
+        Apply when the PR makes a breaking change to the public API as defined
+        in the "Public API Discipline" section of AGENTS.md: a symbol removed
+        or renamed in a published barrel (a library's src/index.ts or
+        testing/src/public-api.ts, or a secondary entry point's index.ts), or
+        a changed signature, narrowed parameter type, tightened public type
+        definition, widened return type, removed overload, changed default
+        behavior, or stricter runtime validation of an exported symbol.
+        Do not apply for symbols whose names begin with `λ`, for exports that
+        are not reachable from a published barrel, or for changes to members
+        of the demo components exported from
+        libs/components/code-examples/src/index.ts (only their export names
+        and selectors are public).
+    - label: 'deprecated'
+      instructions: |
+        Apply when the diff adds a `@deprecated` JSDoc tag on an added line.
+        Do not apply when an existing `@deprecated` tag is only moved,
+        reworded, or removed.
+
   auto_review:
     enabled: true
     drafts: true
