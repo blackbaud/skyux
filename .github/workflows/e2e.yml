@@ -92,16 +92,6 @@ jobs:
           echo "$PARAMETERS" | jq
         env:
           PARAMETERS: ${{ steps.parameters.outputs.parameters }}
-      - name: Cache e2e-schematics
-        uses: actions/cache@v5
-        id: cache-e2e-schematics
-        with:
-          path: ./dist/libs/sdk/e2e-schematics
-          key: e2e-schematics-${{ runner.os }}-${{ hashFiles('package-lock.json','libs/sdk/e2e-schematics/src/workflow/**/*.ts') }}
-      - name: Build e2e-schematics
-        # Used by .github/actions/e2e-affected/action.yml
-        if: steps.cache-e2e-schematics.outputs.cache-hit != 'true'
-        run: 'npx nx build e2e-schematics --no-parallel'
 
   build-storybook:
     name: Build Project Storybook
@@ -232,8 +222,16 @@ jobs:
           persist-credentials: false
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
-      - name: Install dependencies
-        uses: blackbaud/skyux/.github/actions/install-dependencies@main
+      # Plain npm ci, not install-dependencies: this job keeps fork code out, so it must not restore a node_modules
+      # that a fork run could have written to the cache.
+      - uses: actions/setup-node@v7
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
+      - name: npm install
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
@@ -321,16 +319,10 @@ jobs:
         with:
           path: ~/.cache/Cypress
           key: ${{ steps.cache-cypress.outputs.cache-primary-key }}
-      - name: Cache e2e-schematics
-        if: ${{ matrix.project != 'skip' }}
-        uses: actions/cache/restore@v5
-        id: cache-e2e-schematics
-        with:
-          path: ./dist/libs/sdk/e2e-schematics
-          key: e2e-schematics-${{ runner.os }}-${{ hashFiles('package-lock.json','libs/sdk/e2e-schematics/src/workflow/**/*.ts') }}
       - name: Build e2e-schematics
-        # Used by .github/actions/e2e-affected/action.yml
-        if: ${{ matrix.project != 'skip' && steps.cache-e2e-schematics.outputs.cache-hit != 'true' }}
+        # Used by .github/actions/e2e-affected/action.yml. Built here rather than cached: the build takes seconds,
+        # and a cache written by pull_request_target runs would land in the base branch's scope.
+        if: ${{ matrix.project != 'skip' }}
         run: 'npx nx build e2e-schematics --no-parallel'
       - name: Check if ${{ matrix.project }} is affected
         if: ${{ matrix.project != 'skip' }}
@@ -472,8 +464,16 @@ jobs:
           persist-credentials: false
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
-      - name: Install dependencies
-        uses: blackbaud/skyux/.github/actions/install-dependencies@main
+      # Plain npm ci, not install-dependencies: this job keeps fork code out, so it must not restore a node_modules
+      # that a fork run could have written to the cache.
+      - uses: actions/setup-node@v7
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
+      - name: npm install
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
       - name: Build e2e-schematics
         run: 'npx nx build e2e-schematics --no-parallel'
       - name: Download Percy Build Numbers
