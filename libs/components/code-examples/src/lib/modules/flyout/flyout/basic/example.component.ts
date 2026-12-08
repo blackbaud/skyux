@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyFlyoutInstance, SkyFlyoutService } from '@skyux/flyout';
 import { SkyButton } from '@skyux/forms';
 
@@ -9,7 +9,6 @@ import { FlyoutComponent } from './flyout.component';
  */
 @Component({
   selector: 'app-flyout-basic-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './example.component.html',
   imports: [SkyButton],
 })
@@ -26,7 +25,7 @@ export class FlyoutBasicExampleComponent {
     this.#flyout = undefined;
   }
 
-  public openFlyoutWithCustomWidth(): void {
+  protected openFlyoutWithCustomWidth(): void {
     this.#flyout = this.#flyoutSvc.open(FlyoutComponent, {
       ariaLabelledBy: 'flyout-title',
       defaultWidth: 350,

@@ -67,7 +67,7 @@ describe('Basic dropdown', () => {
   it('should click the correct dropdown menu item', async () => {
     const { dropdownHarness, fixture } = await setupTest();
 
-    const clickSpy = spyOn(fixture.componentInstance, 'actionClicked');
+    const alertSpy = spyOn(window, 'alert');
     fixture.detectChanges();
     await dropdownHarness.clickDropdownButton();
     fixture.detectChanges();
@@ -77,6 +77,6 @@ describe('Basic dropdown', () => {
 
     await dropdownMenuItem?.click();
 
-    expect(clickSpy).toHaveBeenCalledWith('Option 1');
+    expect(alertSpy).toHaveBeenCalledWith('You selected Option 1.');
   });
 });
