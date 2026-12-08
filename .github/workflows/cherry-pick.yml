@@ -126,11 +126,11 @@ jobs:
               console.log(`Created PR #${result.data.number}: ${result.data.html_url}`);
               core.exportVariable('PR_URL', result.data.html_url);
               core.exportVariable('CHERRY_PICK_RESULT', 'success');
-              const labels = pr.labels.map(label => label.name).filter(label => label.startsWith('risk level') || label === 'skip e2e');
+              const labels = pr.labels.map(label => label.name).filter(label => ['skip e2e'].includes(label));
               const assignees = pr.user.login && pr.user.type === 'User' && pr.user.login !== 'blackbaud-sky-build-user' ? [pr.user.login] : [];
               if (labels.length === 0 && pr.title === 'chore: release ' + ${{ toJson(steps.cherry-pick.outputs.package_version) }}) {
-                // Changelog PR, so add minimal risk level labels.
-                labels.push('risk level (author): 1', 'skip e2e');
+                // Changelog PR, so skip e2e tests
+                labels.push('skip e2e');
               }
               return github.rest.issues.update({
                 owner: context.repo.owner,

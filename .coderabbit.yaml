@@ -15,11 +15,48 @@ reviews:
   poem: false
   in_progress_fortune: false
 
+  # Keeps CodeRabbit's merge risk aligned with the automated risk labels
+  # (.github/workflows/risk-assessment.yml), which may lower a high score
+  # toward this rating.
+  merge_risk_instructions: |
+    Rate a pull request Minimal only when every change in it falls into these
+    categories and the review finds no concrete defect. A matching change does
+    not lower the rating of a pull request that also makes other changes.
+    - A patch-version bump of a dependency.
+    - Changes limited to comments, JSDoc wording, or formatting, with no
+      change to executable code or types. Adding, removing, or changing a
+      JSDoc tag that is part of the API contract (@deprecated, @preview,
+      @internal) is not comment-only.
+
   # Required for the `error` pre-merge checks below to block a merge. Without
   # it CodeRabbit reports a failing check but never withholds approval, so
   # `mode: error` degrades to a comment. CodeRabbit approves once its comments
   # are resolved and no check is failing.
   request_changes_workflow: true
+
+  # CodeRabbit suggests only labels listed here, so turning on auto-apply
+  # cannot attach any label other than these two.
+  auto_apply_labels: true
+  labeling_instructions:
+    - label: 'breaking'
+      instructions: |
+        Apply when the PR makes a breaking change to the public API as defined
+        in the "Public API Discipline" section of AGENTS.md: a symbol removed
+        or renamed in a published barrel (a library's src/index.ts or
+        testing/src/public-api.ts, or a secondary entry point's index.ts), or
+        a changed signature, narrowed parameter type, tightened public type
+        definition, widened return type, removed overload, changed default
+        behavior, or stricter runtime validation of an exported symbol.
+        Do not apply for symbols whose names begin with `λ`, for exports that
+        are not reachable from a published barrel, or for changes to members
+        of the demo components exported from
+        libs/components/code-examples/src/index.ts (only their export names
+        and selectors are public).
+    - label: 'deprecated'
+      instructions: |
+        Apply when the diff adds a `@deprecated` JSDoc tag on an added line.
+        Do not apply when an existing `@deprecated` tag is only moved,
+        reworded, or removed.
 
   auto_review:
     enabled: true
