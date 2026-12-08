@@ -133,7 +133,6 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
 
   #chart: Chart<TType> | undefined;
   #chartFontsLoaded: Event | undefined;
-  #focusedDataPoint: SkyChartJsDataPointIndex | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -175,7 +174,7 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
         // A new chart starts without a tooltip, and the focused data point
         // keeps focus, so no focus change would show its tooltip again.
         if (tooltipShown) {
-          this.#dataPointPlugin.setFocusedDataPoint(this.#focusedDataPoint);
+          this.#dataPointPlugin.showFocusedTooltip();
         }
       }
     });
@@ -184,7 +183,6 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
   protected onDataPointFocusChange(
     dataPoint: SkyChartJsDataPointIndex | undefined,
   ): void {
-    this.#focusedDataPoint = dataPoint;
     this.#dataPointPlugin.setFocusedDataPoint(dataPoint);
   }
 
