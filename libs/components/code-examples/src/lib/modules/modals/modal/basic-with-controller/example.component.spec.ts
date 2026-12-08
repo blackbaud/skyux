@@ -1,6 +1,7 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { SkyButtonHarness } from '@skyux/forms/testing';
+import { provideNoopSkyAnimations } from '@skyux/core';
+import { SkyButtonHarness, SkyInputBoxHarness } from '@skyux/forms/testing';
 import {
   SkyModalTestingController,
   SkyModalTestingModule,
@@ -47,5 +48,34 @@ describe('Modal example using testing controller', () => {
       reason: 'save',
     });
     modalController.expectNone();
+  });
+});
+
+describe('Modal example using the modal service', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [ModalsModalBasicWithControllerExampleComponent],
+      providers: [provideNoopSkyAnimations()],
+    });
+  });
+
+  it('should open the modal with the value from its context', async () => {
+    const fixture = TestBed.createComponent(
+      ModalsModalBasicWithControllerExampleComponent,
+    );
+    const openButton =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        SkyButtonHarness,
+      );
+
+    await openButton.click();
+
+    const inputBoxHarness =
+      await TestbedHarnessEnvironment.documentRootLoader(fixture).getHarness(
+        SkyInputBoxHarness,
+      );
+    const input = await inputBoxHarness.querySelector('input');
+
+    await expectAsync(input.getProperty('value')).toBeResolvedTo('Hello!');
   });
 });
