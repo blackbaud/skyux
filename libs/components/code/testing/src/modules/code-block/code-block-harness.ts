@@ -1,6 +1,6 @@
 import { HarnessPredicate } from '@angular/cdk/testing';
 import { SkyComponentHarness } from '@skyux/core/testing';
-import { SkyButtonHarness } from '@skyux/forms/testing';
+import { SkyCopyToClipboardHarness } from '@skyux/forms/testing';
 
 import { SkyCodeBlockHarnessFilters } from './code-block-harness-filters';
 
@@ -15,7 +15,7 @@ export class SkyCodeBlockHarness extends SkyComponentHarness {
   public static hostSelector = 'sky-code-block';
 
   #getCode = this.locatorFor('.sky-code-block-output code');
-  #getCopyButton = this.locatorForOptional(SkyButtonHarness);
+  #getCopyButton = this.locatorForOptional(SkyCopyToClipboardHarness);
   #getFileName = this.locatorForOptional('.sky-code-block-file-name');
   #getLanguageName = this.locatorForOptional('.sky-code-block-language');
 
