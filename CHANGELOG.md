@@ -1,7 +1,11 @@
 # Changelog
 
 
-## [15.17.1](https://github.com/blackbaud/skyux/compare/15.17.0...15.17.1) (2026-12-08)
+## [15.18.0](https://github.com/blackbaud/skyux/compare/15.17.0...15.18.0) (2026-12-08)
+
+### Features
+
+* require a label on code block and always show its header ([#5053](https://github.com/blackbaud/skyux/issues/5053)) ([e86ff1d](https://github.com/blackbaud/skyux/commit/e86ff1dcb1bb926fabaa021d2ccb674442f53416))
 
 ### Bug Fixes
 
