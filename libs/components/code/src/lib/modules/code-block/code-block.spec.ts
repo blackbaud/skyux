@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 
 import { SkyCodeBlock } from './code-block';
+import { SkyCodeBlockCopyButtonStyle } from './code-block-copy-button-style';
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { CodeBlockFixture } from './fixtures/code-block-fixture';
 
@@ -13,7 +14,7 @@ describe('Code block component', () => {
       code: string;
       fileName: string;
       copyButtonHidden: boolean;
-      copyButtonStyle: 'default' | 'icon-borderless';
+      copyButtonStyle: SkyCodeBlockCopyButtonStyle;
       headerHidden: boolean;
       languageType: SkyCodeBlockLanguageType;
     }>,

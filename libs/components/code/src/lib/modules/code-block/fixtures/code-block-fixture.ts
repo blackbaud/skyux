@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { SkyCopyToClipboardButtonStyle } from '@skyux/forms';
 
 import { SkyCodeBlock } from '../code-block';
+import { SkyCodeBlockCopyButtonStyle } from '../code-block-copy-button-style';
 import { SkyCodeBlockLanguageType } from '../code-block-language-type';
 
 @Component({
@@ -24,7 +24,7 @@ export class CodeBlockFixture {
   public readonly fileName = signal<string | undefined>(undefined);
   public readonly copyButtonHidden = signal(false);
   public readonly copyButtonStyle =
-    signal<SkyCopyToClipboardButtonStyle>('default');
+    signal<SkyCodeBlockCopyButtonStyle>('default');
   public readonly headerHidden = signal(false);
   public readonly languageType = signal<SkyCodeBlockLanguageType>('xml');
 }
