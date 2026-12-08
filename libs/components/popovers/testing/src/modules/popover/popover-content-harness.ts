@@ -3,6 +3,7 @@ import {
   SkyOverlayHarness,
   SkyQueryableComponentHarness,
 } from '@skyux/core/testing';
+import { SkyPopoverType } from '@skyux/popovers';
 
 import { SkyPopoverBodyHarness } from './popover-body-harness';
 import { SkyPopoverContentHarnessFilters } from './popover-content-harness-filters';
@@ -64,6 +65,15 @@ export class SkyPopoverContentHarness extends SkyQueryableComponentHarness {
     // This should never happen because the alignment input is always defined by the parent.
     /* istanbul ignore next */
     return '';
+  }
+
+  /**
+   * Gets the type of the popover.
+   */
+  public async getPopoverType(): Promise<SkyPopoverType> {
+    const container = await this.#getContainer();
+
+    return (await container.hasClass('sky-popover-danger')) ? 'danger' : 'info';
   }
 
   /**

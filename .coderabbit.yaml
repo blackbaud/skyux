@@ -27,6 +27,10 @@ reviews:
     base_branches:
       - 'main'
       - '\d+\.x\.x'
+    # CodeRabbit cannot filter by head branch, so release-please PRs
+    # (`release-please--*` branches) are skipped by their generated title.
+    ignore_title_keywords:
+      - 'chore: release'
 
   # These route each path to the right AGENTS.md section, and handle config
   # artifacts (globs that match more than they should). The rules themselves
