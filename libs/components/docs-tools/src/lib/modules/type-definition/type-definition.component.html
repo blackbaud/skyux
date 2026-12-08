@@ -48,7 +48,7 @@
     <h3>Example</h3>
     <sky-code-block
       class="sky-margin-stacked-lg"
-      copyButtonStyle="icon-borderless"
+      copyButtonHidden
       [code]="def.codeExample"
       [labelText]="def.name + ' example'"
       [languageType]="languageTypes[def.codeExampleLanguage ?? 'html']"
@@ -58,7 +58,7 @@
     @case ('function') {
       <sky-code-block
         class="sky-margin-stacked-lg"
-        copyButtonStyle="icon-borderless"
+        copyButtonHidden
         languageType="typescript"
         skyDocsTypeAnchorLinks
         [code]="def | skyDocsFunctionSignature"
@@ -93,7 +93,7 @@
     @case ('type-alias') {
       <sky-code-block
         class="sky-margin-stacked-lg"
-        copyButtonStyle="icon-borderless"
+        copyButtonHidden
         languageType="typescript"
         skyDocsTypeAnchorLinks
         [code]="def | skyDocsTypeAliasSignature"
@@ -105,7 +105,7 @@
       @if (def.kind === 'interface') {
         <sky-code-block
           class="sky-margin-stacked-lg"
-          copyButtonStyle="icon-borderless"
+          copyButtonHidden
           languageType="typescript"
           [code]="def | skyDocsInterfaceSignature"
           [labelText]="def.name"
@@ -114,7 +114,7 @@
       @if (def.kind === 'enumeration') {
         <sky-code-block
           class="sky-margin-stacked-lg"
-          copyButtonStyle="icon-borderless"
+          copyButtonHidden
           languageType="typescript"
           [code]="def | skyDocsEnumerationSignature"
           [labelText]="def.name"
@@ -232,7 +232,7 @@
               <h5>Example</h5>
               <sky-code-block
                 class="sky-margin-stacked-lg"
-                copyButtonStyle="icon-borderless"
+                copyButtonHidden
                 [code]="property.codeExample"
                 [labelText]="property.name + ' example'"
                 [languageType]="

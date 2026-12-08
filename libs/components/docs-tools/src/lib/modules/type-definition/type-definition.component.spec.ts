@@ -197,6 +197,7 @@ describe('Type definition component', () => {
       await expectAsync(getCodeBlockLabels()).toBeResolvedTo([
         'SkyExampleFormatter example',
       ]);
+      expect(getElement().querySelector('sky-copy-to-clipboard')).toBeNull();
     });
   });
 
