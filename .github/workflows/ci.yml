@@ -18,34 +18,13 @@ env:
   CYPRESS_INSTALL_BINARY: 0
 
 jobs:
-  install-deps:
-    name: Install and cache dependencies
-    runs-on: ubuntu-latest
-    outputs:
-      node-version: ${{ steps.setup-node.outputs.node-version }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # We need to fetch all branches and commits so that Nx affected has a base to compare against.
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        id: setup-node
-        with:
-          cache: 'npm'
-          node-version-file: '.nvmrc'
-      - name: npm install
-        run: npm ci
-        env:
-          CYPRESS_INSTALL_BINARY: 0
-
   agents:
     name: Bootup Nx Cloud agent
     if: ${{ !startsWith( github.head_ref || github.ref_name, 'release-please--' ) }}
     runs-on: ubuntu-latest
-    needs: install-deps
     strategy:
       matrix:
-        agent: [1, 2, 3]
+        agent: [1, 2, 3, 4, 5, 6]
     env:
       NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
     steps:
@@ -69,7 +48,6 @@ jobs:
     name: Build, code coverage unit tests, and linting
     if: ${{ !startsWith( github.head_ref || github.ref_name, 'release-please--' ) }}
     runs-on: ubuntu-latest
-    needs: install-deps
     env:
       NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
     steps:
@@ -80,7 +58,7 @@ jobs:
         with:
           cache: 'npm'
           node-version-file: '.nvmrc'
-      - run: npx nx-cloud start-ci-run --agent-count=3 --distribute-on="manual"
+      - run: npx nx-cloud start-ci-run --agent-count=6 --distribute-on="manual"
         if: ${{ env.NX_CLOUD_ACCESS_TOKEN }}
         env:
           NX_VERBOSE_LOGGING: ${{ runner.debug || '' }}
@@ -89,14 +67,26 @@ jobs:
         env:
           CYPRESS_INSTALL_BINARY: 0
       - uses: nrwl/nx-set-shas@9885af301bd1be213e975f11ae32c6daeadc4a87 # 4.3.3
-      - name: Run build, lint, test, and posttest for npm packages
+      - name: Run build, lint, test, and posttest
+        # Both commands share the Nx Cloud agents, so run them at the same time instead of one after the other.
         run: |
-          npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm'
-        env:
-          NX_VERBOSE_LOGGING: ${{ runner.debug || '' }}
-      - name: Run lint, test, and posttest for non-npm packages
-        run: |
-          npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm'
+          npm_packages() { npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm'; }
+          non_npm_packages() { npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm'; }
+          if [ -z "$NX_CLOUD_ACCESS_TOKEN" ]; then
+            # Without Nx Cloud (e.g. fork PRs) there are no agents to share, so running both commands at once
+            # would only make them compete for this runner and race on the tasks they have in common.
+            npm_packages
+            non_npm_packages
+            exit
+          fi
+          (set -o pipefail; npm_packages 2>&1 | sed -u 's/^/[npm] /') &
+          npm_packages=$!
+          (set -o pipefail; non_npm_packages 2>&1 | sed -u 's/^/[non-npm] /') &
+          non_npm_packages=$!
+          status=0
+          wait $npm_packages || status=1
+          wait $non_npm_packages || status=1
+          exit $status
         env:
           NX_VERBOSE_LOGGING: ${{ runner.debug || '' }}
       - name: Stop
@@ -137,7 +127,6 @@ jobs:
 
   check-workspace:
     name: Check dependencies and resources
-    needs: install-deps
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -173,7 +162,6 @@ jobs:
 
   format:
     name: Check formatting
-    needs: install-deps
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -197,7 +185,6 @@ jobs:
 
   build-dist:
     name: Build packages distribution
-    needs: install-deps
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'pull_request' }}
     steps:
