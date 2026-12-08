@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const CODERABBIT_LOGIN = 'coderabbitai[bot]';
 const ACTIONS_LOGIN = 'github-actions[bot]';
@@ -69,8 +70,7 @@ export const COMPLEXITY_LABELS = [
   },
 ];
 
-// First match wins, so narrower low-risk rules come before broader ones. A
-// fourth element marks the score as a hard floor that CodeRabbit cannot lower.
+// First match wins, so narrower low-risk rules come before broader ones.
 const PATH_RULES = [
   [/^libs\/components\/code-examples\//, 1, 'code examples'],
   [/^apps\//, 1, 'unpublished apps'],
@@ -88,13 +88,7 @@ const PATH_RULES = [
   ],
   [/^package-lock\.json$/, 1, 'lockfile'],
   [
-    /^scripts\/__snapshots__\/deprecations\.json$/,
-    4,
-    'new or changed deprecations',
-    true,
-  ],
-  [
-    /^libs\/components\/packages\/src\/schematics\/|^libs\/sdk\/[^/]+-schematics\//,
+    /^libs\/components\/packages\/(src\/schematics\/|(collection|migrations)\.json$)|^libs\/components\/i18n\/schematics\/|^libs\/sdk\/[^/]+-schematics\//,
     3,
     'schematics that run in consumer projects',
   ],
@@ -113,10 +107,13 @@ const PATH_RULES = [
 
 const BARREL = /^libs\/.+\/src\/(index|public-api)\.ts$/;
 const PACKAGE_JSON = /^(libs\/[^/]+\/[^/]+\/)?package\.json$/;
+const DEPRECATIONS = 'scripts/__snapshots__/deprecations.json';
+const BREAKING_TITLE = /^\w+(\([^)]*\))?!:/;
+const PRERELEASE_MAJOR = /^\d+\.0\.0-/;
 
 // Generated or bulk files that would inflate size without adding review time.
 const SIZE_EXCLUDED =
-  /(^|\/)package-lock\.json$|(^|\/)__snapshots__\/|(^|\/)CHANGELOG\.md$|\/assets\/locales\/[^/]+\.json$/;
+  /(^|\/)package-lock\.json$|(^|\/)__snapshots__\/|(^|\/)CHANGELOG\.md$|\/assets\/locales\/[^/]+\.json$|-resources\.module\.ts$|^libs\/components\/code-examples\/routes\/src\/index\.ts$/;
 
 /**
  * Whether a changed file is a published public API barrel.
@@ -124,51 +121,57 @@ const SIZE_EXCLUDED =
 export function isBarrel(path) {
   return (
     BARREL.test(path) &&
-    !path.startsWith('libs/components/code-examples/') &&
+    publishedLibraryOf(path) !== undefined &&
     !path.includes('/fixtures/')
   );
 }
 
 /**
- * Scores a changed file by path. Barrels and package.json files are scored
- * from their content instead.
+ * Scores a changed file by path. Barrels are also scored from their content;
+ * package.json files and the deprecations snapshot only from their content.
  */
 export function scorePath(path) {
-  for (const [pattern, risk, reason, floor] of PATH_RULES) {
+  for (const [pattern, risk, reason] of PATH_RULES) {
     if (pattern.test(path)) {
-      return floor ? { risk, reason, floor } : { risk, reason };
+      return { risk, reason };
     }
   }
   return { risk: 2, reason: 'library code or tooling' };
 }
 
 /**
- * Lists the names a barrel exports, taking the alias of `X as Y`. Exports
- * prefixed with `λ` are internal and omitted. `export *`, `export default`,
- * and `export =` are listed as their statement text.
+ * Lists the names a barrel exports, taking the alias of `X as Y`. Type-only
+ * exports are listed as `type:Name`, since consumers lose the runtime value
+ * when an export becomes type-only. An `X as λN` export is listed as `λ:X`:
+ * the λ name is internal, but the component behind it stays public through
+ * its selector. Names prefixed with `_` are internal and omitted. `export *`,
+ * `export default`, and `export =` are listed as their statement text.
  */
 export function exportedNames(source) {
   const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
   const names = new Set();
+  const add = (name, typeOnly) => {
+    if (name && !/^(λ:)?_/.test(name)) {
+      names.add(typeOnly ? `type:${name}` : name);
+    }
+  };
 
-  for (const [, specifiers] of code.matchAll(
-    /export\s+(?:type\s+)?\{([^}]*)\}/g,
+  for (const [, typeKeyword, specifiers] of code.matchAll(
+    /export\s+(type\s+)?\{([^}]*)\}/g,
   )) {
     for (const specifier of specifiers.split(',')) {
-      const name = specifier
+      const typeOnly = Boolean(typeKeyword) || /^\s*type\s/.test(specifier);
+      const [name, alias = name] = specifier
         .replace(/^\s*type\s+/, '')
-        .split(/\s+as\s+/)
-        .pop()
-        .trim();
-      if (name) {
-        names.add(name);
-      }
+        .trim()
+        .split(/\s+as\s+/);
+      add(alias.startsWith('λ') ? `λ:${name}` : alias, typeOnly);
     }
   }
-  for (const [, name] of code.matchAll(
-    /export\s+(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(?:const|let|function|class|interface|type|enum)\s+([\w$]+)/g,
+  for (const [, kind, name] of code.matchAll(
+    /export\s+(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(const|let|function|class|interface|type|enum)\s+([\w$]+)/g,
   )) {
-    names.add(name);
+    add(name, kind === 'interface' || kind === 'type');
   }
   for (const [statement] of code.matchAll(
     /export\s+(?:\*[^;\n]*|default\b|=)/g,
@@ -176,7 +179,17 @@ export function exportedNames(source) {
     names.add(statement.replace(/\s+/g, ' ').trim());
   }
 
-  return new Set([...names].filter((name) => !name.startsWith('λ')));
+  return names;
+}
+
+/**
+ * Whether `names` lists `name`. A value export also provides its type.
+ */
+function provides(names, name) {
+  return (
+    names.has(name) ||
+    (name.startsWith('type:') && names.has(name.slice('type:'.length)))
+  );
 }
 
 /**
@@ -187,13 +200,49 @@ export function exportedNames(source) {
 export function scoreBarrel(before, after) {
   const was = exportedNames(before);
   const now = exportedNames(after);
-  if ([...was].some((name) => !now.has(name))) {
-    return { risk: 5, reason: 'removes or renames public API', floor: true };
+  if ([...was].some((name) => !provides(now, name))) {
+    return { risk: 5, reason: 'removes or renames public API', floor: 5 };
   }
-  if ([...now].some((name) => !was.has(name))) {
+  if ([...now].some((name) => !provides(was, name))) {
     return { risk: 3, reason: 'adds public API' };
   }
   return { risk: 2, reason: 'changes public API exports without removing any' };
+}
+
+/**
+ * Scores a change to the deprecations snapshot. A new or changed entry is a
+ * new deprecation; a removed entry is a lifted deprecation, a revert, or a
+ * removed API, which the barrel and the title's breaking change marker score.
+ */
+export function scoreDeprecations(before, after) {
+  const was = new Set(Array.isArray(before) ? before : []);
+  if ((Array.isArray(after) ? after : []).some((entry) => !was.has(entry))) {
+    return { risk: 4, reason: 'new or changed deprecations', floor: 4 };
+  }
+  return { risk: 2, reason: 'removes or reorders deprecations' };
+}
+
+/**
+ * Scores a pull request title carrying the Conventional Commits breaking
+ * change marker, which also covers breaks no file rule can see. While the
+ * base branch is on a prerelease of the next major, breaking changes are
+ * planned, so the marker raises the files' risk by 1 instead of to 5.
+ */
+export function scoreTitle(title, fileRisk, prerelease) {
+  if (!BREAKING_TITLE.test(title)) {
+    return [];
+  }
+  if (prerelease) {
+    const risk = Math.min(fileRisk + 1, 5);
+    return [
+      {
+        risk,
+        reason: 'planned breaking change for the next major',
+        floor: risk,
+      },
+    ];
+  }
+  return [{ risk: 5, reason: 'breaking change marked in the title', floor: 5 }];
 }
 
 const SINGLE_VERSION = /^[\^~=v]?\s*(\d+)\.(\d+)\.(\d+)(-[\w.]+)?$/;
@@ -217,21 +266,33 @@ export function classifyVersionChange(before, after) {
   if (!from || !to) {
     return 'unknown';
   }
+  // A changed operator, such as `^` to `~`, can narrow the range.
+  const fromOperators = operators(beforeRanges);
+  const toOperators = operators(afterRanges);
+  const sameOperators =
+    fromOperators.size === toOperators.size &&
+    [...fromOperators].every((operator) => toOperators.has(operator));
+  const keepsEveryMajorWithoutRaising = [...from].every(
+    ([major, version]) =>
+      to.has(major) && compareVersions(to.get(major), version) <= 0,
+  );
+  if (
+    sameOperators &&
+    keepsEveryMajorWithoutRaising &&
+    (to.size > from.size ||
+      [...from].some(
+        ([major, version]) => compareVersions(to.get(major), version) < 0,
+      ))
+  ) {
+    return 'widened';
+  }
   if (
     from.size !== to.size ||
     [...from.keys()].some((major) => !to.has(major))
   ) {
     return 'major';
   }
-  // A changed operator, such as `^` to `~`, can narrow the range.
-  const [fromOperators, toOperators] = [
-    operators(beforeRanges),
-    operators(afterRanges),
-  ];
-  if (
-    fromOperators.size !== toOperators.size ||
-    [...fromOperators].some((operator) => !toOperators.has(operator))
-  ) {
+  if (!sameOperators) {
     return 'unknown';
   }
   if ([...from].some(([major, [minor]]) => to.get(major)[0] !== minor)) {
@@ -252,15 +313,18 @@ function versionsByMajor(ranges) {
   for (const [, major, minor, patch] of versions) {
     const version = [Number(minor), Number(patch)];
     const lowest = byMajor.get(Number(major));
-    if (
-      !lowest ||
-      version[0] < lowest[0] ||
-      (version[0] === lowest[0] && version[1] < lowest[1])
-    ) {
+    if (!lowest || compareVersions(version, lowest) < 0) {
       byMajor.set(Number(major), version);
     }
   }
   return byMajor;
+}
+
+/**
+ * Compares two `[minor, patch]` versions of the same major.
+ */
+function compareVersions([minorA, patchA], [minorB, patchB]) {
+  return minorA - minorB || patchA - patchB;
 }
 
 function operators(ranges) {
@@ -272,7 +336,7 @@ function scoreDependencyChange(name, section, before, after) {
     // Sibling SKY UX packages are versioned in lockstep with this one.
     return after === '0.0.0-PLACEHOLDER'
       ? { risk: 2, reason: `adds ${section} ${name}` }
-      : { risk: 4, reason: `adds ${section} ${name}` };
+      : { risk: 4, reason: `adds ${section} ${name}`, floor: 4 };
   }
   if (after === undefined) {
     return { risk: 2, reason: `removes ${section} ${name}` };
@@ -283,10 +347,10 @@ function scoreDependencyChange(name, section, before, after) {
     return { risk: 1, reason: `${change} ${name}` };
   }
   if (change === 'major') {
-    return { risk: 4, reason: `major bump of ${name}`, floor: true };
+    return { risk: 4, reason: `major bump of ${name}`, floor: 4 };
   }
   if (change === 'minor' && section === 'peerDependencies') {
-    return { risk: 4, reason: `raises the minimum ${name} peer`, floor: true };
+    return { risk: 4, reason: `raises the minimum ${name} peer`, floor: 4 };
   }
   if (change === 'minor' && ROUTINE_MINOR_BUMPS.has(name)) {
     return { risk: 1, reason: `routine minor bump of ${name}` };
@@ -300,16 +364,6 @@ function scoreDependencyChange(name, section, before, after) {
  * dependency that reaches consumers also changes a library's package.json.
  */
 export function scorePackageJson(path, before, after) {
-  if (path === 'package.json') {
-    return scoreLibraryPackageJson(path, before, after).map((score) => ({
-      risk: Math.min(score.risk, 2),
-      reason: `workspace ${score.reason}`,
-    }));
-  }
-  return scoreLibraryPackageJson(path, before, after);
-}
-
-function scoreLibraryPackageJson(path, before, after) {
   const scores = [];
   const consumerSections = ['dependencies', 'peerDependencies'];
 
@@ -337,25 +391,35 @@ function scoreLibraryPackageJson(path, before, after) {
     scores.push({ risk: 2, reason: `${path} metadata or devDependencies` });
   }
 
-  return scores.length ? scores : [{ risk: 1, reason: `${path} formatting` }];
+  if (!scores.length) {
+    scores.push({ risk: 1, reason: `${path} formatting` });
+  }
+  if (path !== 'package.json') {
+    return scores;
+  }
+  return scores.map((score) => ({
+    risk: Math.min(score.risk, 2),
+    reason: `workspace ${score.reason}`,
+  }));
 }
 
 /**
  * Combines per-file scores into the PR's risk. The highest score wins, and the
- * highest hard floor is the lowest value a CodeRabbit adjustment may reach.
+ * highest floor is the lowest value a CodeRabbit adjustment may reach. The
+ * breakdown lists each score's distinct reasons, highest first.
  */
 export function combineRisk(scores) {
   const risk = Math.max(1, ...scores.map((score) => score.risk));
-  const floor = Math.max(
-    1,
-    ...scores.filter((score) => score.floor).map((score) => score.risk),
-  );
-  const reasons = [
-    ...new Set(
-      scores.filter((score) => score.risk === risk).map((s) => s.reason),
-    ),
-  ];
-  return { risk, floor, reasons };
+  const floor = Math.max(1, ...scores.map((score) => score.floor ?? 1));
+  const breakdown = [5, 4, 3, 2, 1]
+    .map((level) => ({
+      risk: level,
+      reasons: [
+        ...new Set(scores.filter((s) => s.risk === level).map((s) => s.reason)),
+      ],
+    }))
+    .filter((level) => level.reasons.length);
+  return { risk, floor, breakdown };
 }
 
 function publishedLibraryOf(path) {
@@ -371,7 +435,8 @@ function bucket(value, thresholds) {
  * Scores review effort from the changed line count, file count, and number of
  * published libraries touched, ignoring generated and bulk files. Code examples
  * and apps add lines and files but not libraries, since they are cheap to review
- * alongside the library they exercise.
+ * alongside the library they exercise; so does a library's package.json, which
+ * dependency syncs touch across many libraries at once.
  * @param files [{ path, additions, deletions }]
  */
 export function scoreComplexity(files) {
@@ -381,7 +446,10 @@ export function scoreComplexity(files) {
     0,
   );
   const libraries = new Set(
-    counted.map((file) => publishedLibraryOf(file.path)).filter(Boolean),
+    counted
+      .filter((file) => !file.path.endsWith('/package.json'))
+      .map((file) => publishedLibraryOf(file.path))
+      .filter(Boolean),
   ).size;
 
   const complexity = Math.max(
@@ -432,13 +500,14 @@ export function parseCodeRabbitSummary(body) {
   const riskName = new RegExp(
     `\\*\\*Merge Risk:\\*\\* \\*\\*[^*]*?(${MERGE_RISK_LEVELS.join('|')})\\*\\*`,
   ).exec(risk)?.[1];
+  const coverage = /<!-- final_review_risk_coverage:(\{[^\n]*?\}) -->/.exec(
+    risk,
+  )?.[1];
   let riskCommit;
   try {
-    riskCommit = JSON.parse(
-      /<!-- final_review_risk_coverage:(\{[^\n]*?\}) -->/.exec(risk)?.[1],
-    ).coveredCommitId;
+    riskCommit = coverage && JSON.parse(coverage).coveredCommitId;
   } catch {
-    riskCommit = undefined;
+    // An unreadable coverage marker leaves the merge risk unassessed.
   }
   if (riskName && /^[0-9a-f]{40}$/.test(riskCommit)) {
     result.mergeRisk = {
@@ -463,29 +532,35 @@ export function lowerTowards(score, assessed, threshold, floor = 1) {
 }
 
 /**
- * Builds the explanation comment, or `undefined` when no score was lowered.
+ * Describes each risk level in a breakdown with its reasons.
+ */
+function describeBreakdown(breakdown) {
+  return breakdown.map((level) => `${level.risk}: ${level.reasons.join('; ')}`);
+}
+
+/**
+ * Builds the comment that explains the labels.
  */
 export function buildComment(assessment, headSha) {
-  const { risk, complexity, codeRabbit } = assessment;
-  const lines = [];
-  if (risk.final < risk.computed) {
-    lines.push(
-      `- **Risk** lowered from ${risk.computed} to ${risk.final}: CodeRabbit rated the merge risk ${codeRabbit.mergeRisk.name}. Computed from: ${risk.reasons.join('; ')}.`,
-    );
-  }
-  if (complexity.final < complexity.computed) {
-    lines.push(
-      `- **Complexity** lowered from ${complexity.computed} to ${complexity.final}: CodeRabbit estimated ~${codeRabbit.effort.minutes} minutes to review (effort ${codeRabbit.effort.level}). Computed from: ${complexity.detail}.`,
-    );
-  }
-  if (!lines.length) {
-    return undefined;
-  }
+  const { risk, complexity, codeRabbit, packages } = assessment;
+  const riskLowered =
+    risk.final < risk.risk
+      ? ` (lowered from ${risk.risk}: CodeRabbit rated the merge risk ${codeRabbit.mergeRisk.name})`
+      : '';
+  const complexityLowered =
+    complexity.final < complexity.complexity
+      ? ` (lowered from ${complexity.complexity}: CodeRabbit estimated ~${codeRabbit.effort.minutes} minutes to review)`
+      : '';
   return [
     COMMENT_MARKER,
     `### Risk assessment for ${headSha.slice(0, 7)}`,
     '',
-    ...lines,
+    `**Risk ${risk.final}**${riskLowered}`,
+    ...describeBreakdown(risk.breakdown).map((line) => `- ${line}`),
+    '',
+    `**Complexity ${complexity.final}**${complexityLowered}: ${complexity.detail}`,
+    '',
+    `**Packages:** ${packages.length ? packages.join(', ') : 'none'}`,
   ].join('\n');
 }
 
@@ -559,39 +634,90 @@ export function parseNumstat(output) {
   return files;
 }
 
-export function assessDiff(base, head) {
+/**
+ * Scores one changed file. A barrel renamed to a path that is not a barrel, or
+ * into another library, no longer publishes its exports from the original
+ * package.
+ */
+function scoreFile(base, head, { path, from = path }) {
+  if (isBarrel(path) || isBarrel(from)) {
+    const before = isBarrel(from) ? readTextAt(base, from) : '';
+    const after = isBarrel(path) ? readTextAt(head, path) : '';
+    return publishedLibraryOf(from) === publishedLibraryOf(path)
+      ? [scorePath(path), scoreBarrel(before, after)]
+      : [scorePath(path), scoreBarrel(before, ''), scoreBarrel('', after)];
+  }
+  if (PACKAGE_JSON.test(path)) {
+    return scorePackageJson(
+      path,
+      readJsonAt(base, path),
+      readJsonAt(head, path),
+    );
+  }
+  if (path === DEPRECATIONS) {
+    return [scoreDeprecations(readJsonAt(base, path), readJsonAt(head, path))];
+  }
+  return [scorePath(path)];
+}
+
+/**
+ * Reads a library's package name from the checkout, where its package.json is
+ * already on disk, falling back to the head commit for a new library and to
+ * the library's path for one with no package.json.
+ */
+function packageNameOf(head, library) {
+  try {
+    return JSON.parse(readFileSync(`${library}/package.json`, 'utf8')).name;
+  } catch {
+    return readJsonAt(head, `${library}/package.json`).name ?? library;
+  }
+}
+
+/**
+ * Scores the diff and the pull request title. A change to a published
+ * library's code can reach consumers, so CodeRabbit cannot lower it below 2.
+ * The workspace version is read from `base`, so a pull request cannot raise
+ * it to a prerelease to soften its own breaking change.
+ */
+export function assessDiff(base, head, title = '') {
   const files = parseNumstat(git('diff', '--numstat', '-z', '-M', base, head));
 
   const scores = [];
-  const barrels = [];
-  for (const { path, from = path } of files) {
-    if (isBarrel(path) || isBarrel(from)) {
-      barrels.push({ path, from });
-    } else if (PACKAGE_JSON.test(path)) {
+  for (const file of files) {
+    const published = publishedLibraryOf(file.path);
+    for (const score of scoreFile(base, head, file)) {
       scores.push(
-        ...scorePackageJson(
-          path,
-          readJsonAt(base, path),
-          readJsonAt(head, path),
-        ),
+        published && score.risk >= 2
+          ? { ...score, floor: Math.max(score.floor ?? 1, 2) }
+          : score,
       );
-    } else {
-      scores.push(scorePath(path));
     }
   }
-  // A barrel renamed to a path that is not a barrel, or into another library,
-  // no longer publishes its exports from the original package.
-  for (const { path, from } of barrels) {
-    const before = isBarrel(from) ? readTextAt(base, from) : '';
-    const after = isBarrel(path) ? readTextAt(head, path) : '';
-    if (publishedLibraryOf(from) === publishedLibraryOf(path)) {
-      scores.push(scoreBarrel(before, after));
-    } else {
-      scores.push(scoreBarrel(before, ''), scoreBarrel('', after));
-    }
-  }
+  scores.push(
+    ...scoreTitle(
+      title,
+      combineRisk(scores).risk,
+      PRERELEASE_MAJOR.test(readJsonAt(base, 'package.json').version ?? ''),
+    ),
+  );
 
-  return { risk: combineRisk(scores), complexity: scoreComplexity(files) };
+  const packages = [
+    ...new Set(
+      files.flatMap(({ path, from = path }) => [
+        publishedLibraryOf(from),
+        publishedLibraryOf(path),
+      ]),
+    ),
+  ]
+    .filter(Boolean)
+    .map((library) => packageNameOf(head, library))
+    .sort();
+
+  return {
+    risk: combineRisk(scores),
+    complexity: scoreComplexity(files),
+    packages,
+  };
 }
 
 async function findComments(github, owner, repo, issueNumber, predicate) {
@@ -677,23 +803,20 @@ export async function upsertComment(github, owner, repo, issueNumber, body) {
       comment.user?.login === ACTIONS_LOGIN &&
       comment.body?.startsWith(COMMENT_MARKER),
   );
-  if (existing) {
-    const updated =
-      body ??
-      `${COMMENT_MARKER}\nNo risk or complexity adjustment applies to the latest commit.`;
-    if (existing.body !== updated) {
-      await github.rest.issues.updateComment({
-        owner,
-        repo,
-        comment_id: existing.id,
-        body: updated,
-      });
-    }
-  } else if (body) {
+  if (!existing) {
     await github.rest.issues.createComment({
       owner,
       repo,
       issue_number: issueNumber,
+      body,
+    });
+    return;
+  }
+  if (existing.body !== body) {
+    await github.rest.issues.updateComment({
+      owner,
+      repo,
+      comment_id: existing.id,
       body,
     });
   }
@@ -752,7 +875,7 @@ export async function run({ github, context, core }) {
     'refs/risk-assessment/head',
   ).trim();
 
-  const { risk, complexity } = assessDiff(base, head);
+  const { risk, complexity, packages } = assessDiff(base, head, pr.title);
 
   const [summary] = await findComments(
     github,
@@ -765,10 +888,18 @@ export async function run({ github, context, core }) {
   );
   // An assessment applies when CodeRabbit reviewed the head, or an earlier
   // commit with the same changes, such as before a merge from the base branch.
-  const headPatchId = pullRequestPatchId(head);
+  // Patch IDs diff the whole pull request, so each is computed at most once,
+  // and only when CodeRabbit assessed a commit other than the head.
+  const patchIds = new Map();
+  const patchIdOf = (commit) => {
+    if (!patchIds.has(commit)) {
+      patchIds.set(commit, pullRequestPatchId(commit));
+    }
+    return patchIds.get(commit);
+  };
   const reviewedSameChanges = (commit) =>
     commit === head ||
-    (headPatchId !== undefined && pullRequestPatchId(commit) === headPatchId);
+    (patchIdOf(head) !== undefined && patchIdOf(commit) === patchIdOf(head));
   const parsed = summary ? parseCodeRabbitSummary(summary.body) : {};
   const codeRabbit = Object.fromEntries(
     Object.entries(parsed).filter(([, value]) =>
@@ -779,7 +910,6 @@ export async function run({ github, context, core }) {
   const assessment = {
     risk: {
       ...risk,
-      computed: risk.risk,
       final: lowerTowards(
         risk.risk,
         codeRabbit.mergeRisk?.level,
@@ -789,10 +919,10 @@ export async function run({ github, context, core }) {
     },
     complexity: {
       ...complexity,
-      computed: complexity.complexity,
       final: lowerTowards(complexity.complexity, codeRabbit.effort?.level, 4),
     },
     codeRabbit,
+    packages,
   };
 
   // A pull_request run from a fork gets a read-only token. CodeRabbit's
@@ -821,7 +951,7 @@ export async function run({ github, context, core }) {
       `Risk ${assessment.risk.final}, complexity ${assessment.complexity.final}`,
     )
     .addList([
-      `Computed risk ${risk.risk} (floor ${risk.floor}): ${risk.reasons.join('; ')}`,
+      `Computed risk ${risk.risk} (floor ${risk.floor}): ${describeBreakdown(risk.breakdown).join(' | ')}`,
       `Computed complexity ${complexity.complexity}: ${complexity.detail}`,
       `CodeRabbit for ${head.slice(0, 7)}: merge risk ${codeRabbit.mergeRisk?.name ?? 'not yet assessed'}, effort ${codeRabbit.effort?.level ?? 'not yet assessed'}`,
     ])

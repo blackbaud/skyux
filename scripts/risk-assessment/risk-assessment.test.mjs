@@ -20,8 +20,10 @@ import {
   pullRequestPatchId,
   scoreBarrel,
   scoreComplexity,
+  scoreDeprecations,
   scorePackageJson,
   scorePath,
+  scoreTitle,
   upsertComment,
 } from './risk-assessment.mjs';
 
@@ -66,9 +68,11 @@ describe('scorePath', () => {
     ['libs/components/core/src/lib/numeric/numeric.service.ts', 3],
     ['libs/components/i18n/src/lib/i18n.ts', 3],
     ['libs/components/packages/src/schematics/migrations/x/index.ts', 3],
+    ['libs/components/packages/collection.json', 3],
+    ['libs/components/packages/migrations.json', 3],
+    ['libs/components/i18n/schematics/x/index.ts', 3],
     ['libs/sdk/testing-schematics/src/index.ts', 3],
     ['libs/sdk/skyux-eslint/src/rules/x.ts', 3],
-    ['scripts/__snapshots__/deprecations.json', 4],
   ]) {
     it(`scores ${path} as ${risk}`, () => {
       assert.equal(scorePath(path).risk, risk);
@@ -77,19 +81,67 @@ describe('scorePath', () => {
 });
 
 describe('scorePath floors', () => {
-  it('makes deprecation changes a hard floor', () => {
-    assert.deepEqual(scorePath('scripts/__snapshots__/deprecations.json'), {
-      risk: 4,
-      reason: 'new or changed deprecations',
-      floor: true,
-    });
-  });
-
-  it('leaves other path scores adjustable', () => {
+  it('leaves path scores adjustable', () => {
     assert.equal(
       scorePath('libs/components/forms/src/a.scss').floor,
       undefined,
     );
+  });
+});
+
+describe('scoreDeprecations', () => {
+  it('floors a new or changed deprecation at 4', () => {
+    assert.deepEqual(scoreDeprecations(['a'], ['a', 'b']), {
+      risk: 4,
+      reason: 'new or changed deprecations',
+      floor: 4,
+    });
+    assert.equal(scoreDeprecations(['a:x'], ['a:y']).risk, 4);
+  });
+
+  it('scores removed or reordered entries as 2 without a floor', () => {
+    assert.deepEqual(scoreDeprecations(['a', 'b'], ['b']), {
+      risk: 2,
+      reason: 'removes or reorders deprecations',
+    });
+    assert.equal(scoreDeprecations(['a', 'b'], ['b', 'a']).risk, 2);
+  });
+
+  it('treats an unreadable snapshot as empty', () => {
+    assert.equal(scoreDeprecations({}, ['a']).risk, 4);
+    assert.equal(scoreDeprecations(['a'], {}).risk, 2);
+  });
+});
+
+describe('scoreTitle', () => {
+  it('floors a breaking change marker at 5', () => {
+    for (const title of ['feat!: x', 'fix(components/forms)!: x']) {
+      assert.deepEqual(scoreTitle(title, 2, false), [
+        { risk: 5, reason: 'breaking change marked in the title', floor: 5 },
+      ]);
+    }
+  });
+
+  it('raises the file risk by 1, up to 5, on a prerelease major', () => {
+    assert.deepEqual(scoreTitle('feat!: x', 2, true), [
+      {
+        risk: 3,
+        reason: 'planned breaking change for the next major',
+        floor: 3,
+      },
+    ]);
+    assert.equal(scoreTitle('feat!: x', 5, true)[0].risk, 5);
+  });
+
+  it('ignores titles without the marker', () => {
+    for (const title of [
+      'feat: x!',
+      'fix(forms): drop !: x',
+      'Revert "feat!: x"',
+    ]) {
+      assert.deepEqual(scoreTitle(title, 2, false), []);
+      assert.deepEqual(scoreTitle(title, 2, true), []);
+    }
   });
 });
 
@@ -119,8 +171,11 @@ describe('exportedNames', () => {
       '  type SkyE,',
       "} from './d';",
       "export { SkyF as λ1 } from './f';",
+      "export { type SkyJ, SkyK, _SkyL, SkyM as _SkyN } from './j';",
       'export const skyG = 1;',
       'export async function skyI() {}',
+      'export interface SkyO {}',
+      'export type SkyP = string;',
       "export * from './h';",
       'export default [];',
     ].join('\n');
@@ -130,11 +185,16 @@ describe('exportedNames', () => {
         "export * from './h'",
         'SkyA',
         'SkyC',
-        'SkyD',
-        'SkyE',
+        'type:SkyD',
+        'type:SkyE',
+        'λ:SkyF',
+        'type:SkyJ',
+        'SkyK',
         'export default',
         'skyG',
         'skyI',
+        'type:SkyO',
+        'type:SkyP',
       ].sort(),
     );
   });
@@ -147,7 +207,7 @@ describe('scoreBarrel', () => {
         "export { SkyA, SkyB } from './a';",
         "export { SkyA } from './a';",
       ),
-      { risk: 5, reason: 'removes or renames public API', floor: true },
+      { risk: 5, reason: 'removes or renames public API', floor: 5 },
     );
   });
 
@@ -169,18 +229,73 @@ describe('scoreBarrel', () => {
     );
   });
 
-  it('scores a moved source file, a type-only switch, or a changed default as 2', () => {
+  it('scores a moved source file or a changed default as 2', () => {
     assert.equal(
       scoreBarrel(
         "export { SkyA } from './lib/a';\nexport default [a];",
-        "export type { SkyA } from './lib/x/a';\nexport default [a, b];",
+        "export { SkyA } from './lib/x/a';\nexport default [a, b];",
       ).risk,
       2,
     );
   });
 
-  it('ignores removed λ exports', () => {
-    assert.equal(scoreBarrel("export { SkyA as λ4 } from './a';", '').risk, 2);
+  it('scores a switch to a type-only export as a removal', () => {
+    assert.equal(
+      scoreBarrel(
+        "export { SkyFooService } from './a';",
+        "export type { SkyFooService } from './a';",
+      ).risk,
+      5,
+    );
+    assert.equal(
+      scoreBarrel(
+        "export { SkyA, SkyB } from './a';",
+        "export { type SkyA, SkyB } from './a';",
+      ).risk,
+      5,
+    );
+  });
+
+  it('scores a switch from a type-only export to a value as added API', () => {
+    assert.equal(
+      scoreBarrel(
+        "export type { SkyA } from './a';",
+        "export { SkyA } from './a';",
+      ).risk,
+      3,
+    );
+  });
+
+  it('scores a removed λ export as a removal, but not a renumbered one', () => {
+    assert.equal(scoreBarrel("export { SkyA as λ4 } from './a';", '').risk, 5);
+    assert.equal(
+      scoreBarrel(
+        "export { SkyA as λ4 } from './a';",
+        "export { SkyA as λ5 } from './a';",
+      ).risk,
+      2,
+    );
+  });
+
+  it('scores a public export hidden behind a λ alias as a removal', () => {
+    assert.equal(
+      scoreBarrel(
+        "export { SkyA } from './a';",
+        "export { SkyA as λ4 } from './a';",
+      ).risk,
+      5,
+    );
+  });
+
+  it('ignores _-prefixed internal exports', () => {
+    assert.equal(scoreBarrel("export { _SkyA } from './a';", '').risk, 2);
+    assert.equal(
+      scoreBarrel(
+        "export { SkyA } from './a';",
+        "export { SkyA as _SkyA } from './a';",
+      ).risk,
+      5,
+    );
   });
 
   it('scores a new barrel as added API and a deleted one as removed', () => {
@@ -206,6 +321,11 @@ describe('classifyVersionChange', () => {
     ['^21.1.0 || ^21.9.0', '^21.9.0', 'minor'],
     ['^1.2.3', '~1.2.3', 'unknown'],
     ['^20.0.0', '~21.0.0', 'major'],
+    ['^20.1.0', '^20.0.0 || ^21.0.0', 'widened'],
+    ['^1.5.0', '^1.2.0', 'widened'],
+    ['^1.5.3', '^1.5.0', 'widened'],
+    ['~1.5.0', '^1.2.0', 'unknown'],
+    ['^20.1.0', '^20.2.0 || ^21.0.0', 'major'],
   ]) {
     it(`classifies ${before} -> ${after} as ${expected}`, () => {
       assert.equal(classifyVersionChange(before, after), expected);
@@ -231,7 +351,9 @@ describe('scorePackageJson', () => {
       {
         risk: 2,
         floor: 1,
-        reasons: ['workspace major bump of @eslint/js'],
+        breakdown: [
+          { risk: 2, reasons: ['workspace major bump of @eslint/js'] },
+        ],
       },
     );
   });
@@ -304,8 +426,10 @@ describe('scorePackageJson', () => {
     );
   });
 
-  it('scores added dependencies as 4 and removed ones as 2', () => {
-    assert.equal(score({}, { dependencies: { a: '1.0.0' } }).risk, 4);
+  it('floors added dependencies and peers at 4 and scores removed ones as 2', () => {
+    const added = score({}, { dependencies: { a: '1.0.0' } });
+    assert.deepEqual([added.risk, added.floor], [4, 4]);
+    assert.equal(score({}, { peerDependencies: { a: '^1.0.0' } }).floor, 4);
     assert.equal(score({ dependencies: { a: '1.0.0' } }, {}).risk, 2);
   });
 
@@ -329,20 +453,25 @@ describe('combineRisk', () => {
     assert.deepEqual(
       combineRisk([
         { risk: 1, reason: 'docs' },
-        { risk: 4, reason: 'major bump of a', floor: true },
+        { risk: 4, reason: 'major bump of a', floor: 4 },
         { risk: 4, reason: 'adds dependencies b' },
+        { risk: 3, reason: 'styles', floor: 2 },
         { risk: 3, reason: 'styles' },
       ]),
       {
         risk: 4,
         floor: 4,
-        reasons: ['major bump of a', 'adds dependencies b'],
+        breakdown: [
+          { risk: 4, reasons: ['major bump of a', 'adds dependencies b'] },
+          { risk: 3, reasons: ['styles'] },
+          { risk: 1, reasons: ['docs'] },
+        ],
       },
     );
   });
 
   it('defaults an empty diff to 1', () => {
-    assert.deepEqual(combineRisk([]), { risk: 1, floor: 1, reasons: [] });
+    assert.deepEqual(combineRisk([]), { risk: 1, floor: 1, breakdown: [] });
   });
 });
 
@@ -375,6 +504,23 @@ describe('scoreComplexity', () => {
       file('apps/e2e/forms-storybook/src/a.ts'),
     ]);
     assert.equal(result.detail, '4 lines, 4 files, 1 libraries');
+  });
+
+  it('does not count a library whose only change is its package.json', () => {
+    const result = scoreComplexity([
+      file('libs/components/forms/src/a.ts'),
+      file('libs/components/theme/package.json'),
+      file('libs/sdk/skyux-eslint/package.json'),
+    ]);
+    assert.equal(result.detail, '3 lines, 3 files, 1 libraries');
+  });
+
+  it('ignores generated resource modules and code example routes', () => {
+    const result = scoreComplexity([
+      file('libs/components/forms/src/lib/forms-resources.module.ts', 500),
+      file('libs/components/code-examples/routes/src/index.ts', 500),
+    ]);
+    assert.equal(result.detail, '0 lines, 0 files, 0 libraries');
   });
 
   it('ignores lockfiles, snapshots, changelogs, and locale files', () => {
@@ -454,9 +600,16 @@ describe('lowerTowards', () => {
 
 describe('buildComment', () => {
   const assessment = (riskFinal, complexityFinal) => ({
-    risk: { computed: 4, final: riskFinal, reasons: ['minor change to a'] },
+    risk: {
+      risk: 4,
+      final: riskFinal,
+      breakdown: [
+        { risk: 4, reasons: ['minor change to a'] },
+        { risk: 1, reasons: ['tests', 'documentation'] },
+      ],
+    },
     complexity: {
-      computed: 5,
+      complexity: 5,
       final: complexityFinal,
       detail: '2000 lines, 80 files, 12 libraries',
     },
@@ -464,18 +617,44 @@ describe('buildComment', () => {
       mergeRisk: { level: 1, name: 'Minimal' },
       effort: { level: 2, minutes: 10 },
     },
+    packages: ['@skyux/forms', '@skyux/theme'],
+  });
+
+  it('lists the reasons by risk and the packages touched', () => {
+    assert.equal(
+      buildComment(assessment(4, 5), HEAD),
+      [
+        '<!-- risk-assessment -->',
+        '### Risk assessment for 1c39667',
+        '',
+        '**Risk 4**',
+        '- 4: minor change to a',
+        '- 1: tests; documentation',
+        '',
+        '**Complexity 5**: 2000 lines, 80 files, 12 libraries',
+        '',
+        '**Packages:** @skyux/forms, @skyux/theme',
+      ].join('\n'),
+    );
   });
 
   it('explains each lowered score', () => {
     const body = buildComment(assessment(2, 3), HEAD);
-    assert.match(body, /^<!-- risk-assessment -->/);
-    assert.match(body, /Risk assessment for 1c39667/);
-    assert.match(body, /\*\*Risk\*\* lowered from 4 to 2/);
-    assert.match(body, /\*\*Complexity\*\* lowered from 5 to 3/);
+    assert.match(
+      body,
+      /\*\*Risk 2\*\* \(lowered from 4: CodeRabbit rated the merge risk Minimal\)/,
+    );
+    assert.match(
+      body,
+      /\*\*Complexity 3\*\* \(lowered from 5: CodeRabbit estimated ~10 minutes to review\)/,
+    );
   });
 
-  it('returns undefined when nothing was lowered', () => {
-    assert.equal(buildComment(assessment(4, 5), HEAD), undefined);
+  it('says when no published package is touched', () => {
+    assert.match(
+      buildComment({ ...assessment(4, 5), packages: [] }, HEAD),
+      /\*\*Packages:\*\* none$/,
+    );
   });
 });
 
@@ -606,25 +785,21 @@ describe('applyLabels', () => {
 describe('upsertComment', () => {
   const marker = '<!-- risk-assessment -->';
 
-  it('creates a comment only when there is something to explain', async () => {
+  it('creates the comment when there is none', async () => {
     const { github, state } = fakeGitHub();
-    await upsertComment(github, 'o', 'r', 1, undefined);
-    assert.equal(state.comments.length, 0);
-    await upsertComment(github, 'o', 'r', 1, `${marker}\nlowered`);
+    await upsertComment(github, 'o', 'r', 1, `${marker}\nnew`);
     assert.deepEqual(
       state.comments.map((c) => c.body),
-      [`${marker}\nlowered`],
+      [`${marker}\nnew`],
     );
   });
 
-  it('updates the existing comment, and resets it when nothing applies', async () => {
+  it('updates the existing comment', async () => {
     const { github, state } = fakeGitHub({
       comments: [ownComment(1, `${marker}\nold`)],
     });
     await upsertComment(github, 'o', 'r', 1, `${marker}\nnew`);
     assert.equal(state.comments[0].body, `${marker}\nnew`);
-    await upsertComment(github, 'o', 'r', 1, undefined);
-    assert.match(state.comments[0].body, /No risk or complexity adjustment/);
     assert.equal(state.comments.length, 1);
   });
 });
@@ -687,6 +862,14 @@ describe('git-based assessment', () => {
     );
     git('commit', '-q', '-m', 'rename barrel within library');
     shas.renamedInLibrary = git('rev-parse', 'HEAD');
+    shas.prerelease = commit(
+      'package.json',
+      '{ "version": "16.0.0-alpha.0" }\n',
+    );
+    shas.prereleaseChange = commit(
+      'libs/components/z/src/lib/a.ts',
+      'export const a = 1;\n',
+    );
 
     git('update-ref', 'refs/risk-assessment/base', 'main');
     process.chdir(repo);
@@ -724,26 +907,71 @@ describe('git-based assessment', () => {
   });
 
   it('floors a barrel renamed to a non-barrel path at 5', () => {
-    assert.deepEqual(assessDiff(shas.barrel, shas.unpublished).risk, {
-      risk: 5,
-      floor: 5,
-      reasons: ['removes or renames public API'],
-    });
+    const { risk } = assessDiff(shas.barrel, shas.unpublished);
+    assert.deepEqual(
+      [risk.risk, risk.floor, risk.breakdown[0].reasons],
+      [5, 5, ['removes or renames public API']],
+    );
   });
 
   it('floors a barrel moved to another library at 5', () => {
-    assert.deepEqual(assessDiff(shas.barrel, shas.moved).risk, {
-      risk: 5,
-      floor: 5,
-      reasons: ['removes or renames public API'],
-    });
+    const { risk } = assessDiff(shas.barrel, shas.moved);
+    assert.deepEqual(
+      [risk.risk, risk.floor, risk.breakdown[0].reasons],
+      [5, 5, ['removes or renames public API']],
+    );
   });
 
   it('does not count a barrel renamed within its library as a removal', () => {
     const { risk } = assessDiff(shas.moved, shas.renamedInLibrary);
-    assert.equal(risk.risk, 2);
-    assert.deepEqual(risk.reasons, [
-      'changes public API exports without removing any',
+    assert.deepEqual(risk, {
+      risk: 2,
+      floor: 2,
+      breakdown: [
+        {
+          risk: 2,
+          reasons: [
+            'library code or tooling',
+            'changes public API exports without removing any',
+          ],
+        },
+      ],
+    });
+  });
+
+  it('floors published library code at 2 but not other files', () => {
+    assert.equal(assessDiff(shas.moved, shas.renamedInLibrary).risk.floor, 2);
+    assert.equal(assessDiff(shas.reviewed, shas.changed).risk.floor, 1);
+  });
+
+  it('floors a breaking change title at 5', () => {
+    const { risk } = assessDiff(shas.reviewed, shas.changed, 'feat!: x');
+    assert.deepEqual([risk.risk, risk.floor], [5, 5]);
+  });
+
+  it('raises a breaking change title by 1 when the base is a prerelease major', () => {
+    const { risk } = assessDiff(
+      shas.prerelease,
+      shas.prereleaseChange,
+      'feat!: x',
+    );
+    assert.deepEqual([risk.risk, risk.floor], [3, 3]);
+  });
+
+  it('reads the prerelease from the base, not the pull request', () => {
+    const { risk } = assessDiff(
+      shas.renamedInLibrary,
+      shas.prerelease,
+      'feat!: x',
+    );
+    assert.deepEqual([risk.risk, risk.floor], [5, 5]);
+  });
+
+  it('lists the published packages touched', () => {
+    assert.deepEqual(assessDiff(shas.barrel, shas.moved).packages, [
+      'libs/components/a',
+      'libs/components/z',
     ]);
+    assert.deepEqual(assessDiff(shas.reviewed, shas.changed).packages, []);
   });
 });
