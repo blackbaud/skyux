@@ -6,6 +6,7 @@
 ### Bug Fixes
 
 * **components/modals:** restore host sibling aria-hidden after stacked modals close ([#5054](https://github.com/blackbaud/skyux/issues/5054)) ([1ab1979](https://github.com/blackbaud/skyux/commit/1ab1979730b90ed94d710005e1846e25407d79f8))
+* **sdk/e2e-schematics:** retry the E2E Visual Review while step conclusions are unrecorded ([#5052](https://github.com/blackbaud/skyux/issues/5052)) ([a5c2499](https://github.com/blackbaud/skyux/commit/a5c24990f1a8bebdd2bed5e54029dfaef6b1db76))
 
 ## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-08)
 
