@@ -205,7 +205,7 @@ export class SplitViewPageBoundExampleComponent {
         item.id === id
           ? {
               ...item,
-              approvedAmount: approvedAmount ?? 0,
+              approvedAmount: parseFloat(`${approvedAmount ?? 0}`),
               comments: comments ?? '',
             }
           : item,
