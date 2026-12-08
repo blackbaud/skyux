@@ -48,8 +48,9 @@
     <h3>Example</h3>
     <sky-code-block
       class="sky-margin-stacked-lg"
-      headerHidden
+      copyButtonStyle="icon-borderless"
       [code]="def.codeExample"
+      [labelText]="def.name + ' example'"
       [languageType]="languageTypes[def.codeExampleLanguage ?? 'html']"
     />
   }
@@ -57,10 +58,11 @@
     @case ('function') {
       <sky-code-block
         class="sky-margin-stacked-lg"
-        headerHidden
+        copyButtonStyle="icon-borderless"
         languageType="typescript"
         skyDocsTypeAnchorLinks
         [code]="def | skyDocsFunctionSignature"
+        [labelText]="def.name"
         [skyDocsTypeAnchorLinksIgnore]="[def.name]"
       />
       @let parametersValue = parameters();
@@ -91,10 +93,11 @@
     @case ('type-alias') {
       <sky-code-block
         class="sky-margin-stacked-lg"
-        headerHidden
+        copyButtonStyle="icon-borderless"
         languageType="typescript"
         skyDocsTypeAnchorLinks
         [code]="def | skyDocsTypeAliasSignature"
+        [labelText]="def.name"
         [skyDocsTypeAnchorLinksIgnore]="[def.name]"
       />
     }
@@ -102,17 +105,19 @@
       @if (def.kind === 'interface') {
         <sky-code-block
           class="sky-margin-stacked-lg"
-          headerHidden
+          copyButtonStyle="icon-borderless"
           languageType="typescript"
           [code]="def | skyDocsInterfaceSignature"
+          [labelText]="def.name"
         />
       }
       @if (def.kind === 'enumeration') {
         <sky-code-block
           class="sky-margin-stacked-lg"
-          headerHidden
+          copyButtonStyle="icon-borderless"
           languageType="typescript"
           [code]="def | skyDocsEnumerationSignature"
+          [labelText]="def.name"
         />
       }
       @if (inputs(); as inputs) {
@@ -227,8 +232,9 @@
               <h5>Example</h5>
               <sky-code-block
                 class="sky-margin-stacked-lg"
-                headerHidden
+                copyButtonStyle="icon-borderless"
                 [code]="property.codeExample"
+                [labelText]="property.name + ' example'"
                 [languageType]="
                   languageTypes[property.codeExampleLanguage ?? 'html']
                 "

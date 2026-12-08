@@ -123,11 +123,11 @@ const LANGUAGE_TYPE_ALIASES = new Map(
 
 // Stache's boolean inputs and their `SkyCodeBlock` names. Stache's had no
 // boolean transform, so a bare attribute was `''` (false) and `"false"` was
-// true. `SkyCodeBlock` reads both the other way.
-const BOOLEAN_INPUTS = [
-  ['hideCopyToClipboard', 'copyButtonHidden'],
-  ['hideHeader', 'headerHidden'],
-];
+// true. `SkyCodeBlock` reads both the other way. Stache's `hideHeader` is
+// removed instead, since `SkyCodeBlock` always shows its header.
+const BOOLEAN_INPUTS = [['hideCopyToClipboard', 'copyButtonHidden']];
+const PLACEHOLDER_LABEL = 'Code';
+const TODO_PREFIX = 'TODO: code-block-migration:';
 
 /**
  * Renames a Stache boolean input, keeping how Stache read its static value.
@@ -194,6 +194,77 @@ function convertBooleanInputs(
   }
 
   return warnings;
+}
+
+/**
+ * Inserts a TODO comment above the element, on its own line unless the
+ * template is in a single- or double-quoted string, which can't span lines.
+ */
+function addTodo(
+  recorder: UpdateRecorder,
+  content: string,
+  offset: number,
+  element: ElementWithLocation,
+  message: string,
+): void {
+  const start = offset + element.sourceCodeLocation.startOffset;
+  const lineStart = content.lastIndexOf('\n', start - 1) + 1;
+  const leadingText = content.slice(lineStart, start);
+  const indent = /^\s*$/.test(leadingText) ? leadingText : '';
+  const isQuoted = content[offset - 1] === "'" || content[offset - 1] === '"';
+  const separator = isQuoted ? ' ' : getEOL(content) + indent;
+
+  recorder.insertLeft(start, `<!-- ${TODO_PREFIX} ${message} -->${separator}`);
+}
+
+/**
+ * Renames Stache's `fileName` to `labelText`, which `SkyCodeBlock` requires.
+ * A code block without a file name gets a placeholder label and a TODO to
+ * replace it.
+ */
+function convertFileName(
+  recorder: UpdateRecorder,
+  content: string,
+  offset: number,
+  element: ElementWithLocation,
+  quote: string,
+): void {
+  const attrs = element.sourceCodeLocation.attrs ?? {};
+  const location = attrs['filename'];
+  const binding = attrs['[filename]'];
+
+  if (binding) {
+    recorder.remove(offset + binding.startOffset + 1, 'fileName'.length);
+    recorder.insertLeft(offset + binding.startOffset + 1, 'labelText');
+    return;
+  }
+
+  if (location && getAttributeValue(element, 'fileName')?.trim()) {
+    recorder.remove(offset + location.startOffset, 'fileName'.length);
+    recorder.insertLeft(offset + location.startOffset, 'labelText');
+    return;
+  }
+
+  const placeholder = `labelText=${quote}${PLACEHOLDER_LABEL}${quote}`;
+
+  if (location) {
+    replaceAttribute(recorder, offset, element, 'fileName', placeholder);
+  } else {
+    // Inserted at the same place as a missing `languageType` and class, after
+    // them.
+    recorder.insertLeft(
+      offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
+      ` ${placeholder}`,
+    );
+  }
+
+  addTodo(
+    recorder,
+    content,
+    offset,
+    element,
+    `Replace ${placeholder} with a label that describes the code, such as its file name.`,
+  );
 }
 
 // parse5 lowercases attribute names.
@@ -479,7 +550,10 @@ function convertCodeBlocks(
       ...convertBooleanInputs(recorder, template, offset, element, where),
       convertLanguageType(recorder, offset, element, where, quote),
     );
+    removeAttribute(recorder, template, offset, element, 'hideHeader');
+    removeAttribute(recorder, template, offset, element, '[hideHeader]');
     addMarginClass(recorder, template, offset, element, quote);
+    convertFileName(recorder, content, offset, element, quote);
     warnings.push(
       convertContent(
         recorder,
@@ -735,7 +809,8 @@ function convertTemplates(
  * Replaces Stache's `SkyCodeBlockModule` with SKY UX's standalone
  * `SkyCodeBlock`, which uses the same `sky-code-block` selector. Each
  * `<sky-code-block>` in the project's templates gets a supported
- * `languageType` and keeps Stache's reading of its boolean inputs.
+ * `languageType` and `labelText`, keeps Stache's reading of its boolean
+ * inputs, and loses `hideHeader`, since the header always shows.
  */
 export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
   return async (tree, context) => {

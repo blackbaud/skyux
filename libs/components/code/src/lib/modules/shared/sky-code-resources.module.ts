@@ -14,10 +14,7 @@ import {
 } from '@skyux/i18n';
 
 const RESOURCES: Record<string, SkyLibResources> = {
-  'EN-US': {
-    skyux_code_block_copy_target_descriptor: { message: 'code' },
-    skyux_code_block_plain_text: { message: 'Plain text' },
-  },
+  'EN-US': { skyux_code_block_plain_text: { message: 'Plain text' } },
 };
 
 SkyLibResourcesService.addResources(RESOURCES);
