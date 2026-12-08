@@ -95,10 +95,22 @@ agent memories or earlier conversation.
    the change adds (an input, a fallback, a component, a behavior) with its
    rough cost in lines of source, specs, and styles, and its simplest version,
    including one that changes the contract (see Simplicity in AGENTS.md).
-   Search the repo for existing code that solves the same problem. Record the
-   list in the report's Design pass section. Apply the Simplicity and
-   Duplication criteria in AGENTS.md to what you find, and carry the results
-   into the next step as findings.
+   Search the repo for existing code that solves the same problem. Then list:
+   - **Each workaround**: a timer (`setTimeout`, `afterNextRender`, a promise
+     awaited only to wait), a flag or counter that guards ordering or
+     re-entry, or a comment explaining why code must wait or run in a certain
+     order. Open the code it works around, even in another library, and
+     record whether a different hook, event, or contract removes it.
+   - **Each new public member**: anything newly exported from a public barrel
+     (a class, function, type, or constant, such as a `provideSky…` function),
+     and each new public member (a selector, input, output, property, or
+     method) of anything a public barrel exports, new or existing. Search for
+     how siblings name and shape the same concept, and record that precedent
+     or that there is none.
+
+   Record all three lists in the report's Design pass section. Apply the
+   Simplicity, Duplication, and Naming criteria in AGENTS.md to what you find,
+   and carry the results into the next step as findings.
 
 5. **Do the judgment pass.** Review the diff against the "While writing code"
    defaults and the loaded instruction files, reporting violations in the
@@ -125,6 +137,8 @@ Rules applied: AGENTS.md, <each loaded instructions file>
 ### Design pass
 
 - <capability> — ~<n> lines — simplest version: <one line>
+- Workaround: <what it waits for or guards> — <code it works around> — removable by: <hook, event, or contract | nothing>
+- Public member: <name> — sibling precedent: <sibling member and file | none>
 
 ### Blocking checks
 
@@ -156,7 +170,8 @@ every finding: direct, specific, a concrete fix, and no open-ended questions.
 
 ## Definition of Done
 
-- Every capability the change adds has a Design pass line.
+- Every capability, workaround, and new public member in the change has a
+  Design pass line.
 - Every `custom_checks` entry in `.coderabbit.yaml` has a PASS/FAIL row.
 - Every finding cites a `file:line` in the diff and a concrete fix.
 - The report uses the format above and lists the rule files applied.
