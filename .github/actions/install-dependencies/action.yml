@@ -13,7 +13,7 @@ runs:
       id: restore
       with:
         path: node_modules
-        key: node-modules-${{ runner.os }}-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'decorate-angular-cli.js') }}
+        key: node-modules-${{ runner.os }}-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('package.json', 'package-lock.json', 'decorate-angular-cli.js') }}
 
     - name: npm install
       if: ${{ steps.restore.outputs.cache-hit != 'true' }}

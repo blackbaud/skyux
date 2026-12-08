@@ -62,7 +62,8 @@ jobs:
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
       - name: Install dependencies
-        uses: ./.github/actions/install-dependencies
+        # Load from main, not the PR checkout: pull_request_target runs main's workflow, and the PR branch may not have this action.
+        uses: blackbaud/skyux/.github/actions/install-dependencies@main
       - name: Derive appropriate SHAs for base and head for `nx affected` commands
         id: set-shas
         uses: ./.github/actions/nx-set-shas
@@ -125,7 +126,7 @@ jobs:
           allow-unsafe-pr-checkout: true
         if: ${{ matrix.project != 'skip' }}
       - name: Install dependencies
-        uses: ./.github/actions/install-dependencies
+        uses: blackbaud/skyux/.github/actions/install-dependencies@main
         if: ${{ matrix.project != 'skip' }}
       - name: Build ${{ matrix.project }}
         run: npx nx run ${{ matrix.project }}:build-storybook:ci --no-parallel
@@ -172,7 +173,7 @@ jobs:
           allow-unsafe-pr-checkout: true
         if: ${{ fromJson(needs.install-deps.outputs.parameters).ghPagesRepo == 'skyux-pr-preview' }}
       - name: Install dependencies
-        uses: ./.github/actions/install-dependencies
+        uses: blackbaud/skyux/.github/actions/install-dependencies@main
         if: ${{ fromJson(needs.install-deps.outputs.parameters).ghPagesRepo == 'skyux-pr-preview' }}
       - name: Build ${{ matrix.app }}
         run: |
@@ -232,7 +233,7 @@ jobs:
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
       - name: Install dependencies
-        uses: ./.github/actions/install-dependencies
+        uses: blackbaud/skyux/.github/actions/install-dependencies@main
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
@@ -301,7 +302,7 @@ jobs:
           allow-unsafe-pr-checkout: true
         if: ${{ matrix.project != 'skip' }}
       - name: Install dependencies
-        uses: ./.github/actions/install-dependencies
+        uses: blackbaud/skyux/.github/actions/install-dependencies@main
         if: ${{ matrix.project != 'skip' }}
       - name: Restore Cypress binary
         if: ${{ matrix.project != 'skip' }}
@@ -472,7 +473,7 @@ jobs:
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
       - name: Install dependencies
-        uses: ./.github/actions/install-dependencies
+        uses: blackbaud/skyux/.github/actions/install-dependencies@main
       - name: Build e2e-schematics
         run: 'npx nx build e2e-schematics --no-parallel'
       - name: Download Percy Build Numbers
