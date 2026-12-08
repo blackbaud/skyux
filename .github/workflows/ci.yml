@@ -73,8 +73,8 @@ jobs:
           npm_packages() { npx nx affected --target build postbuild lint test posttest --configuration ci --parallel 1 --exclude '*,!tag:npm'; }
           non_npm_packages() { npx nx affected --target lint test posttest --configuration ci --parallel 1 --exclude 'tag:npm'; }
           if [ -z "$NX_CLOUD_ACCESS_TOKEN" ]; then
-            # Without Nx Cloud (e.g. fork PRs) both commands would run on this runner and could run a shared
-            # task such as testing-private:test at the same time, writing to the same coverage directory.
+            # Without Nx Cloud (e.g. fork PRs) there are no agents to share, so running both commands at once
+            # would only make them compete for this runner and race on the tasks they have in common.
             npm_packages
             non_npm_packages
             exit
