@@ -1,9 +1,11 @@
+import { Component } from '@angular/core';
 import {
   ComponentFixture,
   TestBed,
   fakeAsync,
   tick,
 } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyIdService, SkyLogService } from '@skyux/core';
@@ -16,6 +18,7 @@ import { SkyRadioFixturesModule } from './fixtures/radio-fixtures.module';
 import { SkyRadioGroupBooleanTestComponent } from './fixtures/radio-group-boolean.component.fixture';
 import { SkyRadioGroupReactiveFixtureComponent } from './fixtures/radio-group-reactive.component.fixture';
 import { SkyRadioGroupFixtureComponent } from './fixtures/radio-group.component.fixture';
+import { SkyRadioModule } from './radio.module';
 import { SkyRadioGroupHeadingLevel } from './types/radio-group-heading-level';
 import { SkyRadioGroupHeadingStyle } from './types/radio-group-heading-style';
 
@@ -876,4 +879,34 @@ describe('Radio group component (template-driven)', () => {
       expect(label).not.toHaveCssClass('sky-switch-disabled');
     }
   }));
+});
+
+describe('Radio group component (multiple template-driven groups)', () => {
+  @Component({
+    imports: [FormsModule, SkyRadioModule],
+    template: `
+      <sky-radio-group headingText="A" name="a" [ngModel]="'a1'">
+        <sky-radio labelText="A1" value="a1" />
+        <sky-radio labelText="A2" value="a2" />
+      </sky-radio-group>
+      <sky-radio-group headingText="B" name="b" [ngModel]="'b1'">
+        <sky-radio labelText="B1" value="b1" />
+        <sky-radio labelText="B2" value="b2" />
+      </sky-radio-group>
+    `,
+  })
+  class TestComponent {}
+
+  it('should check the selected radio in each group on first render', async () => {
+    const fixture = TestBed.createComponent(TestComponent);
+
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    const checkedValues = Array.from(getRadios(fixture))
+      .filter((input) => input.checked)
+      .map((input) => input.value);
+
+    expect(checkedValues).toEqual(['a1', 'b1']);
+  });
 });
