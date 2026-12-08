@@ -102,8 +102,9 @@ agent memories or earlier conversation.
      order. Open the code it works around, even in another library, and
      record whether a different hook, event, or contract removes it.
    - **Each new public member**: a selector, class, input, output, type, or
-     harness method. Search for how sibling components and harnesses name and
-     shape the same concept, and record that precedent or that there is none.
+     method (on a component, service, or harness). Search for how sibling
+     components, services, and harnesses name and shape the same concept, and
+     record that precedent or that there is none.
 
    Record all three lists in the report's Design pass section. Apply the
    Simplicity, Duplication, and Naming criteria in AGENTS.md to what you find,
