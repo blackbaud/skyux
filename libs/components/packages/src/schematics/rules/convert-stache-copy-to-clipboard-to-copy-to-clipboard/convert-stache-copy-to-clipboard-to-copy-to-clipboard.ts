@@ -328,19 +328,27 @@ function warnAboutBlockingFiles(
   context: SchematicContext,
 ): boolean {
   // Inline templates are edited as raw source, so an escaped quote would end an
-  // attribute value early.
-  const escapedTemplateFiles = templateFiles.filter((filePath) => {
+  // attribute value early. An element outside a plain string template, such as
+  // in a constant or a parenthesized string, can't be found at all.
+  const unreadableTemplateFiles = templateFiles.filter((filePath) => {
     if (filePath.endsWith('.html')) {
       return false;
     }
 
     const source = parseSourceFile(tree, filePath);
+    const templates = getInlineTemplates(source).map(({ start, end }) =>
+      source.text.slice(start, end),
+    );
+    const countTags = (text: string): number =>
+      text.split(`<${TAG}`).length - 1;
 
-    return getInlineTemplates(source).some(({ start, end }) => {
-      const template = source.text.slice(start, end);
-
-      return template.includes('\\') && template.includes(`<${TAG}`);
-    });
+    return (
+      templates.some(
+        (template) => template.includes('\\') && countTags(template) > 0,
+      ) ||
+      templates.reduce((total, template) => total + countTags(template), 0) <
+        countTags(source.text)
+    );
   });
   const serviceFiles = filesToConvert.filter((filePath) =>
     isImportedFromPackage(
@@ -378,15 +386,17 @@ function warnAboutBlockingFiles(
     );
   }
 
-  for (const filePath of escapedTemplateFiles) {
+  for (const filePath of unreadableTemplateFiles) {
     logOnce(
       context,
       'warn',
-      `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert, so no files were changed. Remove the escape sequences from the template, or convert its "<${TAG}>" elements manually, then run this schematic again.`,
+      `"${filePath}" has a "<${TAG}>" element that isn't in a plain string template, or is in one with an escape sequence, which this schematic can't convert, so no files were changed. Move the element into a string literal "template" without escape sequences, or convert it manually, then run this schematic again.`,
     );
   }
 
-  return [...serviceFiles, ...skyuxFiles, ...escapedTemplateFiles].length > 0;
+  return (
+    [...serviceFiles, ...skyuxFiles, ...unreadableTemplateFiles].length > 0
+  );
 }
 
 /**

@@ -459,28 +459,49 @@ describe('Convert Stache copy to clipboard to copy to clipboard', () => {
       );
     });
 
-    it('should warn about an inline template with an escape sequence and change nothing', async () => {
-      const component = [
-        `import { Component } from '@angular/core';`,
-        `import { SkyClipboardModule } from '${STACHE_PACKAGE}';`,
-        '',
-        '@Component({',
-        `  selector: 'app-foo',`,
-        '  imports: [SkyClipboardModule],',
-        String.raw`  template: "<sky-copy-to-clipboard ariaLabel=\"Copy event link\" [copyTarget]=\"link\" />",`,
-        '})',
-        'export class FooComponent {}',
-      ].join('\n');
-      const result = await convert(
-        await setup({ 'src/app/foo.component.ts': component }),
-      );
+    // Each case uses its own file, because `logOnce` logs a message only once.
+    it.each([
+      [
+        'with an escape sequence',
+        'escaped',
+        String.raw`template: "<sky-copy-to-clipboard ariaLabel=\"Copy event link\" [copyTarget]=\"link\" />",`,
+      ],
+      [
+        'in parentheses',
+        'parenthesized',
+        `template: ('<sky-copy-to-clipboard [copyTarget]="link" />'),`,
+      ],
+      [
+        'in a constant',
+        'constant',
+        `template: TEMPLATE,`,
+        `const TEMPLATE = '<sky-copy-to-clipboard [copyTarget]="link" />';`,
+      ],
+    ])(
+      'should warn about an inline template %s and change nothing',
+      async (_description, name, templateProperty, declaration = '') => {
+        const filePath = `src/app/${name}.component.ts`;
+        const component = [
+          `import { Component } from '@angular/core';`,
+          `import { SkyClipboardModule } from '${STACHE_PACKAGE}';`,
+          '',
+          declaration,
+          '@Component({',
+          `  selector: 'app-${name}',`,
+          '  imports: [SkyClipboardModule],',
+          `  ${templateProperty}`,
+          '})',
+          'export class FooComponent {}',
+        ].join('\n');
+        const result = await convert(await setup({ [filePath]: component }));
 
-      expect(result.readText('src/app/foo.component.ts')).toEqual(component);
-      expect(getDependencies(result)[STACHE_PACKAGE]).toBeDefined();
-      expect(warnings).toEqual([
-        `"/src/app/foo.component.ts" has an inline template with an escape sequence, which this schematic can't convert, so no files were changed. Remove the escape sequences from the template, or convert its "<sky-copy-to-clipboard>" elements manually, then run this schematic again.`,
-      ]);
-    });
+        expect(result.readText(filePath)).toEqual(component);
+        expect(getDependencies(result)[STACHE_PACKAGE]).toBeDefined();
+        expect(warnings).toEqual([
+          `"/${filePath}" has a "<sky-copy-to-clipboard>" element that isn't in a plain string template, or is in one with an escape sequence, which this schematic can't convert, so no files were changed. Move the element into a string literal "template" without escape sequences, or convert it manually, then run this schematic again.`,
+        ]);
+      },
+    );
 
     it('should add the TODO on its own line in a backtick inline template', async () => {
       const result = await convert(
