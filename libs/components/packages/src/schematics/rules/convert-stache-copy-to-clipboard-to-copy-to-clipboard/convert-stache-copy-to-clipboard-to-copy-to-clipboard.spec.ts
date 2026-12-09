@@ -459,27 +459,26 @@ describe('Convert Stache copy to clipboard to copy to clipboard', () => {
       );
     });
 
-    it('should warn about an inline template with an escape sequence and leave it alone', async () => {
-      const template = String.raw`template: "<sky-copy-to-clipboard ariaLabel=\"Copy event link\" [copyTarget]=\"link\" />",`;
+    it('should warn about an inline template with an escape sequence and change nothing', async () => {
+      const component = [
+        `import { Component } from '@angular/core';`,
+        `import { SkyClipboardModule } from '${STACHE_PACKAGE}';`,
+        '',
+        '@Component({',
+        `  selector: 'app-foo',`,
+        '  imports: [SkyClipboardModule],',
+        String.raw`  template: "<sky-copy-to-clipboard ariaLabel=\"Copy event link\" [copyTarget]=\"link\" />",`,
+        '})',
+        'export class FooComponent {}',
+      ].join('\n');
       const result = await convert(
-        await setup({
-          'src/app/foo.component.ts': [
-            `import { Component } from '@angular/core';`,
-            `import { SkyClipboardModule } from '${STACHE_PACKAGE}';`,
-            '',
-            '@Component({',
-            `  selector: 'app-foo',`,
-            '  imports: [SkyClipboardModule],',
-            `  ${template}`,
-            '})',
-            'export class FooComponent {}',
-          ].join('\n'),
-        }),
+        await setup({ 'src/app/foo.component.ts': component }),
       );
 
-      expect(result.readText('src/app/foo.component.ts')).toContain(template);
+      expect(result.readText('src/app/foo.component.ts')).toEqual(component);
+      expect(getDependencies(result)[STACHE_PACKAGE]).toBeDefined();
       expect(warnings).toEqual([
-        `"/src/app/foo.component.ts" has an inline template with an escape sequence, which this schematic can't convert. Update its "<sky-copy-to-clipboard>" elements for "SkyCopyToClipboard" manually.`,
+        `"/src/app/foo.component.ts" has an inline template with an escape sequence, which this schematic can't convert, so no files were changed. Remove the escape sequences from the template, or convert its "<sky-copy-to-clipboard>" elements manually, then run this schematic again.`,
       ]);
     });
 

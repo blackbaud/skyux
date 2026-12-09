@@ -3,6 +3,7 @@ import { SchematicContext, Tree } from '@angular-devkit/schematics';
 import {
   ensurePeersInstalled,
   getProjectsUsingPackage,
+  isPackageListed,
   isPackageUsed,
   removeUnusedPackageDependency,
   swapPackageDependency,
@@ -307,6 +308,45 @@ describe('dependencies', () => {
           {} as SchematicContext,
         ),
       ).toBeUndefined();
+    });
+  });
+
+  describe('isPackageListed', () => {
+    const PACKAGE = '@blackbaud/old';
+
+    function setupPackages(
+      rootDependencies: Record<string, string>,
+      libraryPeers: Record<string, string>,
+    ): Tree {
+      const tree = setupTree({});
+      tree.create(
+        '/package.json',
+        JSON.stringify({ dependencies: rootDependencies }),
+      );
+      tree.create(
+        '/projects/my-lib/package.json',
+        JSON.stringify({ peerDependencies: libraryPeers }),
+      );
+
+      return tree;
+    }
+
+    it('should find the package in the workspace package.json', () => {
+      const tree = setupPackages({ [PACKAGE]: '1.0.0' }, {});
+
+      expect(isPackageListed(tree, 'projects/my-lib', PACKAGE)).toBe(true);
+    });
+
+    it('should find the package in the library package.json', () => {
+      const tree = setupPackages({}, { [PACKAGE]: '^1.0.0' });
+
+      expect(isPackageListed(tree, 'projects/my-lib', PACKAGE)).toBe(true);
+    });
+
+    it('should return false when no package.json lists the package', () => {
+      const tree = setupPackages({}, {});
+
+      expect(isPackageListed(tree, 'projects/my-lib', PACKAGE)).toBe(false);
     });
   });
 

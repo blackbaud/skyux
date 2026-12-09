@@ -189,6 +189,25 @@ function getLibraryPackageJson(
 const LIBRARY_DEPENDENCY_SECTIONS = ['peerDependencies', 'dependencies'];
 
 /**
+ * True if the workspace `package.json` or the project's own `package.json`
+ * lists `packageName`, for example as a package another package peers on.
+ */
+export function isPackageListed(
+  tree: Tree,
+  projectPath: string,
+  packageName: string,
+): boolean {
+  const packageJson = getLibraryPackageJson(tree, projectPath);
+
+  return (
+    !!getPackageJsonDependency(tree, packageName) ||
+    LIBRARY_DEPENDENCY_SECTIONS.some(
+      (section) => packageJson?.get([section, packageName]) !== undefined,
+    )
+  );
+}
+
+/**
  * Removes `packageName` from the workspace `package.json` when nothing in the
  * workspace imports it any more, and from the project's own `package.json`
  * when nothing in the project does.

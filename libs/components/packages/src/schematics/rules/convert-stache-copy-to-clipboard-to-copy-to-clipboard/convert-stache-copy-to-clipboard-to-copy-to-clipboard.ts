@@ -1,5 +1,4 @@
 // cspell:ignore buttontext buttonclickedtext arialabel arialabelledby buttontype copytarget copytargetdescriptor
-import { join, normalize } from '@angular-devkit/core';
 import {
   Rule,
   SchematicContext,
@@ -8,14 +7,13 @@ import {
   chain,
   noop,
 } from '@angular-devkit/schematics';
-import { getPackageJsonDependency } from '@schematics/angular/utility/dependencies';
 
 import {
   ensurePeersInstalled,
+  isPackageListed,
   removeUnusedPackageDependency,
   swapPackageDependency,
 } from '../../utility/dependencies';
-import { JsonFile } from '../../utility/json-file';
 import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
@@ -28,6 +26,7 @@ import {
 import { findClassImports } from '../../utility/typescript/find-class-imports';
 import { isModuleUsedByFile } from '../../utility/typescript/is-module-used-by-file';
 import {
+  getInlineTemplates,
   isImportedFromPackage,
   parseSourceFile,
 } from '../../utility/typescript/ng-ast';
@@ -307,34 +306,42 @@ function convertTemplates(
     const content = tree.readText(filePath);
     const recorder = tree.beginUpdate(filePath);
 
-    forEachTemplate(tree, filePath, (template, offset) => {
-      // The template is parsed as raw source, so an escaped quote would end
-      // an attribute value early.
-      if (!filePath.endsWith('.html') && template.includes('\\')) {
-        context.logger.warn(
-          `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert. Update its "<${TAG}>" elements for "${SKYUX_CLASS_NAME}" manually.`,
-        );
-        return;
-      }
-
-      convertTemplate(recorder, content, template, offset, filePath, context);
-    });
+    forEachTemplate(tree, filePath, (template, offset) =>
+      convertTemplate(recorder, content, template, offset, filePath, context),
+    );
 
     tree.commitUpdate(recorder);
   }
 }
 
 /**
- * Logs a warning for each file that uses Stache's service or SKY UX's copy to
- * clipboard, either of which keeps the project from being converted, and
- * returns whether there are any.
+ * Logs a warning for each file that keeps the project from being converted:
+ * one that uses Stache's service or SKY UX's copy to clipboard, or one with a
+ * copy to clipboard button in an inline template this schematic can't edit.
+ * Returns whether there are any.
  */
 function warnAboutBlockingFiles(
   tree: Tree,
   projectPath: string,
   filesToConvert: string[],
+  templateFiles: string[],
   context: SchematicContext,
 ): boolean {
+  // Inline templates are edited as raw source, so an escaped quote would end an
+  // attribute value early.
+  const escapedTemplateFiles = templateFiles.filter((filePath) => {
+    if (filePath.endsWith('.html')) {
+      return false;
+    }
+
+    const source = parseSourceFile(tree, filePath);
+
+    return getInlineTemplates(source).some(({ start, end }) => {
+      const template = source.text.slice(start, end);
+
+      return template.includes('\\') && template.includes(`<${TAG}`);
+    });
+  });
   const serviceFiles = filesToConvert.filter((filePath) =>
     isImportedFromPackage(
       parseSourceFile(tree, filePath),
@@ -371,27 +378,15 @@ function warnAboutBlockingFiles(
     );
   }
 
-  return [...serviceFiles, ...skyuxFiles].length > 0;
-}
+  for (const filePath of escapedTemplateFiles) {
+    logOnce(
+      context,
+      'warn',
+      `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert, so no files were changed. Remove the escape sequences from the template, or convert its "<${TAG}>" elements manually, then run this schematic again.`,
+    );
+  }
 
-/**
- * Stache's code block peers on Stache's clipboard package, so the package
- * stays while the workspace or the project's own package.json lists it.
- */
-function isStacheCodeBlockInstalled(tree: Tree, projectPath: string): boolean {
-  const libraryPackageJsonPath = join(normalize(projectPath), 'package.json');
-
-  return (
-    !!getPackageJsonDependency(tree, STACHE_CODE_BLOCK_PACKAGE) ||
-    (tree.exists(libraryPackageJsonPath) &&
-      ['peerDependencies', 'dependencies'].some(
-        (section) =>
-          new JsonFile(tree, libraryPackageJsonPath).get([
-            section,
-            STACHE_CODE_BLOCK_PACKAGE,
-          ]) !== undefined,
-      ))
-  );
+  return [...serviceFiles, ...skyuxFiles, ...escapedTemplateFiles].length > 0;
 }
 
 /**
@@ -437,7 +432,13 @@ export function convertStacheCopyToClipboardToCopyToClipboard(
     if (
       unconvertibleFiles.length > 0 ||
       filesToConvert.length === 0 ||
-      warnAboutBlockingFiles(tree, projectPath, filesToConvert, context)
+      warnAboutBlockingFiles(
+        tree,
+        projectPath,
+        filesToConvert,
+        templateFiles,
+        context,
+      )
     ) {
       return;
     }
@@ -468,7 +469,11 @@ export function convertStacheCopyToClipboardToCopyToClipboard(
       }
     }
 
-    const keepStachePackage = isStacheCodeBlockInstalled(tree, projectPath);
+    const keepStachePackage = isPackageListed(
+      tree,
+      projectPath,
+      STACHE_CODE_BLOCK_PACKAGE,
+    );
 
     // Each `<sky-copy-to-clipboard>` in the project gets its component from
     // somewhere this schematic doesn't convert, so the templates stay as they
