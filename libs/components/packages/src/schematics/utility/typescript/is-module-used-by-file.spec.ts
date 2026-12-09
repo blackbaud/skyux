@@ -108,6 +108,16 @@ describe('is-module-used-by-file', () => {
       ).toBe(false);
     });
 
+    it.each([
+      ['a parenthesized string', `template: ('<p>No element</p>')`],
+      ['a constant', `template: TEMPLATE`],
+    ])(
+      'should count an inline template written as %s as rendering the element',
+      (_description, property) => {
+        expect(isUsed({ [FILE_PATH]: component('Foo', property) })).toBe(true);
+      },
+    );
+
     it('should count a templateUrl that does not exist as rendering the element', () => {
       expect(
         isUsed({

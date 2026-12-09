@@ -189,6 +189,25 @@ function getLibraryPackageJson(
 const LIBRARY_DEPENDENCY_SECTIONS = ['peerDependencies', 'dependencies'];
 
 /**
+ * True if the workspace `package.json` or the project's own `package.json`
+ * lists `packageName`, for example as a package another package peers on.
+ */
+export function isPackageListed(
+  tree: Tree,
+  projectPath: string,
+  packageName: string,
+): boolean {
+  const packageJson = getLibraryPackageJson(tree, projectPath);
+
+  return (
+    !!getPackageJsonDependency(tree, packageName) ||
+    LIBRARY_DEPENDENCY_SECTIONS.some(
+      (section) => packageJson?.get([section, packageName]) !== undefined,
+    )
+  );
+}
+
+/**
  * Removes `packageName` from the workspace `package.json` when nothing in the
  * workspace imports it any more, and from the project's own `package.json`
  * when nothing in the project does.
@@ -226,13 +245,16 @@ export async function removeUnusedPackageDependency(
  * After a project's code moves from `oldPackage` to the SKY UX `newPackage`,
  * adds `newPackage` to the workspace and to each section of the project's own
  * `package.json` that lists `oldPackage` (so a peer dependency stays a peer
- * dependency), then removes `oldPackage` where it's no longer used.
+ * dependency), then removes `oldPackage` where it's no longer used, unless
+ * `keepOldPackage` is set because something outside the code, such as another
+ * installed package's peer dependency, still needs it.
  */
 export async function swapPackageDependency(
   tree: Tree,
   projectPath: string,
   oldPackage: string,
   newPackage: string,
+  keepOldPackage = false,
 ): Promise<Rule | void> {
   const packageJson = getLibraryPackageJson(tree, projectPath);
 
@@ -248,7 +270,9 @@ export async function swapPackageDependency(
     }
   }
 
-  await removeUnusedPackageDependency(tree, projectPath, oldPackage);
+  if (!keepOldPackage) {
+    await removeUnusedPackageDependency(tree, projectPath, oldPackage);
+  }
 
   // `addDependency` only checks `dependencies`, so it would add a second
   // entry for a package already listed under `devDependencies`.
