@@ -459,6 +459,30 @@ describe('Convert Stache copy to clipboard to copy to clipboard', () => {
       );
     });
 
+    it('should warn about an inline template with an escape sequence and leave it alone', async () => {
+      const template = String.raw`template: "<sky-copy-to-clipboard ariaLabel=\"Copy event link\" [copyTarget]=\"link\" />",`;
+      const result = await convert(
+        await setup({
+          'src/app/foo.component.ts': [
+            `import { Component } from '@angular/core';`,
+            `import { SkyClipboardModule } from '${STACHE_PACKAGE}';`,
+            '',
+            '@Component({',
+            `  selector: 'app-foo',`,
+            '  imports: [SkyClipboardModule],',
+            `  ${template}`,
+            '})',
+            'export class FooComponent {}',
+          ].join('\n'),
+        }),
+      );
+
+      expect(result.readText('src/app/foo.component.ts')).toContain(template);
+      expect(warnings).toEqual([
+        `"/src/app/foo.component.ts" has an inline template with an escape sequence, which this schematic can't convert. Update its "<sky-copy-to-clipboard>" elements for "SkyCopyToClipboard" manually.`,
+      ]);
+    });
+
     it('should add the TODO on its own line in a backtick inline template', async () => {
       const result = await convert(
         await setup({

@@ -307,9 +307,18 @@ function convertTemplates(
     const content = tree.readText(filePath);
     const recorder = tree.beginUpdate(filePath);
 
-    forEachTemplate(tree, filePath, (template, offset) =>
-      convertTemplate(recorder, content, template, offset, filePath, context),
-    );
+    forEachTemplate(tree, filePath, (template, offset) => {
+      // The template is parsed as raw source, so an escaped quote would end
+      // an attribute value early.
+      if (!filePath.endsWith('.html') && template.includes('\\')) {
+        context.logger.warn(
+          `"${filePath}" has an inline template with an escape sequence, which this schematic can't convert. Update its "<${TAG}>" elements for "${SKYUX_CLASS_NAME}" manually.`,
+        );
+        return;
+      }
+
+      convertTemplate(recorder, content, template, offset, filePath, context);
+    });
 
     tree.commitUpdate(recorder);
   }
