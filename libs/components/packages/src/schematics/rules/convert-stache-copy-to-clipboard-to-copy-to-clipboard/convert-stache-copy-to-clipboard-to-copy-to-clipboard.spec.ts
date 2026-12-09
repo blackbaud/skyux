@@ -612,18 +612,22 @@ describe('Convert Stache copy to clipboard to copy to clipboard', () => {
   });
 
   it('should not change a project without Stache copy to clipboard usage', async () => {
-    const tree = await setup(
-      {
-        'src/app/foo.component.html': '<sky-copy-to-clipboard />',
-      },
-      {},
-    );
+    const component = stripIndents`
+      import { Component } from '@angular/core';
+      import { SkyCopyToClipboard } from '@skyux/forms';
+
+      @Component({
+        selector: 'app-foo',
+        imports: [SkyCopyToClipboard],
+        template: '<sky-copy-to-clipboard [copyTarget]="link" />',
+      })
+      export class FooComponent {}
+    `;
+    const tree = await setup({ 'src/app/foo.component.ts': component }, {});
 
     const result = await convert(tree);
 
-    expect(result.readText('src/app/foo.component.html')).toEqual(
-      '<sky-copy-to-clipboard />',
-    );
+    expect(result.readText('src/app/foo.component.ts')).toEqual(component);
     expect(getDependencies(result)['@skyux/forms']).toBeUndefined();
     expect(warnings).toEqual([]);
   });

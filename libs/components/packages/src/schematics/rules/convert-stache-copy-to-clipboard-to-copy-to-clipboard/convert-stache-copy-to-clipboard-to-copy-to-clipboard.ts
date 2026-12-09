@@ -117,8 +117,7 @@ function hasCustomText(
 /**
  * Sets `copyTargetDescriptor`, which `SkyCopyToClipboard` requires, from
  * Stache's `ariaLabel` or `buttonText` when one reads "Copy {descriptor}".
- * Otherwise it sets a placeholder with a TODO above the element. Returns
- * whether the descriptor came from `ariaLabel`.
+ * Otherwise it sets a placeholder with a TODO above the element.
  */
 function addCopyTargetDescriptor(
   recorder: UpdateRecorder,
@@ -128,14 +127,13 @@ function addCopyTargetDescriptor(
   where: string,
   quote: string,
   context: SchematicContext,
-): boolean {
+): void {
   if (hasInput(element, 'copyTargetDescriptor')) {
-    return false;
+    return;
   }
 
-  const ariaLabelDescriptor = getDescriptor(element, 'ariaLabel');
   const descriptor =
-    ariaLabelDescriptor ??
+    getDescriptor(element, 'ariaLabel') ??
     getDescriptor(element, 'buttonText') ??
     PLACEHOLDER_DESCRIPTOR;
   const attribute = `copyTargetDescriptor=${quote}${descriptor}${quote}`;
@@ -157,8 +155,6 @@ function addCopyTargetDescriptor(
     );
     context.logger.warn(`${where}: ${todo}`);
   }
-
-  return ariaLabelDescriptor !== undefined;
 }
 
 function renameButtonType(
@@ -197,7 +193,6 @@ function removeStacheInputs(
   offset: number,
   element: ElementWithLocation,
   where: string,
-  ariaLabelConverted: boolean,
 ): string[] {
   const warnings: string[] = [];
 
@@ -213,9 +208,10 @@ function removeStacheInputs(
     );
   }
 
+  // An `ariaLabel` that reads "Copy {descriptor}" loses nothing.
   if (
-    !ariaLabelConverted &&
-    hasCustomText(element, 'ariaLabel', ['', 'copy to clipboard'])
+    hasCustomText(element, 'ariaLabel', ['', 'copy to clipboard']) &&
+    getDescriptor(element, 'ariaLabel') === undefined
   ) {
     warnings.push(
       `${where} sets "ariaLabel", which was removed. "${SKYUX_CLASS_NAME}" labels its button "Copy {copyTargetDescriptor} to clipboard", so describe the copied content in "copyTargetDescriptor" instead.`,
@@ -277,7 +273,7 @@ function convertTemplate(
 
     renameButtonType(recorder, offset, element);
 
-    const ariaLabelConverted = addCopyTargetDescriptor(
+    addCopyTargetDescriptor(
       recorder,
       content,
       offset,
@@ -293,7 +289,6 @@ function convertTemplate(
       offset,
       element,
       where,
-      ariaLabelConverted,
     )) {
       context.logger.warn(warning);
     }
