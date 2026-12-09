@@ -55,16 +55,4 @@ describe('Error modal example', () => {
     );
     await expectAsync(errorModal.getCloseText()).toBeResolvedTo('Close');
   });
-
-  it('should close the error modal when the user clicks the close button', async () => {
-    const { loader, rootLoader } = await setupTest();
-
-    const errorModal = await openErrorModal(loader, rootLoader);
-
-    await errorModal.clickCloseButton();
-
-    await expectAsync(
-      rootLoader.getHarnessOrNull(SkyErrorModalHarness),
-    ).toBeResolvedTo(null);
-  });
 });

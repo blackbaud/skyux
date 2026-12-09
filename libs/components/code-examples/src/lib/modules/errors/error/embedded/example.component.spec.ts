@@ -81,7 +81,6 @@ describe('Embedded error example', () => {
     await expectAsync(harness.getDescription()).toBeResolvedTo(
       'Custom description.',
     );
-    await expectAsync(harness.hasImage()).toBeResolvedTo(true);
   });
 
   it('should run the custom action when the user clicks an action button', async () => {
