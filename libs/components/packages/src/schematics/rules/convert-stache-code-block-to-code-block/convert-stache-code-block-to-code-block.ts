@@ -20,6 +20,7 @@ import {
 import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
+  addTodoComment,
   forEachTemplate,
   getElementsByTagName,
   parseTemplate,
@@ -197,27 +198,6 @@ function convertBooleanInputs(
 }
 
 /**
- * Inserts a TODO comment above the element, on its own line unless the
- * template is in a single- or double-quoted string, which can't span lines.
- */
-function addTodo(
-  recorder: UpdateRecorder,
-  content: string,
-  offset: number,
-  element: ElementWithLocation,
-  message: string,
-): void {
-  const start = offset + element.sourceCodeLocation.startOffset;
-  const lineStart = content.lastIndexOf('\n', start - 1) + 1;
-  const leadingText = content.slice(lineStart, start);
-  const indent = /^\s*$/.test(leadingText) ? leadingText : '';
-  const isQuoted = content[offset - 1] === "'" || content[offset - 1] === '"';
-  const separator = isQuoted ? ' ' : getEOL(content) + indent;
-
-  recorder.insertLeft(start, `<!-- ${TODO_PREFIX} ${message} -->${separator}`);
-}
-
-/**
  * Renames Stache's `fileName` to `labelText`, which `SkyCodeBlock` requires.
  * A code block without a file name gets a placeholder label and a TODO to
  * replace it.
@@ -258,12 +238,12 @@ function convertFileName(
     );
   }
 
-  addTodo(
+  addTodoComment(
     recorder,
     content,
     offset,
     element,
-    `Replace ${placeholder} with a label that describes the code, such as its file name.`,
+    `${TODO_PREFIX} Replace ${placeholder} with a label that describes the code, such as its file name.`,
   );
 }
 

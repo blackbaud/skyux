@@ -267,6 +267,30 @@ describe('dependencies', () => {
 
       expect(tree.readText(LIBRARY_PACKAGE_JSON)).toEqual(packageJson);
     });
+
+    it('should keep the unused old package when asked to', async () => {
+      const tree = setupLibrary({
+        peerDependencies: { [OLD_PACKAGE]: '^1.0.0' },
+      });
+
+      await swapPackageDependency(
+        tree,
+        'projects/my-lib',
+        OLD_PACKAGE,
+        NEW_PACKAGE,
+        true,
+      );
+
+      expect(JSON.parse(tree.readText('/package.json')).dependencies).toEqual({
+        [OLD_PACKAGE]: '1.0.0',
+      });
+      expect(
+        JSON.parse(tree.readText(LIBRARY_PACKAGE_JSON)).peerDependencies,
+      ).toEqual({
+        [OLD_PACKAGE]: '^1.0.0',
+        [NEW_PACKAGE]: '0.0.0-PLACEHOLDER',
+      });
+    });
   });
 
   describe('ensurePeersInstalled', () => {
