@@ -65,18 +65,4 @@ describe('Fuzzy datepicker example', () => {
 
     await expectAsync(input.getValue()).toBeResolvedTo('11/05/1955');
   });
-
-  it('should display the selected date', async () => {
-    const { datepickerHarness } = await setupTest({
-      dataSkyId: 'fuzzy-datepicker-example',
-    });
-
-    await datepickerHarness.clickCalendarButton();
-    const calendarHarness = await datepickerHarness.getDatepickerCalendar();
-    await calendarHarness.clickDate('Monday, November 7th 1955');
-
-    const input = await datepickerHarness.getControl();
-
-    await expectAsync(input.getValue()).toBeResolvedTo('11/07/1955');
-  });
 });

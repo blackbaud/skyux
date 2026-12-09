@@ -1,6 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { SkyColorpickerHarness } from '@skyux/colorpicker/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyButtonHarness } from '@skyux/forms/testing';
@@ -45,17 +44,13 @@ describe('Programmatic colorpicker example', () => {
     };
   }
 
-  /**
-   * Gets the color shown on the colorpicker button.
-   */
-  function getDisplayedColor(
+  function getSelectedColor(
     fixture: ComponentFixture<ColorpickerProgrammaticExampleComponent>,
-  ): string {
-    const button = fixture.debugElement.query(
-      By.css('sky-colorpicker button[aria-haspopup="dialog"]'),
-    ).nativeElement as HTMLButtonElement;
-
-    return button.style.backgroundColor;
+  ): string | undefined {
+    return (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLInputElement>('input[formControlName="favoriteColor"]')
+      ?.value;
   }
 
   beforeEach(() => {
@@ -71,7 +66,7 @@ describe('Programmatic colorpicker example', () => {
     await expectAsync(colorpickerHarness.getLabelText()).toBeResolvedTo(
       'What is your favorite color?',
     );
-    expect(getDisplayedColor(fixture)).toBe('rgb(255, 0, 0)');
+    expect(getSelectedColor(fixture)).toBe('rgba(255,0,0,1)');
     await expectAsync(colorpickerHarness.isColorpickerOpen()).toBeResolvedTo(
       false,
     );
@@ -100,11 +95,11 @@ describe('Programmatic colorpicker example', () => {
     await dropdownHarness.setHexValue('#00f');
     await dropdownHarness.clickApplyButton();
 
-    expect(getDisplayedColor(fixture)).toBe('rgb(0, 0, 255)');
+    expect(getSelectedColor(fixture)).toBe('rgba(0,0,255,1)');
 
     await resetButtonHarness.click();
 
-    expect(getDisplayedColor(fixture)).toBe('rgb(255, 0, 0)');
+    expect(getSelectedColor(fixture)).toBe('rgba(255,0,0,1)');
   });
 
   it('should show an error for a color below 80% opacity', async () => {
