@@ -138,6 +138,9 @@ describe('Copy to clipboard', () => {
 
     expect(getButton()).toHaveCssClass('sky-btn-icon-borderless');
     expect(getButton().textContent?.trim()).toBe('');
+    expect(
+      getButton().querySelector('svg')?.getAttribute('data-sky-icon'),
+    ).toBe('clipboard-multiple');
   });
 
   describe('default button style', () => {
