@@ -53,9 +53,12 @@ tooling.
 
 ## Procedure
 
-Work top to bottom. Look up conventions in the most recently added equivalent
-component (e.g. `SkyCode`, `SkyInputBoxButton`) rather than an older sibling,
-which likely uses the legacy pattern described above.
+The goal is every item in the Definition of Done below. Look up conventions in
+the most recently added equivalent component (e.g. `SkyCode`,
+`SkyInputBoxButton`) rather than an older sibling, which likely uses the legacy
+pattern described above.
+
+Start with the component itself, because everything else depends on it:
 
 1. **Confirm placement.** Identify the target `<library>` (directory name,
    not package name) and the `<module>` folder. Inspect a sibling component
@@ -70,36 +73,38 @@ which likely uses the legacy pattern described above.
    `libs/components/<library>/src/index.ts`, using the `sky`/`Sky` prefix.
    Export a new component by its own name (not an obscured
    `as λN` alias).
-4. **Write the component spec.** Add `<name>.spec.ts`. Most
-   `libs/components/*` projects enforce 100% coverage and run on
-   **Karma + Jasmine** (SKY UX styles are loaded, so computed styles are
-   assertable).
-5. **Add a test harness.** Create the harness, filters, and harness spec
-   under `libs/components/<library>/testing/src/modules/<module>/` per
-   [component-harnesses.instructions.md](../../../.github/instructions/component-harnesses.instructions.md).
-   Export the harness and filters from `testing/src/public-api.ts`.
-6. **Add visual tests.** Create a Storybook story for the component in the
-   library's e2e app per the
-   [add-component-visual-tests](../add-component-visual-tests/SKILL.md) skill.
-7. **Add a code example + tests.** Create an example under
-   `libs/components/code-examples/src/lib/modules/<library>/<component>/<example-name>/`
-   and its `example.spec.ts` per the
-   [add-skyux-code-example](../add-skyux-code-example/SKILL.md) skill.
-8. **Update documentation.** Add the new doc IDs to the library's
-   `documentation.json` (`development`, `testing`, and `codeExamples`
-   sections) so the manifest picks them up.
-9. **Verify.** Run the affected tests, lint, and format before committing:
-   ```bash
-   npx nx test <library> --configuration=ci
-   npx nx test <library>-testing --configuration=ci
-   npx nx test code-examples --configuration=ci
-   npx nx build <library>-storybook
-   npm run lint:affected
-   nx format --files=<changed-file-paths>
-   ```
-10. **Commit.** Use a Conventional Commit with the matching
-    `components/<library>` scope per
-    [commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
+
+The remaining deliverables don't depend on each other. Build them in any order,
+using these sources for their conventions:
+
+- **Component spec** (`<name>.spec.ts`): most `libs/components/*` projects
+  enforce 100% coverage and run on **Karma + Jasmine**, with SKY UX styles
+  loaded, so computed styles are assertable.
+- **Test harness, filters, and harness spec** under
+  `libs/components/<library>/testing/src/modules/<module>/`:
+  [component-harnesses.instructions.md](../../../.github/instructions/component-harnesses.instructions.md).
+- **Visual-test story** in the library's e2e app: the
+  [add-component-visual-tests](../add-component-visual-tests/SKILL.md) skill.
+- **Code example and its spec** under
+  `libs/components/code-examples/src/lib/modules/<library>/<component>/<example-name>/`:
+  the [add-skyux-code-example](../add-skyux-code-example/SKILL.md) skill.
+- **`documentation.json` entries** (`development`, `testing`, and
+  `codeExamples`), so the manifest picks up the new doc IDs.
+
+Then verify the whole change:
+
+```bash
+npx nx test <library> --configuration=ci
+npx nx test <library>-testing --configuration=ci
+npx nx test code-examples --configuration=ci
+npx nx build <library>-storybook
+npm run lint:affected
+nx format --files=<changed-file-paths>
+```
+
+Finally, commit with a Conventional Commit using the matching
+`components/<library>` scope per
+[commit-message.instructions.md](../../../.github/instructions/commit-message.instructions.md).
 
 ## Definition of Done
 
