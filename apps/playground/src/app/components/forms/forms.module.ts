@@ -15,7 +15,7 @@ const routes: Routes = [
       import('./copy-to-clipboard/copy-to-clipboard-playground'),
     data: {
       name: 'Copy to clipboard',
-      icon: 'copy',
+      icon: 'clipboard-multiple',
       library: 'forms',
     },
   },

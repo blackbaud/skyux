@@ -160,7 +160,7 @@ describe('Copy to clipboard', () => {
       clickButton();
 
       expect(getButton().textContent?.trim()).toBe('Copy');
-      expect(getPopoverText()).toEqual(['Copied to clipboard']);
+      expect(getPopoverText()).toEqual(['Copied to clipboard.']);
 
       flush();
     }));
@@ -225,9 +225,9 @@ describe('Copy to clipboard', () => {
     expect(writeTextSpy).toHaveBeenCalledOnceWith(
       'https://www.example.com/events/annual-gala',
     );
-    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
+    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard.');
     expect(getPopover()).toHaveCssClass('sky-popover-info');
-    expect(getPopoverText()).toEqual(['Copied to clipboard']);
+    expect(getPopoverText()).toEqual(['Copied to clipboard.']);
     expect(getButtonHost().getAttribute('aria-expanded')).toBe('true');
   }));
 
@@ -299,12 +299,12 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
 
     expect(announceSpy).toHaveBeenCalledOnceWith(
-      'Copy to clipboard failed. Try copying the text manually.',
+      'Copy to clipboard failed. Copy the text manually instead.',
     );
     expect(getPopover()).toHaveCssClass('sky-popover-danger');
     expect(getPopoverText()).toEqual([
       'Copy to clipboard failed.',
-      'Try copying the text manually.',
+      'Copy the text manually instead.',
     ]);
 
     getButton().dispatchEvent(
@@ -338,7 +338,7 @@ describe('Copy to clipboard', () => {
     expect(getPopover()).toHaveCssClass('sky-popover-danger');
     expect(getPopoverText()).toEqual([
       'Copy to clipboard failed.',
-      'Try copying the text manually.',
+      'Copy the text manually instead.',
     ]);
 
     flush();
@@ -356,8 +356,8 @@ describe('Copy to clipboard', () => {
     detectChangesFakeAsync();
 
     expect(writeTextSpy).toHaveBeenCalledTimes(1);
-    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard');
-    expect(getPopoverText()).toEqual(['Copied to clipboard']);
+    expect(announceSpy).toHaveBeenCalledOnceWith('Copied to clipboard.');
+    expect(getPopoverText()).toEqual(['Copied to clipboard.']);
 
     flush();
   }));
@@ -406,7 +406,7 @@ describe('Copy to clipboard', () => {
 
       expect(getPopoverText()).toEqual([
         'Copy to clipboard failed.',
-        'Try copying the text manually.',
+        'Copy the text manually instead.',
       ]);
       await expectAsync(document.body).toBeAccessible({
         rules: { region: { enabled: false } },
