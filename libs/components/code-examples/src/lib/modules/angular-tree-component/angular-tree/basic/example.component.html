@@ -7,6 +7,7 @@
       let-templates="templates"
     >
       <sky-angular-tree-node
+        [attr.data-sky-id]="'node-' + node.data.name"
         [helpPopoverContent]="node.data.helpPopoverContent"
         [helpPopoverTitle]="node.data.helpPopoverTitle"
         [index]="index"
