@@ -1,7 +1,11 @@
 # Changelog
 
 
-## [15.18.1](https://github.com/blackbaud/skyux/compare/15.18.0...15.18.1) (2026-12-09)
+## [15.19.0](https://github.com/blackbaud/skyux/compare/15.18.0...15.19.0) (2026-12-09)
+
+### Features
+
+* **components/packages:** add schematic to convert Stache copy to clipboard to SKY UX copy to clipboard ([#5057](https://github.com/blackbaud/skyux/issues/5057)) ([0661963](https://github.com/blackbaud/skyux/commit/0661963e8c6fa12722adee50e57dc63200dcdbca))
 
 ### Bug Fixes
 
