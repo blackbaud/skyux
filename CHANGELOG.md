@@ -1,6 +1,18 @@
 # Changelog
 
 
+## [15.18.0](https://github.com/blackbaud/skyux/compare/15.17.0...15.18.0) (2026-12-08)
+
+### Features
+
+* require a label on code block and always show its header ([#5053](https://github.com/blackbaud/skyux/issues/5053)) ([e86ff1d](https://github.com/blackbaud/skyux/commit/e86ff1dcb1bb926fabaa021d2ccb674442f53416))
+
+### Bug Fixes
+
+* **components/forms:** check the selected radio in each radio group on first render ([#5055](https://github.com/blackbaud/skyux/issues/5055)) ([d0c7745](https://github.com/blackbaud/skyux/commit/d0c7745acd0824704a45297de9ce5901db153fcb))
+* **components/modals:** restore host sibling aria-hidden after stacked modals close ([#5054](https://github.com/blackbaud/skyux/issues/5054)) ([1ab1979](https://github.com/blackbaud/skyux/commit/1ab1979730b90ed94d710005e1846e25407d79f8))
+* **sdk/e2e-schematics:** retry the E2E Visual Review while step conclusions are unrecorded ([#5052](https://github.com/blackbaud/skyux/issues/5052)) ([a5c2499](https://github.com/blackbaud/skyux/commit/a5c24990f1a8bebdd2bed5e54029dfaef6b1db76))
+
 ## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-08)
 
 ### Features
