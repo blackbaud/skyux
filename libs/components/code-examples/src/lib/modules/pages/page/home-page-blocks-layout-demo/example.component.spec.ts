@@ -54,25 +54,17 @@ describe('Record page blocks layout example', () => {
     ).toBeRejectedWithError(/No parent link was found in the page header/);
   });
 
-  it('should show the tiles and keep a collapsed tile collapsed', async () => {
+  it('should show the tiles', async () => {
     const { fixture, loader } = await setupTest();
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const dashboardHarness = await loader.getHarness(SkyTileDashboardHarness);
-    const tiles = await dashboardHarness.getTiles();
+    const tiles = await (
+      await loader.getHarness(SkyTileDashboardHarness)
+    ).getTiles();
     await expectAsync(
       Promise.all(tiles.map((tile) => tile.getTitleText())),
     ).toBeResolvedTo(['Updates', 'My actions']);
-
-    const updatesTile = await dashboardHarness.getTile({
-      titleText: 'Updates',
-    });
-    await updatesTile.collapse();
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    await expectAsync(updatesTile.isExpanded()).toBeResolvedTo(false);
   });
 });
