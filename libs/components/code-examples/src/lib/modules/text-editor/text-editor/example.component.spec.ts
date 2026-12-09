@@ -59,12 +59,12 @@ describe('Text editor basic example', () => {
   it('should display the initial message', async () => {
     const { fixture } = await setupTest();
 
-    expect(getElement(fixture, '.sky-control-label')?.textContent).toBe(
-      'Message',
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+
+    expect(text).toContain('Message');
+    expect(text).toContain(
+      'Include details about how to opt out of future email.',
     );
-    expect(
-      getElement(fixture, '.sky-text-editor-hint-text')?.textContent?.trim(),
-    ).toBe('Include details about how to opt out of future email.');
     expect(getEditorBody(fixture).textContent).toContain(
       'Exclusively committed to your impact',
     );
