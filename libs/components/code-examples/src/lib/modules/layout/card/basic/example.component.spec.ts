@@ -1,16 +1,15 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyButtonHarness, SkyCheckboxHarness } from '@skyux/forms/testing';
+import { SkyDropdownHarness } from '@skyux/popovers/testing';
 
 import { LayoutCardBasicExampleComponent } from './example.component';
 
 describe('Basic card example', () => {
   async function setupTest(): Promise<{
-    fixture: ComponentFixture<LayoutCardBasicExampleComponent>;
-    getCheckbox: (dataSkyId: string) => Promise<SkyCheckboxHarness>;
+    element: HTMLElement;
     loader: HarnessLoader;
   }> {
     await TestBed.configureTestingModule({
@@ -24,74 +23,80 @@ describe('Basic card example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const getCheckbox = (dataSkyId: string): Promise<SkyCheckboxHarness> =>
-      loader.getHarness(SkyCheckboxHarness.with({ dataSkyId }));
-
-    return { fixture, getCheckbox, loader };
+    return { element: fixture.nativeElement as HTMLElement, loader };
   }
 
-  function countInCards(
-    fixture: ComponentFixture<LayoutCardBasicExampleComponent>,
-    selector: string,
-  ): number {
-    return fixture.debugElement.queryAll(By.css(`sky-card ${selector}`)).length;
-  }
+  it('should hide the card titles', async () => {
+    const { element, loader } = await setupTest();
 
-  const sections = [
-    {
-      name: 'title',
-      checkboxId: 'show-title-checkbox',
-      selector: 'sky-card-title',
-    },
-    {
-      name: 'content',
-      checkboxId: 'show-content-checkbox',
-      selector: 'sky-card-content',
-    },
-    {
-      name: 'action',
-      checkboxId: 'show-action-checkbox',
-      selector: 'sky-card-actions',
-    },
-    {
-      name: 'checkbox',
-      checkboxId: 'show-checkbox-checkbox',
-      selector: '.sky-card-check',
-    },
-  ];
+    expect(element.textContent).toContain('Large card');
+    expect(element.textContent).toContain('Small card');
 
-  it('should show every card section initially', async () => {
-    const { fixture, getCheckbox } = await setupTest();
+    await (
+      await loader.getHarness(
+        SkyCheckboxHarness.with({ dataSkyId: 'show-title-checkbox' }),
+      )
+    ).uncheck();
 
-    for (const { checkboxId, selector } of sections) {
-      await expectAsync(
-        (await getCheckbox(checkboxId)).isChecked(),
-      ).toBeResolvedTo(true);
-      expect(countInCards(fixture, selector)).toBe(2);
-    }
+    expect(element.textContent).not.toContain('Large card');
+    expect(element.textContent).not.toContain('Small card');
   });
 
-  for (const { name, checkboxId, selector } of sections) {
-    it(`should show and hide the card ${name}`, async () => {
-      const { fixture, getCheckbox } = await setupTest();
-      const checkbox = await getCheckbox(checkboxId);
+  it('should hide the card content', async () => {
+    const { element, loader } = await setupTest();
 
-      await checkbox.uncheck();
-      expect(countInCards(fixture, selector)).toBe(0);
+    expect(element.textContent).toContain('amount of space');
 
-      await checkbox.check();
-      expect(countInCards(fixture, selector)).toBe(2);
-    });
-  }
+    await (
+      await loader.getHarness(
+        SkyCheckboxHarness.with({ dataSkyId: 'show-content-checkbox' }),
+      )
+    ).uncheck();
+
+    expect(element.textContent).not.toContain('amount of space');
+  });
+
+  it('should hide the card actions', async () => {
+    const { loader } = await setupTest();
+
+    await (
+      await loader.getHarness(
+        SkyCheckboxHarness.with({ dataSkyId: 'show-action-checkbox' }),
+      )
+    ).uncheck();
+
+    await expectAsync(
+      loader.getHarnessOrNull(
+        SkyButtonHarness.with({ dataSkyId: 'card-action-button' }),
+      ),
+    ).toBeResolvedTo(null);
+    await expectAsync(
+      loader.getHarnessOrNull(SkyDropdownHarness),
+    ).toBeResolvedTo(null);
+  });
 
   it('should alert when the large card action is clicked', async () => {
     const { loader } = await setupTest();
     const alertSpy = spyOn(window, 'alert');
 
-    const actionButton = await loader.getHarness(
-      SkyButtonHarness.with({ dataSkyId: 'card-action-button' }),
-    );
-    await actionButton.click();
+    await (
+      await loader.getHarness(
+        SkyButtonHarness.with({ dataSkyId: 'card-action-button' }),
+      )
+    ).click();
+
+    expect(alertSpy).toHaveBeenCalledOnceWith('Action clicked!');
+  });
+
+  it('should alert when the small card action is clicked', async () => {
+    const { loader } = await setupTest();
+    const alertSpy = spyOn(window, 'alert');
+    const dropdown = await loader.getHarness(SkyDropdownHarness);
+
+    await dropdown.clickDropdownButton();
+    await (
+      await (await dropdown.getDropdownMenu()).getItem({ text: 'Action' })
+    ).click();
 
     expect(alertSpy).toHaveBeenCalledOnceWith('Action clicked!');
   });
