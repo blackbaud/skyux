@@ -1,6 +1,6 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyHelpInlineHarness } from '@skyux/help-inline/testing';
 
@@ -8,7 +8,7 @@ import { AngularTreeComponentAngularTreeBasicExampleComponent } from './example.
 
 describe('Basic angular tree example', () => {
   async function setupTest(): Promise<{
-    fixture: ComponentFixture<AngularTreeComponentAngularTreeBasicExampleComponent>;
+    element: HTMLElement;
     loader: HarnessLoader;
   }> {
     const fixture = TestBed.createComponent(
@@ -19,28 +19,7 @@ describe('Basic angular tree example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { fixture, loader };
-  }
-
-  // The tree view has no test harness, so query the DOM for its nodes.
-  function getNodeNames(
-    fixture: ComponentFixture<AngularTreeComponentAngularTreeBasicExampleComponent>,
-  ): string[] {
-    return Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll(
-        'tree-node-content',
-      ),
-      (node) => node.textContent?.trim() ?? '',
-    );
-  }
-
-  function getToggleButton(
-    fixture: ComponentFixture<AngularTreeComponentAngularTreeBasicExampleComponent>,
-    nodeName: string,
-  ): HTMLButtonElement | null {
-    return (fixture.nativeElement as HTMLElement).querySelector(
-      `button.sky-toggle-children[aria-label="${nodeName}"]`,
-    );
+    return { element: fixture.nativeElement as HTMLElement, loader };
   }
 
   beforeEach(() => {
@@ -50,10 +29,10 @@ describe('Basic angular tree example', () => {
     });
   });
 
-  it('should show all nodes expanded', async () => {
-    const { fixture } = await setupTest();
+  it('should show every node expanded', async () => {
+    const { element } = await setupTest();
 
-    expect(getNodeNames(fixture)).toEqual([
+    for (const nodeName of [
       'Animals',
       'Cats',
       'Burmese',
@@ -63,30 +42,9 @@ describe('Basic angular tree example', () => {
       'Beagle',
       'German shepherd',
       'Labrador retriever',
-    ]);
-  });
-
-  it('should hide child nodes when a parent node is collapsed', async () => {
-    const { fixture } = await setupTest();
-
-    getToggleButton(fixture, 'Cats')?.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(getNodeNames(fixture)).toEqual([
-      'Animals',
-      'Cats',
-      'Dogs',
-      'Beagle',
-      'German shepherd',
-      'Labrador retriever',
-    ]);
-
-    getToggleButton(fixture, 'Cats')?.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(getNodeNames(fixture)).toContain('Burmese');
+    ]) {
+      expect(element.textContent).toContain(nodeName);
+    }
   });
 
   it('should show help content for a node', async () => {

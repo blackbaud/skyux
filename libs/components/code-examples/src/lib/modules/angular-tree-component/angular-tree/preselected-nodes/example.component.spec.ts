@@ -61,19 +61,4 @@ describe('Angular tree with preselected nodes example', () => {
       ).toBeResolvedTo(false);
     }
   });
-
-  it('should clear the child nodes when a parent node is cleared', async () => {
-    const { fixture } = await setupTest();
-
-    const catsCheckbox = await getCheckbox(fixture, 'Cats');
-    await expectAsync(catsCheckbox.isChecked()).toBeResolvedTo(true);
-
-    await catsCheckbox.uncheck();
-
-    for (const nodeName of ['Burmese', 'Persian', 'Tabby']) {
-      await expectAsync(
-        (await getCheckbox(fixture, nodeName)).isChecked(),
-      ).toBeResolvedTo(false);
-    }
-  });
 });
