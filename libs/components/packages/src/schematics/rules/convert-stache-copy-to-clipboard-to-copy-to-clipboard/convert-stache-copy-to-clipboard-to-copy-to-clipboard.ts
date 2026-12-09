@@ -1,4 +1,5 @@
 // cspell:ignore buttontext buttonclickedtext arialabel arialabelledby buttontype copytarget copytargetdescriptor
+import { join, normalize } from '@angular-devkit/core';
 import {
   Rule,
   SchematicContext,
@@ -14,6 +15,7 @@ import {
   removeUnusedPackageDependency,
   swapPackageDependency,
 } from '../../utility/dependencies';
+import { JsonFile } from '../../utility/json-file';
 import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
@@ -55,9 +57,10 @@ const TODO_PREFIX = 'TODO: copy-to-clipboard-migration:';
 
 // "Copy {descriptor}" or "Copy {descriptor} to clipboard", but not the default
 // "Copy to clipboard". A descriptor with characters that could be markup, an
-// interpolation, a quote or an escape is left for the author.
+// interpolation, a quote, an escape or a line break (which would end a quoted
+// inline template) is left for the author.
 const DESCRIPTOR_PATTERN =
-  /^\s*copy\s+(?!to\s+(?:the\s+)?clipboard\s*$)([^"'`\\<>&{}]+?)(?:\s+to\s+(?:the\s+)?clipboard)?\s*$/i;
+  /^\s*copy\s+(?!to\s+(?:the\s+)?clipboard\s*$)([^"'`\\<>&{}\r\n]+?)(?:\s+to\s+(?:the\s+)?clipboard)?\s*$/i;
 
 // parse5 lowercases attribute names.
 function getAttributeValue(
@@ -363,6 +366,26 @@ function warnAboutBlockingFiles(
 }
 
 /**
+ * Stache's code block peers on Stache's clipboard package, so the package
+ * stays while the workspace or the project's own package.json lists it.
+ */
+function isStacheCodeBlockInstalled(tree: Tree, projectPath: string): boolean {
+  const libraryPackageJsonPath = join(normalize(projectPath), 'package.json');
+
+  return (
+    !!getPackageJsonDependency(tree, STACHE_CODE_BLOCK_PACKAGE) ||
+    (tree.exists(libraryPackageJsonPath) &&
+      ['peerDependencies', 'dependencies'].some(
+        (section) =>
+          new JsonFile(tree, libraryPackageJsonPath).get([
+            section,
+            STACHE_CODE_BLOCK_PACKAGE,
+          ]) !== undefined,
+      ))
+  );
+}
+
+/**
  * Replaces Stache's `SkyClipboardModule` with SKY UX's standalone
  * `SkyCopyToClipboard`, which uses the same `sky-copy-to-clipboard` selector.
  * Each `<sky-copy-to-clipboard>` in the project's templates gets the required
@@ -436,11 +459,7 @@ export function convertStacheCopyToClipboardToCopyToClipboard(
       }
     }
 
-    // Stache's code block needs Stache's clipboard package installed.
-    const keepStachePackage = !!getPackageJsonDependency(
-      tree,
-      STACHE_CODE_BLOCK_PACKAGE,
-    );
+    const keepStachePackage = isStacheCodeBlockInstalled(tree, projectPath);
 
     // Each `<sky-copy-to-clipboard>` in the project gets its component from
     // somewhere this schematic doesn't convert, so the templates stay as they

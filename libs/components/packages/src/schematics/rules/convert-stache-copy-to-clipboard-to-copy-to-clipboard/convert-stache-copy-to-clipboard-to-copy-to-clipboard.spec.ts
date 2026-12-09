@@ -6,7 +6,7 @@ import {
 
 import { EOL } from 'node:os';
 
-import { createTestApp } from '../../testing/scaffold';
+import { createTestApp, createTestLibrary } from '../../testing/scaffold';
 
 const { stripIndent, stripIndents } = tags;
 
@@ -283,6 +283,51 @@ describe('Convert Stache copy to clipboard to copy to clipboard', () => {
       expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     });
 
+    it("should keep the Stache package when the library's own package.json lists Stache code block", async () => {
+      const tree = await createTestLibrary(runner, { projectName: 'my-lib' });
+      const libraryPackageJsonPath = 'projects/my-lib/package.json';
+      const libraryPackageJson = JSON.parse(
+        tree.readText(libraryPackageJsonPath),
+      );
+      Object.assign(libraryPackageJson.peerDependencies, {
+        [STACHE_PACKAGE]: '^14.0.0',
+        [STACHE_CODE_BLOCK_PACKAGE]: '^14.0.0',
+      });
+      tree.overwrite(
+        libraryPackageJsonPath,
+        JSON.stringify(libraryPackageJson, null, 2),
+      );
+      tree.create(
+        'projects/my-lib/src/lib/foo.component.ts',
+        stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyClipboardModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'lib-foo',
+            imports: [SkyClipboardModule],
+            template: '<sky-copy-to-clipboard copyTargetDescriptor="link" [copyTarget]="link" />',
+          })
+          export class FooComponent {}
+        `,
+      );
+
+      const result = await runner.runSchematic(
+        'convert-stache-copy-to-clipboard-to-copy-to-clipboard',
+        { project: 'my-lib' },
+        tree,
+      );
+
+      expect(
+        JSON.parse(result.readText(libraryPackageJsonPath)).peerDependencies,
+      ).toEqual(
+        expect.objectContaining({
+          [STACHE_PACKAGE]: '^14.0.0',
+          '@skyux/forms': '0.0.0-PLACEHOLDER',
+        }),
+      );
+    });
+
     it('should keep the Stache package when only removing an unused module', async () => {
       const result = await convert(
         await setup(
@@ -389,6 +434,28 @@ describe('Convert Stache copy to clipboard to copy to clipboard', () => {
 
       expect(result.readText('src/app/foo.component.ts')).toContain(
         `template: "${todoComment("'")} <sky-copy-to-clipboard copyTargetDescriptor='text' [copyTarget]='link' />",`,
+      );
+    });
+
+    it('should not take a descriptor with a line break, which would end a quoted inline template', async () => {
+      const result = await convert(
+        await setup({
+          'src/app/foo.component.ts': stripIndents`
+            import { Component } from '@angular/core';
+            import { SkyClipboardModule } from '${STACHE_PACKAGE}';
+
+            @Component({
+              selector: 'app-foo',
+              imports: [SkyClipboardModule],
+              template: '<sky-copy-to-clipboard ariaLabel="Copy event&#10;link" [copyTarget]="link" />',
+            })
+            export class FooComponent {}
+          `,
+        }),
+      );
+
+      expect(result.readText('src/app/foo.component.ts')).toContain(
+        `template: '${todoComment()} <sky-copy-to-clipboard copyTargetDescriptor="text" [copyTarget]="link" />',`,
       );
     });
 
