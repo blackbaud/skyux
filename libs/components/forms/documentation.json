@@ -57,7 +57,7 @@
     "copy-to-clipboard": {
       "summary": "The copy to clipboard component copies text to the clipboard and shows whether the copy succeeded.",
       "development": {
-        "docsIds": ["SkyCopyToClipboard"],
+        "docsIds": ["SkyCopyToClipboard", "SkyCopyToClipboardButtonStyle"],
         "primaryDocsId": "SkyCopyToClipboard"
       },
       "testing": {

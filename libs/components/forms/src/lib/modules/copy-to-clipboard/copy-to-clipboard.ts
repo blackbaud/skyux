@@ -21,6 +21,8 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { SkyButton } from '../button/button';
 import { SkyFormsResourcesModule } from '../shared/sky-forms-resources.module';
 
+import { SkyCopyToClipboardButtonStyle } from './copy-to-clipboard-button-style';
+
 // The default theme doesn't define the auto-dismiss duration token.
 const DEFAULT_AUTO_DISMISS_DURATION = 6000;
 
@@ -44,12 +46,14 @@ export class SkyCopyToClipboard {
   readonly #windowRef = inject(SkyAppWindowRef);
 
   /**
-   * The display style of the button. Use `icon-borderless` for an icon-only
-   * button beside the content it copies, or `default` for a secondary button
-   * with a visible label.
+   * The display style of the button. Use `default` for a secondary button with a
+   * visible label when copying is essential to completing the task, such as
+   * copying a value to configure a connection or a snippet to embed a form on a
+   * website. Use `icon-borderless` for an icon-only button when copying is
+   * helpful but not required.
    * @default "default"
    */
-  public readonly buttonStyle = input<'default' | 'icon-borderless'>('default');
+  public readonly buttonStyle = input<SkyCopyToClipboardButtonStyle>('default');
 
   /**
    * The element that contains the content to copy. For an `input` or `textarea`

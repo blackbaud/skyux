@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 
 import { SkyCopyToClipboard } from '../copy-to-clipboard';
+import { SkyCopyToClipboardButtonStyle } from '../copy-to-clipboard-button-style';
 
 @Component({
   selector: 'sky-copy-to-clipboard-fixture',
@@ -23,9 +24,8 @@ import { SkyCopyToClipboard } from '../copy-to-clipboard';
   imports: [SkyCopyToClipboard],
 })
 export class CopyToClipboardFixture {
-  public readonly buttonStyle = signal<'default' | 'icon-borderless'>(
-    'icon-borderless',
-  );
+  public readonly buttonStyle =
+    signal<SkyCopyToClipboardButtonStyle>('icon-borderless');
   public readonly copyTargetDescriptor = signal('event link');
   public readonly target = signal<'input' | 'text' | 'textarea'>('text');
   public readonly text = signal('https://www.example.com/events/annual-gala');

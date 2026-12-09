@@ -307,8 +307,9 @@ priority order:
    unless the task requires it, and show the version without it. Look for a
    different contract that makes whole mechanisms unnecessary: a required
    input instead of fallbacks and observers for when it is missing, or one
-   component instead of two. Treat the justifications in a PR description as
-   claims to check, not as scope.
+   component instead of two. Treat the justifications in a PR description,
+   and the comments in the diff that justify a workaround, as claims to
+   check, not as scope.
    New code that exists only for compatibility with a legacy API has no
    consumer when a migration (schematic or converter) exists or is tracked in
    a linked work item — prefer the migration. This never excuses a breaking
