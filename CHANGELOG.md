@@ -5,6 +5,7 @@
 
 ### Bug Fixes
 
+* **components/code-examples:** modernize action bars & navbar examples for Angular 22 ([#5020](https://github.com/blackbaud/skyux/issues/5020)) ([ecaee11](https://github.com/blackbaud/skyux/commit/ecaee1198618a7b3efdebac8c7cd9f40632cdbde)), references [#5018](https://github.com/blackbaud/skyux/issues/5018) [#5019](https://github.com/blackbaud/skyux/issues/5019) [#4325](https://github.com/blackbaud/skyux/issues/4325) [#5017](https://github.com/blackbaud/skyux/issues/5017)
 * **components/code-examples:** modernize modals examples for Angular 22 ([#5012](https://github.com/blackbaud/skyux/issues/5012)) ([cb290fc](https://github.com/blackbaud/skyux/commit/cb290fcb01cd031e7fcde893a73a757f8e48a78d)), references [#5013](https://github.com/blackbaud/skyux/issues/5013) [#4325](https://github.com/blackbaud/skyux/issues/4325) [#guidance-changes](https://github.com/blackbaud/skyux/issues/guidance-changes) [#5017](https://github.com/blackbaud/skyux/issues/5017)
 
 ## [15.19.0](https://github.com/blackbaud/skyux/compare/15.18.0...15.19.0) (2026-12-09)
