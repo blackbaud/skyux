@@ -1,6 +1,8 @@
+import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
+import { SkyButtonHarness } from '@skyux/forms/testing';
 import { SkyInlineDeleteHarness } from '@skyux/layout/testing';
 import {
   SkyRepeaterHarness,
@@ -11,6 +13,7 @@ import { LayoutInlineDeleteRepeaterExampleComponent } from './example.component'
 
 describe('Custom component inline delete example', () => {
   async function setupTest(): Promise<{
+    loader: HarnessLoader;
     repeaterHarness: SkyRepeaterHarness;
   }> {
     TestBed.configureTestingModule({
@@ -24,7 +27,7 @@ describe('Custom component inline delete example', () => {
 
     const repeaterHarness = await loader.getHarness(SkyRepeaterHarness);
 
-    return { repeaterHarness };
+    return { loader, repeaterHarness };
   }
 
   async function showInlineDelete(
@@ -71,5 +74,25 @@ describe('Custom component inline delete example', () => {
     await expectAsync(
       item.queryHarnessOrNull(SkyInlineDeleteHarness),
     ).toBeResolvedTo(null);
+  });
+
+  it('should restore deleted repeater items when reset', async () => {
+    const { loader, repeaterHarness } = await setupTest();
+
+    const [item] = await repeaterHarness.getRepeaterItems({
+      titleText: /^Individual/,
+    });
+    await (await showInlineDelete(item)).clickDeleteButton();
+
+    const resetButton = await loader.getHarness(
+      SkyButtonHarness.with({ dataSkyId: 'reset-button' }),
+    );
+    await resetButton.click();
+
+    expect((await repeaterHarness.getRepeaterItems()).length).toBe(3);
+    expect(
+      (await repeaterHarness.getRepeaterItems({ titleText: /^Individual/ }))
+        .length,
+    ).toBe(1);
   });
 });
