@@ -76,8 +76,8 @@ function normalizeCode(code: string): string {
 }
 
 /**
- * Displays a block of formatted code with syntax highlighting, an optional
- * file name, and a button to copy the code.
+ * Displays a block of formatted code with syntax highlighting, a header that
+ * labels the code, and a button to copy the code.
  * @preview
  */
 @Component({
@@ -116,16 +116,11 @@ export class SkyCodeBlock {
     input<SkyCodeBlockCopyButtonStyle>('default');
 
   /**
-   * The name of the file that contains the code, displayed in the header.
+   * The label that describes the code, such as the name of the file that
+   * contains it, displayed in the header. The copy button's screen reader label
+   * also uses it: "Copy {labelText} to clipboard".
    */
-  public readonly fileName = input<string>();
-
-  /**
-   * Whether the header, which displays the file name, the language name, and
-   * the button that copies the code, is hidden.
-   * @default false
-   */
-  public readonly headerHidden = input(false, { transform: booleanAttribute });
+  public readonly labelText = input.required<string>();
 
   /**
    * The language of the code, which determines its syntax highlighting and the

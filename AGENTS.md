@@ -177,10 +177,10 @@ what you find **before** handing it over:
   so the Angular compiler can access them, but are not part of the public API.
   Exclude them from public API naming and compatibility checks. The demo
   components exported from `libs/components/code-examples/src/index.ts` are
-  rendered by `docsId` and selector, never programmed against, so only their
-  export names and selectors are public; their members are not. Narrowing a
-  member's visibility (`public` → `protected`), making it `readonly`, or
-  changing its type is not a breaking change.
+  rendered by `docsId`, never programmed against, so only their export names
+  are public; their selectors and members are not. Changing a code example's
+  selector, narrowing a member's visibility (`public` → `protected`), making
+  it `readonly`, or changing its type is not a breaking change.
 - The public API is sacred within a major version. Never introduce — and always
   flag — a breaking change in a non-major release: removed or renamed exports,
   changed function signatures, narrowed parameter types, widened return types,
@@ -307,8 +307,9 @@ priority order:
    unless the task requires it, and show the version without it. Look for a
    different contract that makes whole mechanisms unnecessary: a required
    input instead of fallbacks and observers for when it is missing, or one
-   component instead of two. Treat the justifications in a PR description as
-   claims to check, not as scope.
+   component instead of two. Treat the justifications in a PR description,
+   and the comments in the diff that justify a workaround, as claims to
+   check, not as scope.
    New code that exists only for compatibility with a legacy API has no
    consumer when a migration (schematic or converter) exists or is tracked in
    a linked work item — prefer the migration. This never excuses a breaking

@@ -16,8 +16,8 @@ export class SkyCodeBlockHarness extends SkyComponentHarness {
 
   #getCode = this.locatorFor('.sky-code-block-output code');
   #getCopyButton = this.locatorForOptional(SkyCopyToClipboardHarness);
-  #getFileName = this.locatorForOptional('.sky-code-block-file-name');
-  #getLanguageName = this.locatorForOptional('.sky-code-block-language');
+  #getLabel = this.locatorFor('.sky-code-block-label');
+  #getLanguageName = this.locatorFor('.sky-code-block-language');
 
   /**
    * Gets a `HarnessPredicate` that can be used to search for a
@@ -53,18 +53,16 @@ export class SkyCodeBlockHarness extends SkyComponentHarness {
   }
 
   /**
-   * Gets the file name displayed in the header, or `undefined` when none is
-   * displayed.
+   * Gets the label text displayed in the header.
    */
-  public async getFileName(): Promise<string | undefined> {
-    return await (await this.#getFileName())?.text();
+  public async getLabelText(): Promise<string> {
+    return await (await this.#getLabel()).text();
   }
 
   /**
-   * Gets the name of the code's language displayed in the header, or
-   * `undefined` when none is displayed.
+   * Gets the name of the code's language displayed in the header.
    */
-  public async getLanguageName(): Promise<string | undefined> {
-    return await (await this.#getLanguageName())?.text();
+  public async getLanguageName(): Promise<string> {
+    return await (await this.#getLanguageName()).text();
   }
 }

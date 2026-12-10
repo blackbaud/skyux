@@ -28,7 +28,7 @@ export class ModalsModalBasicWithHarnessHelpKeyExampleComponent {
   readonly #modalSvc = inject(SkyModalService);
   readonly #waitSvc = inject(SkyWaitService);
 
-  public onOpenModalClick(): void {
+  protected onOpenModalClick(): void {
     // Display a blocking wait while data is loaded from the data service.
     this.#waitSvc
       .blockingWrap(this.#dataSvc.load())

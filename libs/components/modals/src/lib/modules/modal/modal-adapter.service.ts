@@ -72,11 +72,14 @@ export class SkyModalAdapterService {
           element.nodeName.toLowerCase() !== 'script' &&
           element.nodeName.toLowerCase() !== 'style'
         ) {
-          // preserve previous aria-hidden status of elements outside of modal host
-          this.#hostSiblingAriaHiddenCache.set(
-            element,
-            element.getAttribute('aria-hidden'),
-          );
+          // preserve the aria-hidden status each element had before the first
+          // modal opened; later modals would otherwise record 'true' instead
+          if (!this.#hostSiblingAriaHiddenCache.has(element)) {
+            this.#hostSiblingAriaHiddenCache.set(
+              element,
+              element.getAttribute('aria-hidden'),
+            );
+          }
           element.setAttribute('aria-hidden', 'true');
         }
       }
