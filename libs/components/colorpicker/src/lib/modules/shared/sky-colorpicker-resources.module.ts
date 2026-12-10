@@ -33,7 +33,8 @@ const RESOURCES: Record<string, SkyLibResources> = {
     skyux_colorpicker_input_default_label: { message: 'Color value' },
     skyux_colorpicker_preset_color: { message: 'Preset Color:' },
     skyux_colorpicker_red: { message: 'R:' },
-    skyux_colorpicker_reset: { message: 'Reset color value to white' },
+    skyux_colorpicker_reset: { message: 'Reset color value' },
+    skyux_colorpicker_reset_with_label: { message: 'Reset {0}' },
   },
   ES: {
     skyux_colorpicker_alpha: { message: 'A:' },

@@ -41,6 +41,11 @@
       "factory": "./src/schematics/ng-generate/convert-stache-code-block-to-code-block/convert-stache-code-block-to-code-block.schematic",
       "schema": "./src/schematics/ng-generate/convert-stache-code-block-to-code-block/schema.json"
     },
+    "convert-stache-copy-to-clipboard-to-copy-to-clipboard": {
+      "description": "Convert Stache's SkyClipboardModule to SKY UX's SkyCopyToClipboard component.",
+      "factory": "./src/schematics/ng-generate/convert-stache-copy-to-clipboard-to-copy-to-clipboard/convert-stache-copy-to-clipboard-to-copy-to-clipboard.schematic",
+      "schema": "./src/schematics/ng-generate/convert-stache-copy-to-clipboard-to-copy-to-clipboard/schema.json"
+    },
     "convert-stache-code-to-code": {
       "description": "Convert Stache's SkyCodeModule to SKY UX's SkyCode component.",
       "factory": "./src/schematics/ng-generate/convert-stache-code-to-code/convert-stache-code-to-code.schematic",

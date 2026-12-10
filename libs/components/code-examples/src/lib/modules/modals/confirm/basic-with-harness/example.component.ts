@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import {
   SkyConfirmButtonConfig,
@@ -12,13 +12,12 @@ import {
  */
 @Component({
   selector: 'app-modals-confirm-basic-with-harness-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './example.component.html',
   imports: [SkyButton],
 })
 export class ModalsConfirmBasicWithHarnessExampleComponent {
-  protected selectedAction: string | undefined;
-  protected selectedText: string | undefined;
+  protected readonly selectedAction = signal<string | undefined>(undefined);
+  protected readonly selectedText = signal<string | undefined>(undefined);
 
   readonly #confirmSvc = inject(SkyConfirmService);
 
@@ -29,8 +28,8 @@ export class ModalsConfirmBasicWithHarnessExampleComponent {
     });
 
     dialog.closed.subscribe((result) => {
-      this.selectedText = undefined;
-      this.selectedAction = result.action;
+      this.selectedText.set(undefined);
+      this.selectedAction.set(result.action);
     });
   }
 
@@ -48,11 +47,11 @@ export class ModalsConfirmBasicWithHarnessExampleComponent {
     });
 
     dialog.closed.subscribe((result) => {
-      this.selectedAction = result.action;
+      this.selectedAction.set(result.action);
 
       for (const button of buttons) {
         if (button.action === result.action) {
-          this.selectedText = button.text;
+          this.selectedText.set(button.text);
           break;
         }
       }
@@ -73,11 +72,11 @@ export class ModalsConfirmBasicWithHarnessExampleComponent {
     });
 
     dialog.closed.subscribe((result) => {
-      this.selectedAction = result.action;
+      this.selectedAction.set(result.action);
 
       for (const button of buttons) {
         if (button.action === result.action) {
-          this.selectedText = button.text;
+          this.selectedText.set(button.text);
           break;
         }
       }
@@ -98,11 +97,11 @@ export class ModalsConfirmBasicWithHarnessExampleComponent {
     });
 
     dialog.closed.subscribe((result) => {
-      this.selectedAction = result.action;
+      this.selectedAction.set(result.action);
 
       for (const button of buttons) {
         if (button.action === result.action) {
-          this.selectedText = button.text;
+          this.selectedText.set(button.text);
           break;
         }
       }

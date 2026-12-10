@@ -1,12 +1,13 @@
 import { JsonPipe } from '@angular/common';
-import { Component, TemplateRef, ViewChild, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-} from '@angular/forms';
+  Component,
+  TemplateRef,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyWaitService } from '@skyux/indicators';
 import {
@@ -36,40 +37,29 @@ import { Person } from './person';
   ],
 })
 export class LookupResultTemplatesExampleComponent {
-  public favoritesForm: FormGroup<{
-    favoriteNames: FormControl<Person[] | null>;
-  }>;
-
-  protected showMoreConfig: SkyLookupShowMoreConfig = {
-    nativePickerConfig: {
-      selectionDescriptor: 'names',
-    },
-  };
-
-  @ViewChild('modalItemTemplate')
-  protected set modalItemTemplate(template: TemplateRef<unknown>) {
-    if (this.showMoreConfig.nativePickerConfig) {
-      this.showMoreConfig.nativePickerConfig.itemTemplate = template;
-    } else {
-      this.showMoreConfig.nativePickerConfig = { itemTemplate: template };
-    }
-  }
-
   readonly #svc = inject(DemoService);
   readonly #waitSvc = inject(SkyWaitService);
 
-  constructor() {
-    const names = new FormControl<Person[]>([
+  protected readonly favoritesForm = new FormGroup({
+    favoriteNames: new FormControl<Person[]>([
       {
         name: 'Shirley',
         formal: 'Ms. Bennett',
       },
-    ]);
+    ]),
+  });
 
-    this.favoritesForm = inject(FormBuilder).group({
-      favoriteNames: names,
-    });
+  protected readonly modalItemTemplate =
+    viewChild.required<TemplateRef<unknown>>('modalItemTemplate');
 
+  protected readonly showMoreConfig = computed<SkyLookupShowMoreConfig>(() => ({
+    nativePickerConfig: {
+      itemTemplate: this.modalItemTemplate(),
+      selectionDescriptor: 'names',
+    },
+  }));
+
+  constructor() {
     // If you need to execute some logic after the lookup values change,
     // subscribe to Angular's built-in value changes observable.
     this.favoritesForm.valueChanges

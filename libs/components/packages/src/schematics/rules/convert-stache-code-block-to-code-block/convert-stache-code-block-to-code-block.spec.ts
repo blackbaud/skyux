@@ -3,6 +3,7 @@ import {
   SchematicTestRunner,
   UnitTestTree,
 } from '@angular-devkit/schematics/testing';
+import { EOL } from 'node:os';
 
 import { createTestApp } from '../../testing/scaffold';
 
@@ -20,6 +21,14 @@ describe('Convert Stache code block to code block', () => {
     'arduino, asciidoc, bash, csharp, css, dos, gherkin, html, http, java, javascript, json, markdown, php, plaintext, powershell, python, sql, typescript, xml, yaml';
 
   const warnings: string[] = [];
+
+  /**
+   * The TODO added above a code block that had no file name, which gets a
+   * placeholder `labelText`.
+   */
+  function todo(quote = '"'): string {
+    return `<!-- TODO: code-block-migration: Replace labelText=${quote}Code${quote} with a label that describes the code, such as its file name. -->`;
+  }
 
   beforeAll(() => {
     runner.logger.subscribe((entry) => {
@@ -110,14 +119,42 @@ describe('Convert Stache code block to code block', () => {
       @Component({
         selector: 'app-foo',
         imports: [SkyCodeBlock],
-        template: '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="code" />',
+        template: '${todo()} <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json" [code]="code" />',
       })
       export class FooComponent {}
     `);
     const dependencies = getDependencies(result);
     expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
     expect(warnings).toEqual([]);
+  });
+
+  it('should add only the SKY UX peers the workspace does not install', async () => {
+    const tree = await setup(
+      {
+        'src/app/foo.component.ts': stripIndents`
+          import { Component } from '@angular/core';
+          import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+          @Component({
+            selector: 'app-foo',
+            imports: [SkyCodeBlockModule],
+            template: '<sky-code-block [code]="code" />',
+          })
+          export class FooComponent {}
+        `,
+      },
+      { [STACHE_PACKAGE]: '14.0.0', '@skyux/forms': '^15.0.0' },
+    );
+    // npm doesn't install a peer-only entry when `legacy-peer-deps` is set.
+    const packageJson = JSON.parse(tree.readText('package.json'));
+    packageJson.peerDependencies = { '@skyux/popovers': '^15.0.0' };
+    tree.overwrite('package.json', JSON.stringify(packageJson, null, 2));
+
+    const dependencies = getDependencies(await convert(tree));
+    expect(dependencies['@skyux/forms']).toEqual('^15.0.0');
+    expect(dependencies['@skyux/popovers']).toEqual('0.0.0-PLACEHOLDER');
   });
 
   it('should convert a multi-line inline template and a multi-line import', async () => {
@@ -158,7 +195,8 @@ describe('Convert Stache code block to code block', () => {
         imports: [SkyCodeBlock, SkyCodeModule],
         template: ${BACKTICK}
           <sky-code>foo</sky-code>
-          <sky-code-block class="sky-theme-margin-bottom-xl"
+          ${todo()}
+          <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code"
             languageType="html"
             [code]="code"
           />
@@ -215,7 +253,7 @@ describe('Convert Stache code block to code block', () => {
       export class FooModule {}
     `);
     expect(result.readText('src/app/foo.component.html')).toEqual(
-      '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="typescript" [code]="code" />',
+      `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="typescript" [code]="code" />`,
     );
   });
 
@@ -316,7 +354,7 @@ describe('Convert Stache code block to code block', () => {
             `<sky-code-block languageType="${stacheLanguageType}" [code]="code" />`,
           ),
         ).resolves.toEqual(
-          `<sky-code-block class="sky-theme-margin-bottom-xl" languageType="${languageType}" [code]="code" />`,
+          `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="${languageType}" [code]="code" />`,
         );
         expect(warnings).toEqual([]);
       },
@@ -336,13 +374,15 @@ describe('Convert Stache code block to code block', () => {
 
       expect(result).toEqual(stripIndent`
         <h2>Install</h2>
-        <sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="codeBlock"></sky-code-block>
+        ${todo()}
+        <sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock"></sky-code-block>
         <sky-code-block class="sky-theme-margin-bottom-xl"
-          fileName="app.ts"
+          labelText="app.ts"
           languageType="plaintext"
           [code]="code"
         />
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="plaintext" [code]="code" />
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="plaintext" [code]="code" />
       `);
       expect(warnings).toEqual(
         [2, 3, 8].map(
@@ -360,7 +400,7 @@ describe('Convert Stache code block to code block', () => {
         );
 
         expect(result).toEqual(
-          '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="plaintext" [code]="code" />',
+          `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="plaintext" [code]="code" />`,
         );
         expect(warnings).toEqual([
           `"/src/app/foo.component.html:1" sets "languageType" to "${stacheLanguageType}", which "SkyCodeBlock" doesn't support, so it was set to "plaintext". Set it to the closest supported language: ${SUPPORTED_LANGUAGES}.`,
@@ -411,7 +451,7 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        `template: "<sky-code-block languageType='javascript' class='example a&quot;b sky-theme-margin-bottom-xl' [code]='code' /><sky-code-block languageType='json' class='a&quot;b sky-theme-margin-bottom-xl' [code]='code' />",`,
+        `template: "${todo("'")} <sky-code-block labelText='Code' languageType='javascript' class='example a&quot;b sky-theme-margin-bottom-xl' [code]='code' />${todo("'")} <sky-code-block labelText='Code' languageType='json' class='a&quot;b sky-theme-margin-bottom-xl' [code]='code' />",`,
       );
     });
 
@@ -423,9 +463,11 @@ describe('Convert Stache code block to code block', () => {
       `);
 
       expect(result).toEqual(stripIndent`
-        <sky-code-block class="sky-theme-margin-bottom-xl" [languageType]="language" [code]="code" />
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [languageType]="language" [code]="code" />
 
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="{{ language }}" [code]="code" />
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="{{ language }}" [code]="code" />
       `);
       expect(warnings).toEqual(
         [1, 3].map(
@@ -455,7 +497,7 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.ts')).toContain(
-        '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="code" />',
+        `${todo()}\n    <sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" labelText="Code" [code]="code" />`,
       );
       expect(warnings).toEqual([
         `"/src/app/foo.component.ts:8" has no "languageType", which "SkyCodeBlock" requires, so it was set to "plaintext". Set it to the code's language to highlight it.`,
@@ -477,15 +519,20 @@ describe('Convert Stache code block to code block', () => {
     `);
 
     expect(result).toEqual(stripIndent`
-      <sky-code-block languageType="json" class="example sky-theme-margin-bottom-xl" [code]="a" />
-      <sky-code-block languageType="json" class="sky-theme-margin-bottom-xl" [code]="b" />
-      <sky-code-block
+      ${todo()}
+      <sky-code-block labelText="Code" languageType="json" class="example sky-theme-margin-bottom-xl" [code]="a" />
+      ${todo()}
+      <sky-code-block labelText="Code" languageType="json" class="sky-theme-margin-bottom-xl" [code]="b" />
+      ${todo()}
+      <sky-code-block labelText="Code"
         languageType="json"
         class="sky-theme-margin-bottom-xl example"
         [code]="c"
       />
-      <sky-code-block languageType="json" class="example sky-theme-margin-bottom-xl" [code]="d" />
-      <sky-code-block languageType="json" class='{{ compact ? "compact" : "normal" }} sky-theme-margin-bottom-xl' [code]="e" />
+      ${todo()}
+      <sky-code-block labelText="Code" languageType="json" class="example sky-theme-margin-bottom-xl" [code]="d" />
+      ${todo()}
+      <sky-code-block labelText="Code" languageType="json" class='{{ compact ? "compact" : "normal" }} sky-theme-margin-bottom-xl' [code]="e" />
     `);
   });
 
@@ -520,8 +567,10 @@ describe('Convert Stache code block to code block', () => {
 
       expect(result.readText('src/app/foo.component.html')).toEqual(
         [
-          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock2" languageType="html"></sky-code-block>',
-          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock3" languageType="json"></sky-code-block>',
+          todo(),
+          '<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock2" languageType="html"></sky-code-block>',
+          todo(),
+          '<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock3" languageType="json"></sky-code-block>',
         ].join('\n'),
       );
       expect(result.readText('src/app/foo.component.ts')).toContain(
@@ -565,8 +614,10 @@ describe('Convert Stache code block to code block', () => {
 
       expect(result.readText('src/app/foo.component.html')).toEqual(
         [
-          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="json"></sky-code-block>',
-          '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock2" languageType="html"></sky-code-block>',
+          todo(),
+          '<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock" languageType="json"></sky-code-block>',
+          todo(),
+          '<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock2" languageType="html"></sky-code-block>',
         ].join('\n'),
       );
       const content = result.readText('src/app/foo.component.ts');
@@ -597,7 +648,7 @@ describe('Convert Stache code block to code block', () => {
       const content = result.readText('src/app/foo.component.ts');
 
       expect(content).toContain(
-        `template: '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="bash"></sky-code-block>',`,
+        `template: '${todo()} <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock" languageType="bash"></sky-code-block>',`,
       );
       expect(content).toContain(
         'export class FooComponent {\n  protected readonly codeBlock = `npm install`;\n}',
@@ -629,7 +680,7 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.html')).toEqual(
-        '<sky-code-block class="sky-theme-margin-bottom-xl" [code]="codeBlock" languageType="http"></sky-code-block>',
+        `${todo()}\n<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock" languageType="http"></sky-code-block>`,
       );
       // Like a browser, parse5 drops the line break that starts a `<pre>`.
       expect(result.readText('src/app/foo.component.ts')).toContain(
@@ -644,7 +695,7 @@ describe('Convert Stache code block to code block', () => {
           '<sky-code-block languageType="json" code="[1]" ngPreserveWhitespaces>ignored</sky-code-block>',
         ),
       ).resolves.toEqual(
-        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" code="[1]"></sky-code-block>',
+        `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json" code="[1]"></sky-code-block>`,
       );
       expect(warnings).toEqual([]);
     });
@@ -657,7 +708,7 @@ describe('Convert Stache code block to code block', () => {
         await expect(convertTemplate(template)).resolves.toEqual(
           template.replace(
             '<sky-code-block',
-            '<sky-code-block class="sky-theme-margin-bottom-xl"',
+            `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code"`,
           ),
         );
         expect(warnings).toEqual([
@@ -688,8 +739,10 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/foo.component.html')).toEqual(stripIndent`
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="codeBlock"></sky-code-block>
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" code=""></sky-code-block>
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json" [code]="codeBlock"></sky-code-block>
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json" code=""></sky-code-block>
       `);
       expect(result.readText('src/app/foo.component.ts')).toContain(
         'protected readonly codeBlock = `[1]`;',
@@ -764,7 +817,7 @@ describe('Convert Stache code block to code block', () => {
       await expect(convertTemplate(template)).resolves.toEqual(
         template.replace(
           '<sky-code-block',
-          '<sky-code-block class="sky-theme-margin-bottom-xl"',
+          `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code"`,
         ),
       );
       expect(warnings).toEqual([
@@ -780,9 +833,12 @@ describe('Convert Stache code block to code block', () => {
       `);
 
       expect(result).toEqual(stripIndent`
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json">{{ value }}</sky-code-block>
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json"><pre><b>bold</b></pre></sky-code-block>
-        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json"><b>bold</b></sky-code-block>
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json">{{ value }}</sky-code-block>
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json"><pre><b>bold</b></pre></sky-code-block>
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json"><b>bold</b></sky-code-block>
       `);
       expect(warnings).toEqual(
         [1, 2, 3].map(
@@ -799,8 +855,10 @@ describe('Convert Stache code block to code block', () => {
       `);
 
       expect(result).toEqual(stripIndent`
-        <sky-code-block class="sky-theme-margin-bottom-xl" code="" languageType="json"></sky-code-block>
-        <sky-code-block class="sky-theme-margin-bottom-xl" code="" languageType="json" />
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" code="" languageType="json"></sky-code-block>
+        ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" code="" languageType="json" />
       `);
       expect(warnings).toEqual(
         [1, 2].map(
@@ -824,7 +882,7 @@ describe('Convert Stache code block to code block', () => {
       const result = await convert(tree);
 
       expect(result.readText('src/app/orphan.html')).toEqual(
-        '<sky-code-block class="sky-theme-margin-bottom-xl" languageType="json">[1, 2]</sky-code-block>',
+        `${todo()}${EOL}<sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json">[1, 2]</sky-code-block>`,
       );
       expect(warnings).toEqual([
         `"/src/app/orphan.html:1" has content to move to the "code" input that "SkyCodeBlock" requires, but no single component uses this template. Move the code to a property and bind it to "code" manually.`,
@@ -833,68 +891,115 @@ describe('Convert Stache code block to code block', () => {
   });
 
   it.each([
-    [
-      'an interpolated',
-      'hideHeader="{{ hidden }}"',
-      'hideHeader',
-      'headerHidden',
-    ],
-    [
-      'bound text in a',
-      `[hideCopyToClipboard]="'false'"`,
-      'hideCopyToClipboard',
-      'copyButtonHidden',
-    ],
-    [
-      'parenthesized bound text in a',
-      `[hideHeader]="('false')"`,
-      'hideHeader',
-      'headerHidden',
-    ],
+    ['an interpolated', 'hideCopyToClipboard="{{ hidden }}"'],
+    ['bound text in a', `[hideCopyToClipboard]="'false'"`],
+    ['parenthesized bound text in a', `[hideCopyToClipboard]="('false')"`],
   ])(
     'should warn about %s boolean input and leave it alone',
-    async (_description, attribute, stacheName, name) => {
-      const template = `<sky-code-block languageType="json" ${attribute} [code]="a" />`;
+    async (_description, attribute) => {
+      const template = `<sky-code-block languageType="json" fileName="a.json" ${attribute} [code]="a" />`;
 
       await expect(convertTemplate(template)).resolves.toEqual(
-        template.replace(
-          '<sky-code-block',
-          '<sky-code-block class="sky-theme-margin-bottom-xl"',
-        ),
+        template
+          .replace(
+            '<sky-code-block',
+            '<sky-code-block class="sky-theme-margin-bottom-xl"',
+          )
+          .replace('fileName', 'labelText'),
       );
       expect(warnings).toEqual([
-        `"/src/app/foo.component.html:1" sets "${stacheName}" to text, which Stache read as true even when it was "false". Replace it with a "[${name}]" binding to a boolean.`,
+        `"/src/app/foo.component.html:1" sets "hideCopyToClipboard" to text, which Stache read as true even when it was "false". Replace it with a "[copyButtonHidden]" binding to a boolean.`,
       ]);
     },
   );
 
-  it('should keep how Stache read hideCopyToClipboard and hideHeader under their new names', async () => {
+  it('should keep how Stache read hideCopyToClipboard under its new name', async () => {
     const result = await convertTemplate(stripIndent`
-      <sky-code-block languageType="json" hideCopyToClipboard [code]="a" />
-      <sky-code-block languageType="json" hideHeader="" [code]="b" />
+      <sky-code-block languageType="json" fileName="a.json" hideCopyToClipboard [code]="a" />
       <sky-code-block
         languageType="json"
+        fileName="c.json"
         hideCopyToClipboard="false"
-        hideHeader="true"
         [code]="c"
       />
-      <sky-code-block languageType="json" [hideHeader]="hidden" [code]="d" />
-      <sky-code-block languageType="json" [hideHeader]="'compact' === mode || mode === 'minimal'" [code]="e" />
+      <sky-code-block languageType="json" fileName="d.json" [hideCopyToClipboard]="hidden" [code]="d" />
+      <sky-code-block languageType="json" fileName="e.json" hideCopyToClipboard="true" [code]="e" />
     `);
 
     expect(warnings).toEqual([]);
     expect(result).toEqual(stripIndent`
-      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="a" />
-      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [code]="b" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="a.json" [code]="a" />
       <sky-code-block class="sky-theme-margin-bottom-xl"
         languageType="json"
+        labelText="c.json"
         copyButtonHidden
-        headerHidden="true"
         [code]="c"
       />
-      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [headerHidden]="hidden" [code]="d" />
-      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [headerHidden]="'compact' === mode || mode === 'minimal'" [code]="e" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="d.json" [copyButtonHidden]="hidden" [code]="d" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="e.json" copyButtonHidden="true" [code]="e" />
     `);
+  });
+
+  it('should remove hideHeader, since the header always shows', async () => {
+    const result = await convertTemplate(stripIndent`
+      <sky-code-block languageType="json" fileName="a.json" hideHeader [code]="a" />
+      <sky-code-block
+        languageType="json"
+        fileName="b.json"
+        hideHeader="true"
+        [code]="b"
+      />
+      <sky-code-block languageType="json" fileName="c.json" hideHeader="{{ hidden }}" [code]="c" />
+      <sky-code-block languageType="json" fileName="d.json" [hideHeader]="'compact' === mode" [code]="d" />
+    `);
+
+    expect(warnings).toEqual([]);
+    expect(result).toEqual(stripIndent`
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="a.json" [code]="a" />
+      <sky-code-block class="sky-theme-margin-bottom-xl"
+        languageType="json"
+        labelText="b.json"
+        [code]="b"
+      />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="c.json" [code]="c" />
+      <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="d.json" [code]="d" />
+    `);
+  });
+
+  describe('labelText', () => {
+    it('should rename a static, interpolated or bound fileName to labelText', async () => {
+      const result = await convertTemplate(stripIndent`
+        <sky-code-block languageType="json" fileName="a.json" [code]="a" />
+        <sky-code-block languageType="json" fileName="{{ name }}.json" [code]="b" />
+        <sky-code-block languageType="json" [fileName]="name" [code]="c" />
+      `);
+
+      expect(warnings).toEqual([]);
+      expect(result).toEqual(stripIndent`
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="a.json" [code]="a" />
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="{{ name }}.json" [code]="b" />
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" [labelText]="name" [code]="c" />
+      `);
+    });
+
+    it('should set a missing or blank fileName to a placeholder label with a TODO above the code block', async () => {
+      const result = await convertTemplate(stripIndent`
+        <div>
+          <sky-code-block languageType="json" [code]="a" />
+          <p>Text</p> <sky-code-block languageType="json" fileName=" " [code]="b" />
+        </div>
+      `);
+
+      expect(warnings).toEqual([]);
+      expect(result).toEqual(stripIndent`
+        <div>
+          ${todo()}
+          <sky-code-block class="sky-theme-margin-bottom-xl" labelText="Code" languageType="json" [code]="a" />
+          <p>Text</p> ${todo()}
+        <sky-code-block class="sky-theme-margin-bottom-xl" languageType="json" labelText="Code" [code]="b" />
+        </div>
+      `);
+    });
   });
 
   it('should warn about an aliased import and change nothing', async () => {
@@ -984,7 +1089,7 @@ describe('Convert Stache code block to code block', () => {
           @Component({
             selector: 'app-bar',
             imports: [${reference}],
-            template: '<sky-code-block languageType="json" headerHidden>foo</sky-code-block>',
+            template: '<sky-code-block labelText="Example" languageType="json" code="foo" />',
           })
           export class BarComponent {}
         `,
@@ -1001,6 +1106,101 @@ describe('Convert Stache code block to code block', () => {
       ]);
     },
   );
+
+  describe("Stache's clipboard package, which Stache's code block peers on", () => {
+    const CLIPBOARD_PACKAGE = '@blackbaud/skyux-lib-clipboard';
+    const codeBlockComponent = stripIndents`
+      import { Component } from '@angular/core';
+      import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+      @Component({
+        selector: 'app-foo',
+        imports: [SkyCodeBlockModule],
+        template: '<sky-code-block languageType="json" fileName="a.json" [code]="code" />',
+      })
+      export class FooComponent {}
+    `;
+    const dependencies = {
+      [STACHE_PACKAGE]: '14.0.0',
+      [CLIPBOARD_PACKAGE]: '14.0.0',
+    };
+
+    it('should be removed when nothing imports it', async () => {
+      const result = await convert(
+        await setup(
+          { 'src/app/foo.component.ts': codeBlockComponent },
+          dependencies,
+        ),
+      );
+
+      expect(getDependencies(result)[CLIPBOARD_PACKAGE]).toBeUndefined();
+    });
+
+    it('should be removed when only unused code block modules are removed', async () => {
+      const result = await convert(
+        await setup(
+          {
+            'src/app/plain.component.ts': stripIndents`
+              import { Component } from '@angular/core';
+              import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+              @Component({
+                selector: 'app-plain',
+                imports: [SkyCodeBlockModule],
+                template: '<p>No code</p>',
+              })
+              export class PlainComponent {}
+            `,
+          },
+          dependencies,
+        ),
+      );
+
+      expect(getDependencies(result)[CLIPBOARD_PACKAGE]).toBeUndefined();
+    });
+
+    it('should stay while something imports it', async () => {
+      const result = await convert(
+        await setup(
+          {
+            'src/app/foo.component.ts': codeBlockComponent,
+            'src/app/bar.module.ts': stripIndents`
+              import { NgModule } from '@angular/core';
+              import { SkyClipboardModule } from '${CLIPBOARD_PACKAGE}';
+
+              @NgModule({ imports: [SkyClipboardModule] })
+              export class BarModule {}
+            `,
+          },
+          dependencies,
+        ),
+      );
+
+      expect(getDependencies(result)[CLIPBOARD_PACKAGE]).toEqual('14.0.0');
+    });
+
+    it("should stay while Stache's code block package is still used", async () => {
+      const result = await convert(
+        await setup(
+          {
+            'src/app/foo.component.ts': codeBlockComponent,
+            'src/app/bar.module.ts': stripIndents`
+              import { NgModule } from '@angular/core';
+              import { SkyCodeModule } from '${STACHE_PACKAGE}';
+
+              @NgModule({ exports: [SkyCodeModule] })
+              export class BarModule {}
+            `,
+          },
+          dependencies,
+        ),
+      );
+
+      const remainingDependencies = getDependencies(result);
+      expect(remainingDependencies[STACHE_PACKAGE]).toEqual('14.0.0');
+      expect(remainingDependencies[CLIPBOARD_PACKAGE]).toEqual('14.0.0');
+    });
+  });
 
   it('should keep an existing @skyux/code version', async () => {
     const tree = await setup(
@@ -1048,7 +1248,7 @@ describe('Convert Stache code block to code block', () => {
     const twice = await convert(once);
 
     expect(onceTemplate).toEqual(
-      '<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" [code]="codeBlock" headerHidden></sky-code-block>',
+      `${todo()}${EOL}<sky-code-block languageType="plaintext" class="sky-theme-margin-bottom-xl" labelText="Code" [code]="codeBlock"></sky-code-block>`,
     );
     expect(twice.readText('src/app/foo.component.html')).toEqual(onceTemplate);
     expect(twice.readText('src/app/foo.component.ts')).toEqual(

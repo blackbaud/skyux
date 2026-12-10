@@ -29,7 +29,7 @@
               <select formControlName="state">
                 <option [attr.value]="undefined"></option>
                 @for (state of states; track state) {
-                  <option value="state">
+                  <option [value]="state">
                     {{ state }}
                   </option>
                 }

@@ -7,6 +7,26 @@
     "_description": "Screen reader only label for character count over limit symbol",
     "message": "You are over the character limit."
   },
+  "skyux_copy_to_clipboard_failure": {
+    "_description": "Message shown and announced when text could not be copied to the clipboard",
+    "message": "Copy to clipboard failed."
+  },
+  "skyux_copy_to_clipboard_failure_hint": {
+    "_description": "Instruction shown and announced after text could not be copied to the clipboard",
+    "message": "Copy the text manually instead."
+  },
+  "skyux_copy_to_clipboard_label": {
+    "_description": "Accessible label for the copy to clipboard button. {0} is a short description of the content it copies, such as event link",
+    "message": "Copy {0} to clipboard"
+  },
+  "skyux_copy_to_clipboard_success": {
+    "_description": "Message shown and announced after text is copied to the clipboard",
+    "message": "Copied to clipboard."
+  },
+  "skyux_copy_to_clipboard_visible_label": {
+    "_description": "Visible text for the copy to clipboard button in the default (secondary) button style",
+    "message": "Copy"
+  },
   "skyux_form_error_character_count": {
     "_description": "Error message for a field with a value that exceeds the character count limit",
     "message": "Limit {0} to {1} characters."
