@@ -11,21 +11,22 @@ import { SkyCodeBlockHarness } from './code-block-harness';
     <sky-code-block
       data-sky-id="test-code-block"
       [code]="code()"
-      [fileName]="fileName()"
       [copyButtonHidden]="copyButtonHidden()"
+      [labelText]="labelText()"
       [languageType]="languageType()"
     />
     <sky-code-block
       data-sky-id="other-code-block"
       code="a"
+      labelText="Other"
       languageType="plaintext"
     />
   `,
 })
 class TestComponent {
   public readonly code = signal('const a = 1;');
-  public readonly fileName = signal<string | undefined>('app.ts');
   public readonly copyButtonHidden = signal(false);
+  public readonly labelText = signal('app.ts');
   public readonly languageType = signal<SkyCodeBlockLanguageType>('typescript');
 }
 
@@ -59,14 +60,14 @@ describe('Code block harness', () => {
     );
   });
 
-  it('should get the file name', async () => {
+  it('should get the label text', async () => {
     const { fixture, harness } = await setupTest();
 
-    await expectAsync(harness.getFileName()).toBeResolvedTo('app.ts');
+    await expectAsync(harness.getLabelText()).toBeResolvedTo('app.ts');
 
-    fixture.componentInstance.fileName.set(undefined);
+    fixture.componentInstance.labelText.set('Install command');
 
-    await expectAsync(harness.getFileName()).toBeResolvedTo(undefined);
+    await expectAsync(harness.getLabelText()).toBeResolvedTo('Install command');
   });
 
   it('should get the language name', async () => {

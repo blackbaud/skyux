@@ -1,6 +1,50 @@
 # Changelog
 
 
+## [15.19.0](https://github.com/blackbaud/skyux/compare/15.18.0...15.19.0) (2026-12-09)
+
+### Features
+
+* **components/packages:** add schematic to convert Stache copy to clipboard to SKY UX copy to clipboard ([#5057](https://github.com/blackbaud/skyux/issues/5057)) ([0661963](https://github.com/blackbaud/skyux/commit/0661963e8c6fa12722adee50e57dc63200dcdbca))
+
+### Bug Fixes
+
+* **components/forms:** use clipboard icon and design wording in copy to clipboard ([#5060](https://github.com/blackbaud/skyux/issues/5060)) ([65da99e](https://github.com/blackbaud/skyux/commit/65da99e98b33d6a293c434a5221c1a813a68d247))
+
+## [15.18.0](https://github.com/blackbaud/skyux/compare/15.17.0...15.18.0) (2026-12-08)
+
+### Features
+
+* require a label on code block and always show its header ([#5053](https://github.com/blackbaud/skyux/issues/5053)) ([e86ff1d](https://github.com/blackbaud/skyux/commit/e86ff1dcb1bb926fabaa021d2ccb674442f53416))
+
+### Bug Fixes
+
+* **components/forms:** check the selected radio in each radio group on first render ([#5055](https://github.com/blackbaud/skyux/issues/5055)) ([d0c7745](https://github.com/blackbaud/skyux/commit/d0c7745acd0824704a45297de9ce5901db153fcb))
+* **components/modals:** restore host sibling aria-hidden after stacked modals close ([#5054](https://github.com/blackbaud/skyux/issues/5054)) ([1ab1979](https://github.com/blackbaud/skyux/commit/1ab1979730b90ed94d710005e1846e25407d79f8))
+* **sdk/e2e-schematics:** retry the E2E Visual Review while step conclusions are unrecorded ([#5052](https://github.com/blackbaud/skyux/issues/5052)) ([a5c2499](https://github.com/blackbaud/skyux/commit/a5c24990f1a8bebdd2bed5e54029dfaef6b1db76))
+
+## [15.17.0](https://github.com/blackbaud/skyux/compare/15.16.0...15.17.0) (2026-12-08)
+
+### Features
+
+* **components/forms:** add copy to clipboard button ([#4997](https://github.com/blackbaud/skyux/issues/4997)) ([7c21c2f](https://github.com/blackbaud/skyux/commit/7c21c2ff9bdf352ce38044a90b9bc3c55f8e2f6e))
+* **components/popovers:** add `getPopoverType()` to the popover content harness ([#5045](https://github.com/blackbaud/skyux/issues/5045)) ([fc476b6](https://github.com/blackbaud/skyux/commit/fc476b6bdcbb53c7f5c0d4d7d132f0425dc90e2b))
+* use copy to clipboard in code block ([#5043](https://github.com/blackbaud/skyux/issues/5043)) ([de591b5](https://github.com/blackbaud/skyux/commit/de591b5b1f4e26c16e17ec4ecd6dcb1c2f110abe))
+
+### Bug Fixes
+
+* **components/charts:** move value formatting from the value axis to the plot ([#5002](https://github.com/blackbaud/skyux/issues/5002)) ([a040df9](https://github.com/blackbaud/skyux/commit/a040df953b31b84883f9883eec9b542d65a7c025))
+* **components/code-examples:** correct initial and option values in field group and radio examples ([#5007](https://github.com/blackbaud/skyux/issues/5007)) ([b71b83d](https://github.com/blackbaud/skyux/commit/b71b83d91d789be0c8ea491fa0653f1e464decbd)), references [#5006](https://github.com/blackbaud/skyux/issues/5006)
+* **components/code-examples:** modernize lookup examples for Angular 22 ([#5017](https://github.com/blackbaud/skyux/issues/5017)) ([181da6b](https://github.com/blackbaud/skyux/commit/181da6bf1c9edb93612589a726fc6ca144b87d36)), references [#4942](https://github.com/blackbaud/skyux/issues/4942) [#4325](https://github.com/blackbaud/skyux/issues/4325)
+* **components/code-examples:** modernize split view, flyout, tiles and popovers examples for Angular 22 ([#5013](https://github.com/blackbaud/skyux/issues/5013)) ([fd1d094](https://github.com/blackbaud/skyux/commit/fd1d0947f03de83dcb63e5087add245b28d28841)), references [#5012](https://github.com/blackbaud/skyux/issues/5012) [#4325](https://github.com/blackbaud/skyux/issues/4325)
+* **components/colorpicker:** undeprecate the `initialColor` input and name the reset button after the field label ([#5003](https://github.com/blackbaud/skyux/issues/5003)) ([843920d](https://github.com/blackbaud/skyux/commit/843920d402989740178d621a0fc63407f196a573)), references [#4794](https://github.com/blackbaud/skyux/issues/4794)
+* **components/datetime:** bundle moment locale data so the datepicker uses regional date formats with esbuild ([#4995](https://github.com/blackbaud/skyux/issues/4995)) ([e72f201](https://github.com/blackbaud/skyux/commit/e72f20174b3c318dbd514a6506b09a9a964b6d4a)), references [engineeringsystem/skyux-spa-payables#2389](https://github.com/engineeringsystem/skyux-spa-payables/issues/2389)
+* **components/icon:** skip fetching the icon sprite when SKY_ICON_SVG_URL is empty ([#5034](https://github.com/blackbaud/skyux/issues/5034)) ([540207f](https://github.com/blackbaud/skyux/commit/540207f443a49bca154f37645bc839adb1966dd7))
+* **components/lookup:** update OnPush parent views after an item is added in single select mode ([#5038](https://github.com/blackbaud/skyux/issues/5038)) ([df5c6e6](https://github.com/blackbaud/skyux/commit/df5c6e60e15a7ad3f53ec940b8a9e7f49540d6e2))
+* **components/packages:** add missing SKY UX peer dependencies when converting Stache code components ([#5032](https://github.com/blackbaud/skyux/issues/5032)) ([a9a036b](https://github.com/blackbaud/skyux/commit/a9a036b57e798047bd54f26ac79be55ac159b95c))
+* **components/popovers:** emit `popoverClosed` when a popover is closed before it finishes opening ([#5035](https://github.com/blackbaud/skyux/issues/5035)) ([f8a6ee1](https://github.com/blackbaud/skyux/commit/f8a6ee1ece96864a8257b229bbf19cfe4eef7ec0))
+* reduce main-thread blocking when rendering long repeaters ([#5005](https://github.com/blackbaud/skyux/issues/5005)) ([b5a61a9](https://github.com/blackbaud/skyux/commit/b5a61a9affeb0cb8ca6f2bf057c308b124102d99))
+
 ## [15.16.0](https://github.com/blackbaud/skyux/compare/15.15.0...15.16.0) (2026-12-02)
 
 ### Features

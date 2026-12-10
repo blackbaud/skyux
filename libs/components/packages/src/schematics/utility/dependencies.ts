@@ -1,5 +1,5 @@
 import { join, normalize } from '@angular-devkit/core';
-import { Rule, Tree } from '@angular-devkit/schematics';
+import { Rule, Tree, chain } from '@angular-devkit/schematics';
 import { ProjectDefinition, addDependency } from '@schematics/angular/utility';
 import { findNodes } from '@schematics/angular/utility/ast-utils';
 import {
@@ -189,6 +189,25 @@ function getLibraryPackageJson(
 const LIBRARY_DEPENDENCY_SECTIONS = ['peerDependencies', 'dependencies'];
 
 /**
+ * True if the workspace `package.json` or the project's own `package.json`
+ * lists `packageName`, for example as a package another package peers on.
+ */
+export function isPackageListed(
+  tree: Tree,
+  projectPath: string,
+  packageName: string,
+): boolean {
+  const packageJson = getLibraryPackageJson(tree, projectPath);
+
+  return (
+    !!getPackageJsonDependency(tree, packageName) ||
+    LIBRARY_DEPENDENCY_SECTIONS.some(
+      (section) => packageJson?.get([section, packageName]) !== undefined,
+    )
+  );
+}
+
+/**
  * Removes `packageName` from the workspace `package.json` when nothing in the
  * workspace imports it any more, and from the project's own `package.json`
  * when nothing in the project does.
@@ -226,13 +245,16 @@ export async function removeUnusedPackageDependency(
  * After a project's code moves from `oldPackage` to the SKY UX `newPackage`,
  * adds `newPackage` to the workspace and to each section of the project's own
  * `package.json` that lists `oldPackage` (so a peer dependency stays a peer
- * dependency), then removes `oldPackage` where it's no longer used.
+ * dependency), then removes `oldPackage` where it's no longer used, unless
+ * `keepOldPackage` is set because something outside the code, such as another
+ * installed package's peer dependency, still needs it.
  */
 export async function swapPackageDependency(
   tree: Tree,
   projectPath: string,
   oldPackage: string,
   newPackage: string,
+  keepOldPackage = false,
 ): Promise<Rule | void> {
   const packageJson = getLibraryPackageJson(tree, projectPath);
 
@@ -248,11 +270,43 @@ export async function swapPackageDependency(
     }
   }
 
-  await removeUnusedPackageDependency(tree, projectPath, oldPackage);
+  if (!keepOldPackage) {
+    await removeUnusedPackageDependency(tree, projectPath, oldPackage);
+  }
 
   // `addDependency` only checks `dependencies`, so it would add a second
   // entry for a package already listed under `devDependencies`.
   if (!getPackageJsonDependency(tree, newPackage)) {
     return addDependency(newPackage, '0.0.0-PLACEHOLDER');
   }
+}
+
+/**
+ * Adds each of `peers` that the workspace doesn't install, at the version it
+ * uses for `packageName`. npm doesn't install missing peers when
+ * `legacy-peer-deps` is set, as it is in SPAs that `skyux new` creates. Does
+ * nothing if the workspace doesn't install `packageName`.
+ */
+export function ensurePeersInstalled(
+  packageName: string,
+  peers: string[],
+): Rule {
+  return (tree) => {
+    const packageJson = new JsonFile(tree, '/package.json');
+    // A package listed only under `peerDependencies` isn't installed.
+    const getInstalledVersion = (name: string): string | undefined =>
+      packageJson.get(['dependencies', name]) ??
+      packageJson.get(['devDependencies', name]);
+    const version = getInstalledVersion(packageName);
+
+    if (!version) {
+      return;
+    }
+
+    return chain(
+      peers
+        .filter((peer) => !getInstalledVersion(peer))
+        .map((peer) => addDependency(peer, version)),
+    );
+  };
 }

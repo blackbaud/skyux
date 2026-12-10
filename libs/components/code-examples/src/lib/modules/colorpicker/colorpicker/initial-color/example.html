@@ -1,0 +1,14 @@
+<sky-colorpicker
+  #colorPicker
+  data-sky-id="background-color"
+  labelText="Background color"
+  hintText="Select reset to return to the default color."
+>
+  <input
+    initialColor="#3486BA"
+    type="text"
+    [formControl]="backgroundColor"
+    [presetColors]="swatches"
+    [skyColorpickerInput]="colorPicker"
+  />
+</sky-colorpicker>
