@@ -51,6 +51,7 @@ export { CodeCodeBlockFileNameExample } from './lib/modules/code/code-block/file
 export { CodeInlineTextExample } from './lib/modules/code/code/inline-text/example';
 export { ColorpickerBasicExampleComponent } from './lib/modules/colorpicker/colorpicker/basic/example.component';
 export { ColorpickerHelpKeyExampleComponent } from './lib/modules/colorpicker/colorpicker/help-key/example.component';
+export { ColorpickerInitialColorExample } from './lib/modules/colorpicker/colorpicker/initial-color/example';
 export { ColorpickerProgrammaticExampleComponent } from './lib/modules/colorpicker/colorpicker/programmatic/example.component';
 export { CoreIdExampleComponent } from './lib/modules/core/id/example.component';
 export { CoreInstrumentationBasicExample } from './lib/modules/core/instrumentation/basic/example';
@@ -87,6 +88,8 @@ export { FormsButtonToolbarExample } from './lib/modules/forms/button/toolbar/ex
 export { FormsCheckboxBasicExampleComponent } from './lib/modules/forms/checkbox/basic/example.component';
 export { FormsCheckboxHelpKeyExampleComponent } from './lib/modules/forms/checkbox/help-key/example.component';
 export { FormsCheckboxIconGroupExampleComponent } from './lib/modules/forms/checkbox/icon-group/example.component';
+export { FormsCopyToClipboardBorderlessIconButtonExample } from './lib/modules/forms/copy-to-clipboard/borderless-icon-button/example';
+export { FormsCopyToClipboardSecondaryButtonExample } from './lib/modules/forms/copy-to-clipboard/secondary-button/example';
 export { FormsFieldGroupBasicExampleComponent } from './lib/modules/forms/field-group/basic/example.component';
 export { FormsFieldGroupHelpKeyExampleComponent } from './lib/modules/forms/field-group/help-key/example.component';
 export { FormsFileAttachmentBasicExampleComponent } from './lib/modules/forms/file-attachment/basic/example.component';

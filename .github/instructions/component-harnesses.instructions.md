@@ -94,6 +94,16 @@ export class SkyExampleHarness extends SkyComponentHarness {
 | Validation state        | `async hasRequiredError(): Promise<boolean>`                        |
 | Child component         | sub-harness accessor (see below)                                    |
 
+Return text the consumer supplies as text (`getLabelText()`,
+`getHintText()`). Report a message the library owns (one of its resource
+strings) as state, such as `hasRequiredError()` or a union like
+`'success' | 'failure'`, so consumers' tests don't depend on SKY UX wording.
+Detect the state from a locale-independent marker such as a CSS class, an
+attribute, or which element renders. Match the message text inside the harness
+only when the component renders it in a fixed locale, as
+`SkyAvatarHarness.hasFileTypeError()` does for the avatar's `en-US` error
+modal; otherwise the match fails in other locales.
+
 Prefer returning `undefined` for "not present" over an empty string when the
 distinction is meaningful (e.g. avatar initials), and throw a descriptive error
 when an action is invalid in the current state:

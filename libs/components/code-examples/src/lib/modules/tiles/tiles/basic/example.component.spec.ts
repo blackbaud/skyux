@@ -1,6 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import {
   SkyMediaQueryTestingController,
@@ -18,7 +17,6 @@ describe('Tile dashboard example', () => {
   ): Promise<{
     tileDashboardHarness: SkyTileDashboardHarness;
     mediaQueryController: SkyMediaQueryTestingController;
-    fixture: ComponentFixture<TilesBasicExampleComponent>;
   }> {
     await TestBed.configureTestingModule({
       imports: [TilesBasicExampleComponent],
@@ -38,12 +36,11 @@ describe('Tile dashboard example', () => {
         )
       : await loader.getHarness(SkyTileDashboardHarness);
 
-    return { tileDashboardHarness, mediaQueryController, fixture };
+    return { tileDashboardHarness, mediaQueryController };
   }
 
   it('should set up the tile dashboard', async () => {
-    const { tileDashboardHarness, mediaQueryController, fixture } =
-      await setupTest();
+    const { tileDashboardHarness, mediaQueryController } = await setupTest();
 
     mediaQueryController.setBreakpoint('lg');
 
@@ -59,14 +56,10 @@ describe('Tile dashboard example', () => {
     await tileHarness.expand();
     await expectAsync(tileHarness.isExpanded()).toBeResolvedTo(true);
 
-    const tile1Component = fixture.debugElement.query(By.css('div.tile1'));
-    const settingsSpy = spyOn(
-      tile1Component.componentInstance,
-      'tileSettingsClick',
-    );
+    const alertSpy = spyOn(window, 'alert');
     await tileHarness.clickSettingsButton();
 
-    expect(settingsSpy).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('tile settings clicked');
 
     const tileContentHarness = await tileHarness.getContent();
 

@@ -63,14 +63,15 @@ corresponding file below, stop and read it first.
   (`libs/components/**/testing/src/modules/**`) — generating component test
   harnesses.
 - [visual-testing.instructions.md](.github/instructions/visual-testing.instructions.md)
-  (`apps/e2e/*-storybook/src/app/**/*.stories.ts`) — authoring Storybook
-  visual-test stories for Percy snapshots.
+  (`apps/e2e/*-storybook/src/app/**`, `apps/e2e/*-storybook-e2e/src/e2e/**/*.cy.ts`)
+  — authoring Storybook visual-test stories and the Cypress specs that capture
+  them for Percy.
 
 Multi-step workflows (adding a component, a library, a harness, a code example,
 an instrumentation event, unit tests, or visual tests, and reviewing a change)
-are documented as skills in [.github/skills/](.github/skills/), surfaced to
-Claude Code via `.claude/skills/`. Prefer an existing skill over improvising the
-steps.
+are documented as skills in [.claude/skills/](.claude/skills/), which both
+Claude Code and GitHub Copilot load. Prefer an existing skill over improvising
+the steps.
 
 ## Persona
 
@@ -127,7 +128,10 @@ can state in a sentence.
   `thing-list.scss`), and its spec is `thing-list.spec.ts`. Do not add an
   `NgModule` for a new component, directive, or pipe, and do not set
   `changeDetection` (OnPush is the default). Existing suffixed files keep their
-  names; renaming an exported class is a breaking change.
+  names; renaming an exported class is a breaking change. Visual-test story
+  wrappers are the exception: keep the `<name>.component.*` files and
+  `<Name>Component` class the `story` generator emits, so they match the
+  generated Cypress spec and the other stories in the app.
 
 ### Look up conventions in a sibling
 
@@ -173,10 +177,10 @@ what you find **before** handing it over:
   so the Angular compiler can access them, but are not part of the public API.
   Exclude them from public API naming and compatibility checks. The demo
   components exported from `libs/components/code-examples/src/index.ts` are
-  rendered by `docsId` and selector, never programmed against, so only their
-  export names and selectors are public; their members are not. Narrowing a
-  member's visibility (`public` → `protected`), making it `readonly`, or
-  changing its type is not a breaking change.
+  rendered by `docsId`, never programmed against, so only their export names
+  are public; their selectors and members are not. Changing a code example's
+  selector, narrowing a member's visibility (`public` → `protected`), making
+  it `readonly`, or changing its type is not a breaking change.
 - The public API is sacred within a major version. Never introduce — and always
   flag — a breaking change in a non-major release: removed or renamed exports,
   changed function signatures, narrowed parameter types, widened return types,
@@ -303,8 +307,9 @@ priority order:
    unless the task requires it, and show the version without it. Look for a
    different contract that makes whole mechanisms unnecessary: a required
    input instead of fallbacks and observers for when it is missing, or one
-   component instead of two. Treat the justifications in a PR description as
-   claims to check, not as scope.
+   component instead of two. Treat the justifications in a PR description,
+   and the comments in the diff that justify a workaround, as claims to
+   check, not as scope.
    New code that exists only for compatibility with a legacy API has no
    consumer when a migration (schematic or converter) exists or is tracked in
    a linked work item — prefer the migration. This never excuses a breaking

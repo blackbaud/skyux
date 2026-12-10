@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.copy-to-clipboard-wrapper {
+  // Leaves room for the result popover, which opens above the button.
+  padding: 120px 20px 20px;
+  width: fit-content;
+}

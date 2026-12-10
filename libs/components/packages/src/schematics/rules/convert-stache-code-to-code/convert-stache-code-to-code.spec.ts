@@ -88,6 +88,7 @@ describe('Convert Stache code to code', () => {
     `);
     const dependencies = getDependencies(result);
     expect(dependencies['@skyux/code']).toEqual('0.0.0-PLACEHOLDER');
+    expect(dependencies['@skyux/forms']).toEqual('0.0.0-PLACEHOLDER');
     expect(dependencies[STACHE_PACKAGE]).toBeUndefined();
   });
 
@@ -350,6 +351,7 @@ describe('Convert Stache code to code', () => {
 
     expect(dependencies['@skyux/code']).toBeUndefined();
     expect(devDependencies['@skyux/code']).toEqual('15.8.0');
+    expect(dependencies['@skyux/forms']).toEqual('15.8.0');
   });
 
   it('should keep an existing @skyux/code version', async () => {
@@ -371,7 +373,12 @@ describe('Convert Stache code to code', () => {
 
       export const IMPORTS = [SkyCode];
     `);
-    expect(getDependencies(result)['@skyux/code']).toEqual('15.8.0');
+    expect(getDependencies(result)).toEqual(
+      expect.objectContaining({
+        '@skyux/code': '15.8.0',
+        '@skyux/forms': '15.8.0',
+      }),
+    );
   });
 
   it('should produce the same result when run twice', async () => {

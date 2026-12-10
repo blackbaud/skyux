@@ -1,0 +1,27 @@
+<sky-button
+  iconName="clipboard-multiple"
+  [ariaLabel]="
+    'skyux_copy_to_clipboard_label' | skyLibResources: copyTargetDescriptor()
+  "
+  [buttonStyle]="buttonStyle()"
+  [labelHidden]="buttonStyle() === 'icon-borderless'"
+  [labelText]="'skyux_copy_to_clipboard_visible_label' | skyLibResources"
+  [skyPopover]="popoverAttached() ? resultPopover : undefined"
+  [skyPopoverMessageStream]="popoverMessageStream"
+/>
+<sky-popover
+  #resultPopover
+  [popoverType]="copyFailed() ? 'danger' : 'info'"
+  (popoverClosed)="onPopoverClosed()"
+>
+  @if (copyFailed()) {
+    <div>
+      {{ 'skyux_copy_to_clipboard_failure' | skyLibResources }}
+    </div>
+    <div>
+      {{ 'skyux_copy_to_clipboard_failure_hint' | skyLibResources }}
+    </div>
+  } @else {
+    {{ 'skyux_copy_to_clipboard_success' | skyLibResources }}
+  }
+</sky-popover>

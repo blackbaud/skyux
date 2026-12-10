@@ -23,10 +23,10 @@ describe('Code block with a file name example', () => {
     return { codeBlockHarness };
   }
 
-  it('should show the TypeScript code with its file name', async () => {
+  it('should show the TypeScript code with its file name as the label', async () => {
     const { codeBlockHarness } = await setupTest();
 
-    await expectAsync(codeBlockHarness.getFileName()).toBeResolvedTo(
+    await expectAsync(codeBlockHarness.getLabelText()).toBeResolvedTo(
       'greeting.ts',
     );
     await expectAsync(codeBlockHarness.getLanguageName()).toBeResolvedTo(

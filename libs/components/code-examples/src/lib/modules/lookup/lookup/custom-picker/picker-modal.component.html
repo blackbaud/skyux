@@ -1,26 +1,22 @@
 <sky-modal class="lookup-custom-picker-modal" headingText="Names">
   <sky-modal-content>
-    @if (peopleForm) {
+    @if (peopleForm(); as peopleForm) {
       <form [formGroup]="peopleForm">
         <sky-selection-box-grid>
-          @for (
-            personControl of peopleForm.controls.people.controls;
-            track personControl;
-            let i = $index
-          ) {
+          @for (person of people(); track person.name; let i = $index) {
             <sky-selection-box [control]="checkbox">
               <sky-icon iconName="person" />
               <sky-selection-box-header>
-                {{ people[i].name }}
+                {{ person.name }}
               </sky-selection-box-header>
               <sky-selection-box-description>
-                {{ people[i].formal }}
+                {{ person.formal }}
               </sky-selection-box-description>
               <sky-checkbox
                 #checkbox
                 labelHidden
-                [formControl]="personControl"
-                [labelText]="people[i].name"
+                [formControl]="peopleForm.controls.people.at(i)"
+                [labelText]="person.name"
               />
             </sky-selection-box>
           }

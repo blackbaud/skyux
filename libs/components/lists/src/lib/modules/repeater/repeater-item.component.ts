@@ -67,16 +67,14 @@ export class SkyRepeaterItemComponent
    * - In a single-select repeater, the tab-focusable item is the selected item, or the
    * first non-disabled item when nothing is selected, per [W3C](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/).
    */
-  public get tabindex(): 0 | -1 {
-    if (this.#repeaterService.selectionMode() === 'single') {
-      return this.#singleSelectTabbableItem() === this ? 0 : -1;
-    }
-    return this.#repeaterService.items.find(
-      (item) => !item.disabled && this.showCheckbox(),
-    ) === this
-      ? 0
-      : -1;
-  }
+  public readonly tabindex = computed<0 | -1>(() => {
+    const isTabbable =
+      this.#repeaterService.tabbableItem() === this &&
+      (this.#repeaterService.selectionMode() === 'single' ||
+        this.showCheckbox());
+
+    return isTabbable ? 0 : -1;
+  });
 
   /**
    * Whether to disable a selectable repeater item.
@@ -160,9 +158,13 @@ export class SkyRepeaterItemComponent
    */
   @Input()
   public set isSelected(value: boolean | undefined) {
-    if (!this.disabled && value !== this.#_isSelected()) {
-      this.#_isSelected.set(value);
-      this.isSelectedChange.emit(value);
+    // `undefined` and `false` both mean "not selected", so moving between
+    // them (e.g. the initial input binding) is not a selection change.
+    const isSelected = !!value;
+
+    if (!this.disabled && isSelected !== !!this.#_isSelected()) {
+      this.#_isSelected.set(isSelected);
+      this.isSelectedChange.emit(isSelected);
       this.#repeaterService.onItemSelectStateChange(this);
     }
   }
@@ -369,6 +371,7 @@ export class SkyRepeaterItemComponent
   readonly #idSvc = inject(SkyIdService);
 
   constructor() {
+    this.#repeaterService.registerItem(this);
     this.#slideForExpanded();
 
     this.#resourceService
@@ -406,7 +409,6 @@ export class SkyRepeaterItemComponent
   }
 
   public ngOnInit(): void {
-    this.#repeaterService.registerItem(this);
     this.#repeaterService.activeItemChange
       .pipe(takeUntil(this.#ngUnsubscribe))
       .subscribe((item) => {
@@ -662,13 +664,6 @@ export class SkyRepeaterItemComponent
     ) {
       this.isSelected = !this.isSelected;
     }
-  }
-
-  #singleSelectTabbableItem(): SkyRepeaterItemComponent | undefined {
-    const enabledItems = this.#repeaterService.items.filter(
-      (item) => !item.disabled,
-    );
-    return enabledItems.find((item) => item.isSelected) ?? enabledItems[0];
   }
 
   #isEventTargetInteractiveElement($event: Event): boolean {

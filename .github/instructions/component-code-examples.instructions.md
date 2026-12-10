@@ -49,6 +49,13 @@ examples predate these conventions.
   docs pipeline reads it.
 - Follow Angular best practices in
   [angular.instructions.md](./angular.instructions.md).
+- **Reactive forms**: build them with constructors — `new FormGroup`,
+  `new FormControl`, `new FormArray` — not `FormBuilder`, and never mix the
+  two. Give a control an explicit type when its initial value doesn't convey
+  it (e.g. `new FormControl<Person | undefined>(undefined)`). Constructors
+  are Angular's primary documented pattern, are no longer than the builder
+  for typed controls, and avoid the builder's `['', Validators.required]`
+  array shorthand, which readers misread and which can't carry a type.
 - Keep the example a clear, realistic showcase of the component's public API;
   it is consumer-facing documentation.
 
@@ -101,6 +108,17 @@ harness method should appear because the scenario needs it, not to tick it off.
   harness and assert their effect on the example
 - Use harness getters to assert state the example is responsible for, not to
   re-read the values you just filtered by
+- Assert what a field displays through its harness (e.g.
+  `getControl().getValue()`, `getSelectionsText()`), not by querying the DOM
+  or parsing the example's `<pre>` form-model display — that display is demo
+  chrome, and consumers' apps won't have it. These getters read the rendered
+  value, not the form control's model value, so they won't catch a model that
+  drifts from the display. Where the example acts on the model value, assert
+  that effect too (e.g. a validator's error via
+  `SkyInputBoxHarness.hasCustomFormError()`)
+- Don't call deprecated harness methods; use the replacement named in the
+  `@deprecated` tag. `@typescript-eslint/no-deprecated` only warns here, and
+  `npm run lint:affected` runs with `--quiet`, which hides warnings
 - Use **sub-harnesses** (context menus, forms, buttons, etc.) when the
   scenario reaches them
 - Include **error scenarios** when the example handles them (e.g. validation)
