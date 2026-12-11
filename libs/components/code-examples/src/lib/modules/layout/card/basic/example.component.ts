@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
 import { SkyCardModule } from '@skyux/layout';
@@ -10,7 +10,6 @@ import { SkyDropdownModule } from '@skyux/popovers';
 @Component({
   selector: 'app-layout-card-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     SkyButton,
@@ -20,10 +19,10 @@ import { SkyDropdownModule } from '@skyux/popovers';
   ],
 })
 export class LayoutCardBasicExampleComponent {
-  protected showAction = true;
-  protected showCheckbox = true;
-  protected showContent = true;
-  protected showTitle = true;
+  protected readonly showAction = signal(true);
+  protected readonly showCheckbox = signal(true);
+  protected readonly showContent = signal(true);
+  protected readonly showTitle = signal(true);
 
   protected triggerAlert(): void {
     alert('Action clicked!');

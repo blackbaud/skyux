@@ -1,8 +1,8 @@
-<sky-card [selectable]="showCheckbox">
-  @if (showTitle) {
+<sky-card [selectable]="showCheckbox()">
+  @if (showTitle()) {
     <sky-card-title> Large card </sky-card-title>
   }
-  @if (showContent) {
+  @if (showContent()) {
     <sky-card-content>
       This card examplenstrates the amount of space that is available for a card
       that uses the default large size. If the content does not require this
@@ -11,23 +11,27 @@
       whether it prompts users to action.
     </sky-card-content>
   }
-  @if (showAction) {
+  @if (showAction()) {
     <sky-card-actions>
-      <sky-button labelText="Action" (buttonClick)="triggerAlert()" />
+      <sky-button
+        data-sky-id="card-action-button"
+        labelText="Action"
+        (buttonClick)="triggerAlert()"
+      />
     </sky-card-actions>
   }
 </sky-card>
-<sky-card size="small" [selectable]="showCheckbox">
-  @if (showTitle) {
+<sky-card size="small" [selectable]="showCheckbox()">
+  @if (showTitle()) {
     <sky-card-title> Small card </sky-card-title>
   }
-  @if (showContent) {
+  @if (showContent()) {
     <sky-card-content>
       This card examplenstrates the reduced amount of space that is available
       when you set the card size to small.
     </sky-card-content>
   }
-  @if (showAction) {
+  @if (showAction()) {
     <sky-card-actions>
       <sky-dropdown buttonType="context-menu">
         <sky-dropdown-menu>
@@ -42,15 +46,31 @@
 
 <ul class="sky-theme-list-unstyled">
   <li>
-    <sky-checkbox labelText="Show title" [(ngModel)]="showTitle" />
+    <sky-checkbox
+      data-sky-id="show-title-checkbox"
+      labelText="Show title"
+      [(ngModel)]="showTitle"
+    />
   </li>
   <li>
-    <sky-checkbox labelText="Show content" [(ngModel)]="showContent" />
+    <sky-checkbox
+      data-sky-id="show-content-checkbox"
+      labelText="Show content"
+      [(ngModel)]="showContent"
+    />
   </li>
   <li>
-    <sky-checkbox labelText="Show action" [(ngModel)]="showAction" />
+    <sky-checkbox
+      data-sky-id="show-action-checkbox"
+      labelText="Show action"
+      [(ngModel)]="showAction"
+    />
   </li>
   <li>
-    <sky-checkbox labelText="Show checkbox" [(ngModel)]="showCheckbox" />
+    <sky-checkbox
+      data-sky-id="show-checkbox-checkbox"
+      labelText="Show checkbox"
+      [(ngModel)]="showCheckbox"
+    />
   </li>
 </ul>

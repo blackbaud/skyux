@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SkyFluidGridGutterSizeType, SkyFluidGridModule } from '@skyux/layout';
+import { Component } from '@angular/core';
+import { SkyFluidGridModule } from '@skyux/layout';
 
 /**
  * @title Fluid grid with basic setup
@@ -15,9 +15,6 @@ import { SkyFluidGridGutterSizeType, SkyFluidGridModule } from '@skyux/layout';
       }
     `,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyFluidGridModule],
 })
-export class LayoutFluidGridBasicExampleComponent {
-  public gutterSize: SkyFluidGridGutterSizeType | undefined;
-}
+export class LayoutFluidGridBasicExampleComponent {}
