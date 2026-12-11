@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   linkedSignal,
@@ -19,7 +18,6 @@ import { FruitServerResult, getServerItems } from './data';
 @Component({
   selector: 'app-data-manager-resource-example',
   templateUrl: './example.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyDataManagerModule],
 })
 export class DataManagerResourceExample {
