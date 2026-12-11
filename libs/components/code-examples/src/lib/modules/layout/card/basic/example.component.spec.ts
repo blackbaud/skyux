@@ -75,6 +75,21 @@ describe('Basic card example', () => {
     ).toBeResolvedTo(null);
   });
 
+  it('should hide the card checkboxes', async () => {
+    const { loader } = await setupTest();
+
+    // The four example controls plus one selection checkbox per card.
+    expect((await loader.getAllHarnesses(SkyCheckboxHarness)).length).toBe(6);
+
+    await (
+      await loader.getHarness(
+        SkyCheckboxHarness.with({ dataSkyId: 'show-checkbox-checkbox' }),
+      )
+    ).uncheck();
+
+    expect((await loader.getAllHarnesses(SkyCheckboxHarness)).length).toBe(4);
+  });
+
   it('should alert when the large card action is clicked', async () => {
     const { loader } = await setupTest();
     const alertSpy = spyOn(window, 'alert');

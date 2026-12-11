@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SkyFluidGridGutterSizeType, SkyFluidGridModule } from '@skyux/layout';
+import { SkyFluidGridModule } from '@skyux/layout';
 
 /**
  * @title Fluid grid with basic setup
@@ -17,6 +17,4 @@ import { SkyFluidGridGutterSizeType, SkyFluidGridModule } from '@skyux/layout';
   ],
   imports: [SkyFluidGridModule],
 })
-export class LayoutFluidGridBasicExampleComponent {
-  protected readonly gutterSize: SkyFluidGridGutterSizeType = 'large';
-}
+export class LayoutFluidGridBasicExampleComponent {}

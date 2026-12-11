@@ -52,7 +52,7 @@ describe('Basic fluid grid', () => {
     await expectAsync(fluidGridHarness.hasMargin()).toBeResolvedTo(false);
   });
 
-  it('should use the large gutter size by default', async () => {
+  it('should use the large gutter size', async () => {
     const { fluidGridHarness, fixture } = await setupTest();
 
     fixture.detectChanges();
