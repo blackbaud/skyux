@@ -46,6 +46,7 @@ jobs:
       group: ${{ github.workflow }}-install-deps-${{ github.event.pull_request.number || github.head_ref || github.ref_name }}
       cancel-in-progress: true
     outputs:
+      node-version: ${{ steps.setup-node.outputs.node-version }}
       parameters: ${{ steps.parameters.outputs.parameters }}
       pr-number: ${{ steps.set-shas.outputs.pr-number }}
       pr-labels: ${{ steps.set-shas.outputs.pr-labels }}
@@ -61,9 +62,15 @@ jobs:
           persist-credentials: false
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
-      - name: Install dependencies
-        # Load from main, not the PR checkout: pull_request_target runs main's workflow, and the PR branch may not have this action.
-        uses: blackbaud/skyux/.github/actions/install-dependencies@main
+      - uses: actions/setup-node@v7
+        id: setup-node
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
+      - name: npm install
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
       - name: Derive appropriate SHAs for base and head for `nx affected` commands
         id: set-shas
         uses: ./.github/actions/nx-set-shas
@@ -115,9 +122,16 @@ jobs:
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
         if: ${{ matrix.project != 'skip' }}
-      - name: Install dependencies
-        uses: blackbaud/skyux/.github/actions/install-dependencies@main
+      - uses: actions/setup-node@v7
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
         if: ${{ matrix.project != 'skip' }}
+      - name: npm install
+        if: ${{ matrix.project != 'skip' }}
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
       - name: Build ${{ matrix.project }}
         run: npx nx run ${{ matrix.project }}:build-storybook:ci --no-parallel
         if: ${{ matrix.project != 'skip' }}
@@ -162,9 +176,16 @@ jobs:
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
         if: ${{ fromJson(needs.install-deps.outputs.parameters).ghPagesRepo == 'skyux-pr-preview' }}
-      - name: Install dependencies
-        uses: blackbaud/skyux/.github/actions/install-dependencies@main
+      - uses: actions/setup-node@v7
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
         if: ${{ fromJson(needs.install-deps.outputs.parameters).ghPagesRepo == 'skyux-pr-preview' }}
+      - name: npm install
+        if: ${{ fromJson(needs.install-deps.outputs.parameters).ghPagesRepo == 'skyux-pr-preview' }}
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
       - name: Build ${{ matrix.app }}
         run: |
           npx nx build ${{ matrix.app }} \
@@ -222,8 +243,6 @@ jobs:
           persist-credentials: false
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
-      # Plain npm ci, not install-dependencies: this job keeps fork code out, so it must not restore a node_modules
-      # that a fork run could have written to the cache.
       - uses: actions/setup-node@v7
         with:
           cache: 'npm'
@@ -300,29 +319,19 @@ jobs:
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
         if: ${{ matrix.project != 'skip' }}
-      - name: Install dependencies
-        uses: blackbaud/skyux/.github/actions/install-dependencies@main
-        if: ${{ matrix.project != 'skip' }}
-      - name: Restore Cypress binary
-        if: ${{ matrix.project != 'skip' }}
-        uses: actions/cache/restore@v5
-        id: cache-cypress
+      - uses: actions/setup-node@v7
         with:
-          path: ~/.cache/Cypress
-          key: cypress-${{ runner.os }}-${{ hashFiles('node_modules/cypress/package.json') }}
-      - name: Install Cypress binary
-        if: ${{ matrix.project != 'skip' && steps.cache-cypress.outputs.cache-hit != 'true' }}
-        run: npx cypress install
-      - name: Save Cypress binary
-        # Only pushes save, so the cache always comes from reviewed code.
-        if: ${{ matrix.project != 'skip' && steps.cache-cypress.outputs.cache-hit != 'true' && github.event_name == 'push' }}
-        uses: actions/cache/save@v5
-        with:
-          path: ~/.cache/Cypress
-          key: ${{ steps.cache-cypress.outputs.cache-primary-key }}
+          cache: 'npm'
+          node-version-file: '.nvmrc'
+        if: ${{ matrix.project != 'skip' }}
+      - name: npm install
+        if: ${{ matrix.project != 'skip' }}
+        run: |
+          npm ci
+          npx cypress install
       - name: Build e2e-schematics
-        # Used by .github/actions/e2e-affected/action.yml. Built here rather than cached: the build takes seconds,
-        # and a cache written by pull_request_target runs would land in the base branch's scope.
+        # Used by .github/actions/e2e-affected/action.yml. Built, not cached: pull_request_target runs can write
+        # the base branch's cache, and this job runs the output with Percy tokens.
         if: ${{ matrix.project != 'skip' }}
         run: 'npx nx build e2e-schematics --no-parallel'
       - name: Check if ${{ matrix.project }} is affected
@@ -465,8 +474,6 @@ jobs:
           persist-credentials: false
           # Assume the environment-check requires fork PR code to be vetted and trusted.
           allow-unsafe-pr-checkout: true
-      # Plain npm ci, not install-dependencies: this job keeps fork code out, so it must not restore a node_modules
-      # that a fork run could have written to the cache.
       - uses: actions/setup-node@v7
         with:
           cache: 'npm'
