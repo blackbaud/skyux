@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyFluidGridModule } from '@skyux/layout';
 
 /**
@@ -15,7 +15,6 @@ import { SkyFluidGridModule } from '@skyux/layout';
       }
     `,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyFluidGridModule],
 })
 export class LayoutFluidGridInsetExampleComponent {}
