@@ -190,17 +190,53 @@ describe('Chart.js component', () => {
       expect(chart.data.datasets[0].data).toEqual([3, 4, 5]);
     });
 
-    it('should update the existing chart when web fonts finish loading', () => {
+    // Chart.js caches axis label widths by font string, so an update would
+    // keep the axes sized for the fallback font.
+    it('should recreate the chart when web fonts finish loading', () => {
       fixture.detectChanges();
 
       const chart = getChart();
-      const updateSpy = spyOn(chart, 'update').and.callThrough();
+      const destroySpy = spyOn(chart, 'destroy').and.callThrough();
 
       document.fonts.dispatchEvent(new Event('loadingdone'));
       fixture.detectChanges();
 
-      expect(updateSpy).toHaveBeenCalled();
-      expect(getChart()).toBe(chart);
+      expect(destroySpy).toHaveBeenCalled();
+      expect(getChart()).not.toBe(chart);
+      expect(getChart().data.datasets[0].data).toEqual([1, 2, 3]);
+
+      // Later changes update the recreated chart rather than recreating it.
+      const recreated = getChart();
+      component.config.set(buildConfig([3, 4, 5]));
+      fixture.detectChanges();
+
+      expect(getChart()).toBe(recreated);
+      expect(recreated.data.datasets[0].data).toEqual([3, 4, 5]);
+    });
+
+    it('should keep the focused data point and its tooltip when web fonts finish loading', async () => {
+      await render();
+
+      getDataPoint('b', 'First').focus();
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      await render();
+
+      expect(getFocusedDataPoint()).toBe('b/First');
+      expect(getChart().tooltip?.getActiveElements()).toEqual([
+        jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
+      ]);
+    });
+
+    it('should keep a dismissed tooltip closed when web fonts finish loading', async () => {
+      await render();
+
+      getDataPoint('b', 'First').focus();
+      pressKey(getDataPoint('b', 'First'), 'Escape');
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      await render();
+
+      expect(getFocusedDataPoint()).toBe('b/First');
+      expect(getChart().tooltip?.getActiveElements()).toEqual([]);
     });
 
     it('should destroy the chart when destroyed', () => {

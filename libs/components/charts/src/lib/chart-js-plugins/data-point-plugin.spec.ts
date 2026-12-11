@@ -148,6 +148,23 @@ describe('Data point plugin', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
+  // The plugin outlives the chart when the chart is recreated, for example
+  // after a web font loads.
+  function recreateChart(data: number[]): void {
+    const canvas = chart.canvas;
+    chart.destroy();
+
+    chart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: ['a', 'b', 'c'].slice(0, data.length),
+        datasets: [{ label: 'First', data }],
+      },
+      options: { animation: false, maintainAspectRatio: false },
+      plugins: [dataPointPlugin.plugin],
+    });
+  }
+
   async function hover(dataPoint: SkyChartJsDataPointIndex): Promise<void> {
     await dispatchCanvasEvent('mousemove', getCenter(dataPoint));
   }
@@ -214,6 +231,28 @@ describe('Data point plugin', () => {
       expect(chart.getActiveElements()).toEqual([
         jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
       ]);
+    });
+
+    it('should show the tooltip for the focused data point again on a recreated chart', () => {
+      dataPointPlugin.setFocusedDataPoint({ datasetIndex: 0, index: 1 });
+      recreateChart([1, 2, 3]);
+
+      expect(chart.tooltip?.getActiveElements()).toEqual([]);
+
+      dataPointPlugin.showFocusedTooltip();
+
+      expect(chart.tooltip?.getActiveElements()).toEqual([
+        jasmine.objectContaining({ datasetIndex: 0, index: 1 }),
+      ]);
+    });
+
+    it('should not show a tooltip on a recreated chart without the focused data point', () => {
+      dataPointPlugin.setFocusedDataPoint({ datasetIndex: 0, index: 2 });
+      recreateChart([1, 2]);
+
+      dataPointPlugin.showFocusedTooltip();
+
+      expect(chart.tooltip?.getActiveElements()).toEqual([]);
     });
 
     it('should list every series in the tooltip when the tooltip is shared, like a hover', () => {
