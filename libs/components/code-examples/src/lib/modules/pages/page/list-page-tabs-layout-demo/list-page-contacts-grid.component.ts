@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { SkyAgGridModule, SkyAgGridService } from '@skyux/ag-grid';
 import {
   SkyDataManagerModule,
@@ -16,12 +10,7 @@ import { SkyButton } from '@skyux/forms';
 import { SkyListSummaryModule } from '@skyux/lists';
 
 import { AgGridAngular } from 'ag-grid-angular';
-import {
-  AllCommunityModule,
-  ColDef,
-  GridOptions,
-  ModuleRegistry,
-} from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 
 import { ContactContextMenuComponent } from './contact-context-menu.component';
 import { ContactLinkCellRendererComponent } from './contact-link-cell-renderer.component';
@@ -38,7 +27,6 @@ interface Contact {
   selector: 'app-list-page-contacts-grid',
   templateUrl: './list-page-contacts-grid.component.html',
   providers: [SkyDataManagerService],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AgGridAngular,
     SkyAgGridModule,
@@ -47,11 +35,8 @@ interface Contact {
     SkyListSummaryModule,
   ],
 })
-export class ListPageContactsGridComponent implements OnInit {
-  @Input()
-  public contacts: Contact[] = [];
-
-  protected gridOptions: GridOptions;
+export class ListPageContactsGridComponent {
+  public readonly contacts = input.required<Contact[]>();
 
   #dataManagerService = inject(SkyDataManagerService);
   #agGridSvc = inject(SkyAgGridService);
@@ -96,15 +81,13 @@ export class ListPageContactsGridComponent implements OnInit {
     ],
   };
 
-  constructor() {
-    this.gridOptions = this.#agGridSvc.getGridOptions({
-      gridOptions: {
-        columnDefs: this.#columnDefs,
-      },
-    });
-  }
+  protected readonly gridOptions = this.#agGridSvc.getGridOptions({
+    gridOptions: {
+      columnDefs: this.#columnDefs,
+    },
+  });
 
-  public ngOnInit(): void {
+  constructor() {
     this.#dataManagerService.initDataManager({
       activeViewId: 'gridView',
       dataManagerConfig: {},
