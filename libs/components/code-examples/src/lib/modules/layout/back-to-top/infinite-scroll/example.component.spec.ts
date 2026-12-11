@@ -2,7 +2,10 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { SkyAppTestUtility } from '@skyux/core/testing';
 import { SkyBackToTopHarness } from '@skyux/layout/testing';
-import { SkyInfiniteScrollHarness } from '@skyux/lists/testing';
+import {
+  SkyInfiniteScrollHarness,
+  SkyRepeaterHarness,
+} from '@skyux/lists/testing';
 
 import { LayoutBackToTopInfiniteScrollExampleComponent } from './example.component';
 
@@ -36,11 +39,19 @@ describe('Back to top repeater with infinite scroll example', () => {
     const infiniteScrollHarness = await loader.getHarness(
       SkyInfiniteScrollHarness,
     );
+    const repeaterHarness = await loader.getHarness(SkyRepeaterHarness);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect((await repeaterHarness.getRepeaterItems()).length).toBe(10);
 
     await infiniteScrollHarness.loadMore();
 
     fixture.detectChanges();
     await fixture.whenStable();
+
+    expect((await repeaterHarness.getRepeaterItems()).length).toBe(20);
 
     window.scrollTo(0, document.body.scrollHeight);
     SkyAppTestUtility.fireDomEvent(window, 'scroll');
