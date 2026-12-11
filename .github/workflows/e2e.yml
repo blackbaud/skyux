@@ -99,16 +99,6 @@ jobs:
           echo "$PARAMETERS" | jq
         env:
           PARAMETERS: ${{ steps.parameters.outputs.parameters }}
-      - name: Cache e2e-schematics
-        uses: actions/cache@v5
-        id: cache-e2e-schematics
-        with:
-          path: ./dist/libs/sdk/e2e-schematics
-          key: e2e-schematics-${{ runner.os }}-${{ hashFiles('package-lock.json','libs/sdk/e2e-schematics/src/workflow/**/*.ts') }}
-      - name: Build e2e-schematics
-        # Used by .github/actions/e2e-affected/action.yml
-        if: steps.cache-e2e-schematics.outputs.cache-hit != 'true'
-        run: 'npx nx build e2e-schematics --no-parallel'
 
   build-storybook:
     name: Build Project Storybook
@@ -339,16 +329,10 @@ jobs:
         run: |
           npm ci
           npx cypress install
-      - name: Cache e2e-schematics
-        if: ${{ matrix.project != 'skip' }}
-        uses: actions/cache/restore@v5
-        id: cache-e2e-schematics
-        with:
-          path: ./dist/libs/sdk/e2e-schematics
-          key: e2e-schematics-${{ runner.os }}-${{ hashFiles('package-lock.json','libs/sdk/e2e-schematics/src/workflow/**/*.ts') }}
       - name: Build e2e-schematics
-        # Used by .github/actions/e2e-affected/action.yml
-        if: ${{ matrix.project != 'skip' && steps.cache-e2e-schematics.outputs.cache-hit != 'true' }}
+        # Used by .github/actions/e2e-affected/action.yml. Built, not cached: pull_request_target runs can write
+        # the base branch's cache, and this job runs the output with Percy tokens.
+        if: ${{ matrix.project != 'skip' }}
         run: 'npx nx build e2e-schematics --no-parallel'
       - name: Check if ${{ matrix.project }} is affected
         if: ${{ matrix.project != 'skip' }}
