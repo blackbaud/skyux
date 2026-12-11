@@ -1,10 +1,10 @@
 <sky-button
   data-sky-id="toggle-wait-button"
   labelText="Toggle wait"
-  (buttonClick)="isWaiting = !isWaiting"
+  (buttonClick)="isWaiting.set(!isWaiting())"
 />
 
 <div class="wrapper">
   The <sky-code>sky-wait</sky-code> directive can apply to a large area.
-  <sky-wait data-sky-id="wait-example" [isWaiting]="isWaiting" />
+  <sky-wait data-sky-id="wait-example" [isWaiting]="isWaiting()" />
 </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyToken, SkyTokensModule } from '@skyux/indicators';
 
 /**
@@ -7,13 +7,10 @@ import { SkyToken, SkyTokensModule } from '@skyux/indicators';
 @Component({
   selector: 'app-indicators-tokens-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyTokensModule],
 })
 export class IndicatorsTokensBasicExampleComponent {
-  public colors: SkyToken<{
-    name: string;
-  }>[] = [
+  protected readonly colors = signal<SkyToken<{ name: string }>[]>([
     { value: { name: 'Red' } },
     { value: { name: 'Black' } },
     { value: { name: 'Blue' } },
@@ -25,5 +22,5 @@ export class IndicatorsTokensBasicExampleComponent {
     { value: { name: 'Turquoise' } },
     { value: { name: 'White' } },
     { value: { name: 'Yellow' } },
-  ];
+  ]);
 }

@@ -17,11 +17,11 @@ describe('Basic label', () => {
     );
 
     if (options?.daysUntilDue !== undefined) {
-      fixture.componentInstance.daysUntilDue = options.daysUntilDue;
+      fixture.componentRef.setInput('daysUntilDue', options.daysUntilDue);
     }
 
     if (options?.submitted !== undefined) {
-      fixture.componentInstance.submitted = options.submitted;
+      fixture.componentRef.setInput('submitted', options.submitted);
     }
 
     const loader = TestbedHarnessEnvironment.loader(fixture);
