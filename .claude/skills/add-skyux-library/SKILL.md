@@ -129,7 +129,7 @@ Work top to bottom. **Always mirror an existing sibling library** (e.g.
 3. **Create the public API barrel.** Add `src/index.ts`. Every public export
    MUST be prefixed with `sky`/`Sky`. Export new components and directives by
    their own name
-   (e.g. `export { SkyThingComponent } from './lib/.../thing.component';`), not
+   (e.g. `export { SkyThing } from './lib/modules/thing/thing';`), not
    under an obscured `as λN` alias. Some existing libraries still export older
    components/directives under `λ` aliases; that is a legacy pattern — do NOT
    replicate it for new exports.
