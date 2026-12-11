@@ -28,16 +28,16 @@
   (buttonClick)="openDeleteConfirm()"
 />
 
-@if (selectedAction) {
-  @if (selectedText) {
+@if (selectedAction()) {
+  @if (selectedText()) {
     <p class="displayed-text">
-      You selected the "{{ selectedText }}" button, which has an action of "{{
-        selectedAction
+      You selected the "{{ selectedText() }}" button, which has an action of "{{
+        selectedAction()
       }}."
     </p>
   } @else {
     <p class="displayed-text">
-      You selected the "{{ selectedAction }}" action.
+      You selected the "{{ selectedAction() }}" action.
     </p>
   }
 }

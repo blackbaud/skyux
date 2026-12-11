@@ -1107,6 +1107,101 @@ describe('Convert Stache code block to code block', () => {
     },
   );
 
+  describe("Stache's clipboard package, which Stache's code block peers on", () => {
+    const CLIPBOARD_PACKAGE = '@blackbaud/skyux-lib-clipboard';
+    const codeBlockComponent = stripIndents`
+      import { Component } from '@angular/core';
+      import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+      @Component({
+        selector: 'app-foo',
+        imports: [SkyCodeBlockModule],
+        template: '<sky-code-block languageType="json" fileName="a.json" [code]="code" />',
+      })
+      export class FooComponent {}
+    `;
+    const dependencies = {
+      [STACHE_PACKAGE]: '14.0.0',
+      [CLIPBOARD_PACKAGE]: '14.0.0',
+    };
+
+    it('should be removed when nothing imports it', async () => {
+      const result = await convert(
+        await setup(
+          { 'src/app/foo.component.ts': codeBlockComponent },
+          dependencies,
+        ),
+      );
+
+      expect(getDependencies(result)[CLIPBOARD_PACKAGE]).toBeUndefined();
+    });
+
+    it('should be removed when only unused code block modules are removed', async () => {
+      const result = await convert(
+        await setup(
+          {
+            'src/app/plain.component.ts': stripIndents`
+              import { Component } from '@angular/core';
+              import { SkyCodeBlockModule } from '${STACHE_PACKAGE}';
+
+              @Component({
+                selector: 'app-plain',
+                imports: [SkyCodeBlockModule],
+                template: '<p>No code</p>',
+              })
+              export class PlainComponent {}
+            `,
+          },
+          dependencies,
+        ),
+      );
+
+      expect(getDependencies(result)[CLIPBOARD_PACKAGE]).toBeUndefined();
+    });
+
+    it('should stay while something imports it', async () => {
+      const result = await convert(
+        await setup(
+          {
+            'src/app/foo.component.ts': codeBlockComponent,
+            'src/app/bar.module.ts': stripIndents`
+              import { NgModule } from '@angular/core';
+              import { SkyClipboardModule } from '${CLIPBOARD_PACKAGE}';
+
+              @NgModule({ imports: [SkyClipboardModule] })
+              export class BarModule {}
+            `,
+          },
+          dependencies,
+        ),
+      );
+
+      expect(getDependencies(result)[CLIPBOARD_PACKAGE]).toEqual('14.0.0');
+    });
+
+    it("should stay while Stache's code block package is still used", async () => {
+      const result = await convert(
+        await setup(
+          {
+            'src/app/foo.component.ts': codeBlockComponent,
+            'src/app/bar.module.ts': stripIndents`
+              import { NgModule } from '@angular/core';
+              import { SkyCodeModule } from '${STACHE_PACKAGE}';
+
+              @NgModule({ exports: [SkyCodeModule] })
+              export class BarModule {}
+            `,
+          },
+          dependencies,
+        ),
+      );
+
+      const remainingDependencies = getDependencies(result);
+      expect(remainingDependencies[STACHE_PACKAGE]).toEqual('14.0.0');
+      expect(remainingDependencies[CLIPBOARD_PACKAGE]).toEqual('14.0.0');
+    });
+  });
+
   it('should keep an existing @skyux/code version', async () => {
     const tree = await setup(
       {

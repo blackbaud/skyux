@@ -13,20 +13,14 @@ import { ModalDemoDataService } from './data.service';
   imports: [ReactiveFormsModule, SkyButton, SkyInputBoxModule, SkyModalModule],
 })
 export class ModalComponent {
-  protected exampleForm: FormGroup<{
-    value1: FormControl<string | null | undefined>;
-  }>;
-
   readonly #context = inject(ModalDemoContext);
   readonly #dataSvc = inject(ModalDemoDataService);
   readonly #instance = inject(SkyModalInstance);
   readonly #waitSvc = inject(SkyWaitService);
 
-  constructor() {
-    this.exampleForm = new FormGroup({
-      value1: new FormControl(this.#context.data.value1),
-    });
-  }
+  protected readonly exampleForm = new FormGroup({
+    value1: new FormControl(this.#context.data.value1),
+  });
 
   protected saveForm(): void {
     // Use the data service to save the data.

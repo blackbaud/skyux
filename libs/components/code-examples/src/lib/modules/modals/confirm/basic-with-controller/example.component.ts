@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyConfirmService } from '@skyux/modals';
 
@@ -7,7 +7,6 @@ import { SkyConfirmService } from '@skyux/modals';
  */
 @Component({
   selector: 'app-modals-confirm-basic-with-controller-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton],
   template: `<sky-button
     ariaHasPopup="dialog"
@@ -20,7 +19,7 @@ export class ModalsConfirmBasicWithControllerExampleComponent {
 
   readonly #confirmSvc = inject(SkyConfirmService);
 
-  public launchConfirm(): void {
+  protected launchConfirm(): void {
     const dialog = this.#confirmSvc.open({
       message: 'Are you sure?',
     });

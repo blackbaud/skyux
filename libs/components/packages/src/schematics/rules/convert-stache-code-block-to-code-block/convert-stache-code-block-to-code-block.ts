@@ -14,12 +14,14 @@ import ts from 'typescript';
 
 import {
   ensurePeersInstalled,
+  isPackageListed,
   removeUnusedPackageDependency,
   swapPackageDependency,
 } from '../../utility/dependencies';
 import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
+  addTodoComment,
   forEachTemplate,
   getElementsByTagName,
   parseTemplate,
@@ -35,6 +37,8 @@ import { visitProjectFiles } from '../../utility/visit-project-files';
 
 const STACHE_PACKAGE = '@blackbaud/skyux-lib-code-block';
 const STACHE_CLASS_NAME = 'SkyCodeBlockModule';
+// Stache's code block peers on Stache's clipboard package.
+const STACHE_CLIPBOARD_PACKAGE = '@blackbaud/skyux-lib-clipboard';
 const SKYUX_PACKAGE = '@skyux/code';
 // The SKY UX packages that `@skyux/code` needs, directly or through another
 // peer, beyond those that Stache's package and its peers already need.
@@ -197,27 +201,6 @@ function convertBooleanInputs(
 }
 
 /**
- * Inserts a TODO comment above the element, on its own line unless the
- * template is in a single- or double-quoted string, which can't span lines.
- */
-function addTodo(
-  recorder: UpdateRecorder,
-  content: string,
-  offset: number,
-  element: ElementWithLocation,
-  message: string,
-): void {
-  const start = offset + element.sourceCodeLocation.startOffset;
-  const lineStart = content.lastIndexOf('\n', start - 1) + 1;
-  const leadingText = content.slice(lineStart, start);
-  const indent = /^\s*$/.test(leadingText) ? leadingText : '';
-  const isQuoted = content[offset - 1] === "'" || content[offset - 1] === '"';
-  const separator = isQuoted ? ' ' : getEOL(content) + indent;
-
-  recorder.insertLeft(start, `<!-- ${TODO_PREFIX} ${message} -->${separator}`);
-}
-
-/**
  * Renames Stache's `fileName` to `labelText`, which `SkyCodeBlock` requires.
  * A code block without a file name gets a placeholder label and a TODO to
  * replace it.
@@ -258,12 +241,12 @@ function convertFileName(
     );
   }
 
-  addTodo(
+  addTodoComment(
     recorder,
     content,
     offset,
     element,
-    `Replace ${placeholder} with a label that describes the code, such as its file name.`,
+    `${TODO_PREFIX} Replace ${placeholder} with a label that describes the code, such as its file name.`,
   );
 }
 
@@ -806,6 +789,25 @@ function convertTemplates(
 }
 
 /**
+ * Removes Stache's clipboard package once nothing lists Stache's code block
+ * package, which peers on it, and nothing imports it. The copy to clipboard
+ * converter keeps it while the code block package is listed, so this removes
+ * it whichever converter runs first.
+ */
+async function removeUnusedStacheClipboardPackage(
+  tree: Tree,
+  projectPath: string,
+): Promise<void> {
+  if (!isPackageListed(tree, projectPath, STACHE_PACKAGE)) {
+    await removeUnusedPackageDependency(
+      tree,
+      projectPath,
+      STACHE_CLIPBOARD_PACKAGE,
+    );
+  }
+}
+
+/**
  * Replaces Stache's `SkyCodeBlockModule` with SKY UX's standalone
  * `SkyCodeBlock`, which uses the same `sky-code-block` selector. Each
  * `<sky-code-block>` in the project's templates gets a supported
@@ -904,6 +906,7 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
       // Removing unused modules may leave nothing importing Stache, and
       // nothing needs `@skyux/code`.
       await removeUnusedPackageDependency(tree, projectPath, STACHE_PACKAGE);
+      await removeUnusedStacheClipboardPackage(tree, projectPath);
       return;
     }
 
@@ -911,13 +914,16 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
 
     // `SkyCodeModule` comes from the same package, so it stays installed while
     // anything still imports it.
+    const addSkyuxPackage = await swapPackageDependency(
+      tree,
+      projectPath,
+      STACHE_PACKAGE,
+      SKYUX_PACKAGE,
+    );
+    await removeUnusedStacheClipboardPackage(tree, projectPath);
+
     return chain([
-      (await swapPackageDependency(
-        tree,
-        projectPath,
-        STACHE_PACKAGE,
-        SKYUX_PACKAGE,
-      )) ?? noop(),
+      addSkyuxPackage ?? noop(),
       ensurePeersInstalled(SKYUX_PACKAGE, SKYUX_PEERS),
     ]);
   };
