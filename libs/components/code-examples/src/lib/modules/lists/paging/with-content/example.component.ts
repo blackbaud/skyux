@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyDescriptionListModule } from '@skyux/layout';
 import {
@@ -22,7 +22,7 @@ import { DemoDataService } from './demo-data.service';
 export class ListsPagingWithContentExampleComponent {
   #demoDataSvc = inject(DemoDataService);
 
-  protected currentPage = 1;
+  protected readonly currentPage = signal(1);
   protected pageSize = 5;
   protected contentChange = new Subject<SkyPagingContentChangeArgs>();
 
