@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyDatepickerHarness } from '@skyux/datetime/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 
@@ -9,7 +9,6 @@ describe('Fuzzy datepicker example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
     inputHarness: SkyInputBoxHarness;
     datepickerHarness: SkyDatepickerHarness;
-    fixture: ComponentFixture<DatetimeDatepickerFuzzyExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       DatetimeDatepickerFuzzyExampleComponent,
@@ -25,7 +24,7 @@ describe('Fuzzy datepicker example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { inputHarness, datepickerHarness, fixture };
+    return { inputHarness, datepickerHarness };
   }
 
   beforeEach(() => {
@@ -35,7 +34,7 @@ describe('Fuzzy datepicker example', () => {
   });
 
   it('should have initial setup values', async () => {
-    const { inputHarness, datepickerHarness, fixture } = await setupTest({
+    const { inputHarness, datepickerHarness } = await setupTest({
       dataSkyId: 'fuzzy-datepicker-example',
     });
 
@@ -47,7 +46,7 @@ describe('Fuzzy datepicker example', () => {
 
     await inputHarness.clickHelpInline();
     await expectAsync(inputHarness.getHelpPopoverContent()).toBeResolvedTo(
-      fixture.componentInstance.helpPopoverContent,
+      'Your date of birth ensures that your benefits include the supplemental at-home services for your age group.',
     );
 
     await datepickerHarness.clickCalendarButton();
@@ -55,5 +54,15 @@ describe('Fuzzy datepicker example', () => {
     await expectAsync(calendarHarness.getSelectedValue()).toBeResolvedTo(
       'Saturday, November 5th 1955',
     );
+  });
+
+  it('should display the initial value as a fuzzy date', async () => {
+    const { datepickerHarness } = await setupTest({
+      dataSkyId: 'fuzzy-datepicker-example',
+    });
+
+    const input = await datepickerHarness.getControl();
+
+    await expectAsync(input.getValue()).toBeResolvedTo('11/05/1955');
   });
 });

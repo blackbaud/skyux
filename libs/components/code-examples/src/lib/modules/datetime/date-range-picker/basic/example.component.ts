@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
-  FormsModule,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -12,6 +12,8 @@ import {
   SkyDateRangeCalculatorId,
   SkyDateRangePickerModule,
 } from '@skyux/datetime';
+
+import { map } from 'rxjs';
 
 function dateRangeExcludesWeekend(
   control: AbstractControl<SkyDateRangeCalculation>,
@@ -38,8 +40,7 @@ function dateRangeExcludesWeekend(
 @Component({
   selector: 'app-datetime-date-range-picker-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyDateRangePickerModule],
+  imports: [ReactiveFormsModule, SkyDateRangePickerModule],
 })
 export class DatetimeDateRangePickerBasicExampleComponent {
   protected dateFormat: string | undefined;
@@ -61,7 +62,16 @@ export class DatetimeDateRangePickerBasicExampleComponent {
     },
   );
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     lastDonation: this.lastDonation,
   });
+
+  // The picker updates the control after a delay, so derive the error state
+  // from status changes to keep it in sync under OnPush change detection.
+  protected readonly hasDateWeekendError = toSignal(
+    this.lastDonation.statusChanges.pipe(
+      map(() => this.lastDonation.hasError('dateWeekend')),
+    ),
+    { initialValue: false },
+  );
 }

@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyDatepickerHarness } from '@skyux/datetime/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 
@@ -9,7 +9,6 @@ describe('Basic datepicker example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
     inputHarness: SkyInputBoxHarness;
     datepickerHarness: SkyDatepickerHarness;
-    fixture: ComponentFixture<DatetimeDatepickerBasicExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       DatetimeDatepickerBasicExampleComponent,
@@ -25,7 +24,7 @@ describe('Basic datepicker example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { inputHarness, datepickerHarness, fixture };
+    return { inputHarness, datepickerHarness };
   }
 
   beforeEach(() => {
@@ -35,7 +34,7 @@ describe('Basic datepicker example', () => {
   });
 
   it('should have initial setup values', async () => {
-    const { inputHarness, datepickerHarness, fixture } = await setupTest({
+    const { inputHarness, datepickerHarness } = await setupTest({
       dataSkyId: 'datepicker-example',
     });
 
@@ -47,7 +46,7 @@ describe('Basic datepicker example', () => {
 
     await inputHarness.clickHelpInline();
     await expectAsync(inputHarness.getHelpPopoverContent()).toBeResolvedTo(
-      fixture.componentInstance.helpPopoverContent,
+      'If you need help with registration, choose a date at least 8 business days after you arrive. The process takes up to 7 business days from the start date.',
     );
 
     await datepickerHarness.clickCalendarButton();

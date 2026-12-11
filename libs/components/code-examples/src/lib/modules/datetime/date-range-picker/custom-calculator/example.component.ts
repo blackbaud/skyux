@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -44,7 +44,7 @@ export class DatetimeDateRangePickerCustomCalculatorExampleComponent {
     { nonNullable: true },
   );
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     lastDonation: this.lastDonation,
   });
 
