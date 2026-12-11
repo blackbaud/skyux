@@ -34,22 +34,22 @@ tooling.
   [AGENTS.md](../../../AGENTS.md): `<name>.ts`, `<name>.html`, `<name>.scss`,
   and `<name>.spec.ts`, with a `Sky<Name>` class (e.g. `SkyCode` in
   `libs/components/code/src/lib/modules/code/code.ts`).
-- Do NOT create an `NgModule` for a new component. Consumers import the
+- Don't create an `NgModule` for a new component. Consumers import the
   standalone component directly.
-- Components are **standalone**; do NOT set `standalone: true` explicitly in
-  the decorator. OnPush is Angular's default change detection, so do NOT set
+- Components are **standalone**; don't set `standalone: true` explicitly in
+  the decorator. OnPush is Angular's default change detection, so don't set
   `changeDetection` in the decorator either. Use `input()`/`output()` and
   signals. Follow
   [angular.instructions.md](../../../.github/instructions/angular.instructions.md).
 - Many existing components still use `*.component.*` file names, a
   `Component` class suffix, and an `NgModule` wrapper. That is a legacy
-  pattern — do NOT copy it into new components.
-- The public API is the `src/index.ts` barrel. Public exports MUST be
+  pattern — don't copy it into new components.
+- The public API is the `src/index.ts` barrel. Public exports must be
   prefixed with `sky`/`Sky` (e.g. `SkyThing`, `SkyThingHarness`). Export the
   component by its own name (e.g.
   `export { SkyThing } from './lib/modules/thing/thing';`). Some existing
   libraries export older components under obscured aliases (e.g.
-  `as λ1`); that is a legacy pattern — do NOT use it for new exports.
+  `as λ1`); that is a legacy pattern — don't use it for new exports.
 
 ## Procedure
 

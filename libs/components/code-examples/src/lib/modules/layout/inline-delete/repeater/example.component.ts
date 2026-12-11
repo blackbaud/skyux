@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyInlineDeleteModule } from '@skyux/layout';
 import { SkyRepeaterModule } from '@skyux/lists';
@@ -16,7 +16,6 @@ interface InlineRepeaterDemoItem {
 @Component({
   selector: 'app-layout-inline-delete-repeater-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SkyButton,
     SkyDropdownModule,
@@ -43,33 +42,33 @@ export class LayoutInlineDeleteRepeaterExampleComponent {
     },
   ];
 
-  public repeaterDemoItems = this.originalRepeaterDemoItems;
-  protected repeaterDemoShownInlineDeletes: string[] = [];
+  protected readonly repeaterDemoItems = signal(this.originalRepeaterDemoItems);
+  protected readonly repeaterDemoShownInlineDeletes = signal<string[]>([]);
 
-  public showInlineDelete(title: string): void {
-    this.repeaterDemoShownInlineDeletes.push(title);
+  protected showInlineDelete(title: string): void {
+    this.repeaterDemoShownInlineDeletes.update((titles) => [...titles, title]);
   }
 
   protected deleteItem(title: string): void {
-    this.repeaterDemoItems = this.repeaterDemoItems.filter(
-      (exampleItem: InlineRepeaterDemoItem) => exampleItem.title !== title,
+    this.repeaterDemoItems.update((items) =>
+      items.filter(
+        (exampleItem: InlineRepeaterDemoItem) => exampleItem.title !== title,
+      ),
     );
 
-    this.repeaterDemoShownInlineDeletes =
-      this.repeaterDemoShownInlineDeletes.filter(
-        (exampleItem: string) => exampleItem !== title,
-      );
+    this.repeaterDemoShownInlineDeletes.update((titles) =>
+      titles.filter((exampleItem: string) => exampleItem !== title),
+    );
   }
 
   protected cancelDeletion(title: string): void {
-    this.repeaterDemoShownInlineDeletes =
-      this.repeaterDemoShownInlineDeletes.filter(
-        (exampleItem: string) => exampleItem !== title,
-      );
+    this.repeaterDemoShownInlineDeletes.update((titles) =>
+      titles.filter((exampleItem: string) => exampleItem !== title),
+    );
   }
 
   protected onResetClick(): void {
-    this.repeaterDemoItems = this.originalRepeaterDemoItems;
-    this.repeaterDemoShownInlineDeletes = [];
+    this.repeaterDemoItems.set(this.originalRepeaterDemoItems);
+    this.repeaterDemoShownInlineDeletes.set([]);
   }
 }

@@ -44,11 +44,9 @@ Common Nx tasks (prefer `:affected` variants during development):
 
 The [.github/instructions/](.github/instructions/) directory holds instruction
 files scoped to particular file types and tasks. GitHub Copilot loads these
-automatically via each file's `applyTo` glob. **Every other agent must open the
-matching file and read it before editing a file its glob covers — this is a
-precondition of the task, not optional background.** If you are about to write
-a spec, a harness, a code example, or a story and you have not read the
-corresponding file below, stop and read it first.
+automatically via each file's `applyTo` glob; other agents, Claude Code
+included, do not. Before editing a file that a glob below covers, read the
+matching instruction file.
 
 - [angular.instructions.md](.github/instructions/angular.instructions.md)
   (`applyTo: **/libs/components/**/*.{ts,html}, **/apps/**/*.{ts,html}`) —
@@ -241,9 +239,9 @@ composes [eslint-base.config.js](eslint-base.config.js),
 [eslint-overrides.config.js](eslint-overrides.config.js), and
 [eslint-overrides-angular.config.js](eslint-overrides-angular.config.js).
 Per-project overrides live alongside each project (e.g.
-`libs/<project>/eslint.config.js`). Read the relevant config before writing
-or modifying TypeScript so the code conforms to the active rules, and run
-`npm run lint:affected` to verify.
+`libs/components/<project>/eslint.config.js`). Read the relevant config
+before writing or modifying TypeScript so the code conforms to the active
+rules, and run `npm run lint:affected` to verify.
 
 ## Testing
 

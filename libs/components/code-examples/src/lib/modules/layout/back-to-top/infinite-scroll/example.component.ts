@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyBackToTopModule } from '@skyux/layout';
 import { SkyInfiniteScrollModule, SkyRepeaterModule } from '@skyux/lists';
 
@@ -11,15 +11,14 @@ import { Person } from './person';
 @Component({
   selector: 'app-layout-back-to-top-infinite-scroll-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyBackToTopModule, SkyInfiniteScrollModule, SkyRepeaterModule],
 })
-export class LayoutBackToTopInfiniteScrollExampleComponent implements OnInit {
-  public hasMore = true;
+export class LayoutBackToTopInfiniteScrollExampleComponent {
+  protected readonly hasMore = signal(true);
 
-  public personList: Person[] = [];
+  protected readonly personList = signal<Person[]>([]);
 
-  public personDataSet = [
+  protected readonly personDataSet = [
     {
       name: 'Barbara Durr',
       address: '7436 Fieldstone Court',
@@ -126,19 +125,19 @@ export class LayoutBackToTopInfiniteScrollExampleComponent implements OnInit {
     },
   ];
 
-  public ngOnInit(): void {
+  constructor() {
     void this.#addData(0, 10);
   }
 
-  public onScrollEnd(): void {
-    void this.#addData(this.personList.length, 10);
+  protected onScrollEnd(): void {
+    void this.#addData(this.personList().length, 10);
   }
 
   async #addData(start: number, rowSize: number): Promise<void> {
-    if (this.hasMore) {
+    if (this.hasMore()) {
       const result = await this.mockRemote(start, rowSize);
-      this.personList = this.personList.concat(result.data);
-      this.hasMore = result.hasMore;
+      this.personList.update((list) => list.concat(result.data));
+      this.hasMore.set(result.hasMore);
     }
   }
 
@@ -161,7 +160,7 @@ export class LayoutBackToTopInfiniteScrollExampleComponent implements OnInit {
       setTimeout(() => {
         resolve({
           data,
-          hasMore: this.personList.length < this.personDataSet.length,
+          hasMore: this.personList().length < this.personDataSet.length,
         });
       }, 1000);
     });
