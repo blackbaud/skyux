@@ -1,12 +1,16 @@
 <form [formGroup]="formGroup">
-  <sky-input-box labelText="Donation amount" stacked="true">
+  <sky-input-box
+    data-sky-id="donation-amount"
+    labelText="Donation amount"
+    stacked="true"
+  >
     <input
       formControlName="donationAmount"
       type="text"
       [skyAutonumeric]="donationOptions"
     />
   </sky-input-box>
-  <sky-input-box labelText="Pledge amount">
+  <sky-input-box data-sky-id="pledge-amount" labelText="Pledge amount">
     <input
       formControlName="pledgeAmount"
       type="text"
