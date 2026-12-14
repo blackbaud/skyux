@@ -222,6 +222,26 @@ describe('SkyTransitionEndHandler', () => {
       expect(transitionEndEmitted).toBeFalse();
     });
 
+    it('should not read computed styles until the trigger changes', () => {
+      // Reading computed styles forces a style recalculation, which is
+      // expensive when many elements render at once (e.g. long repeaters).
+      const getComputedStyleSpy = spyOn(
+        window,
+        'getComputedStyle',
+      ).and.callThrough();
+
+      const { fixture } = setupTest();
+
+      expect(getComputedStyleSpy).not.toHaveBeenCalledWith(
+        fixture.nativeElement,
+      );
+
+      fixture.componentRef.setInput('trigger', signal(true));
+      fixture.detectChanges();
+
+      expect(getComputedStyleSpy).toHaveBeenCalledWith(fixture.nativeElement);
+    });
+
     it('should emit via microtask when transition-property is none', async () => {
       const { fixture } = setupTest();
 

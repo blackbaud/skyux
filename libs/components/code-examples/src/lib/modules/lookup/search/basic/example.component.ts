@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyToolbarModule } from '@skyux/layout';
 import { SkyRepeaterModule } from '@skyux/lists';
@@ -12,12 +12,9 @@ import { Item } from './item';
 @Component({
   selector: 'app-lookup-search-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton, SkyRepeaterModule, SkySearchModule, SkyToolbarModule],
 })
 export class LookupSearchBasicExampleComponent {
-  protected displayedItems: Item[];
-
   private items: Item[] = [
     {
       title: 'Call Robert Hernandez',
@@ -43,35 +40,34 @@ export class LookupSearchBasicExampleComponent {
 
   protected placeholderText = 'Search through reminders.';
   protected searchAriaLabel = 'Search reminders';
-  protected searchText = '';
+  protected readonly searchText = signal('');
 
-  constructor() {
-    this.displayedItems = this.items;
-  }
+  protected readonly displayedItems = computed(() => {
+    const searchText = this.searchText();
 
-  protected searchApplied(searchText: string): void {
-    let filteredItems = this.items;
-    this.searchText = searchText;
-
-    if (searchText) {
-      filteredItems = this.items.filter((item: Item) => {
-        let property: keyof typeof item;
-
-        for (property in item) {
-          if (
-            Object.prototype.hasOwnProperty.call(item, property) &&
-            (property === 'title' || property === 'note')
-          ) {
-            if (item[property].includes(searchText)) {
-              return true;
-            }
-          }
-        }
-
-        return false;
-      });
+    if (!searchText) {
+      return this.items;
     }
 
-    this.displayedItems = filteredItems;
+    return this.items.filter((item: Item) => {
+      let property: keyof typeof item;
+
+      for (property in item) {
+        if (
+          Object.prototype.hasOwnProperty.call(item, property) &&
+          (property === 'title' || property === 'note')
+        ) {
+          if (item[property].includes(searchText)) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    });
+  });
+
+  protected searchApplied(searchText: string): void {
+    this.searchText.set(searchText);
   }
 }

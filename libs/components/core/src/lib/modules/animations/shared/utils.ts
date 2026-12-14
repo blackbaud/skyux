@@ -102,13 +102,20 @@ function emitWhenMotionDisabled(
       initialized = untracked(() => emitOnAnimateEnter());
     }
 
-    const style = getComputedStyle(el);
-    const isRendered = style.display !== 'none';
+    // By default, skip the first effect run to match native CSS behavior. When
+    // emitOnAnimateEnter is true, the first run is treated as initialized,
+    // allowing emission for enter animations. Return before reading computed
+    // styles: the read forces a style recalculation, and doing that for every
+    // element in a long list while it renders grows quadratically.
+    if (!initialized) {
+      initialized = true;
+      return;
+    }
 
-    // By default, skip the first effect run (and unrendered elements) to match
-    // native CSS behavior. When emitOnAnimateEnter is true, the first run is
-    // treated as initialized, allowing emission for enter animations.
-    if (initialized && isRendered && untracked(() => isMotionDisabled(style))) {
+    const style = getComputedStyle(el);
+
+    // Skip unrendered elements, which never fire transition or animation events.
+    if (style.display !== 'none' && untracked(() => isMotionDisabled(style))) {
       // Defer the emit to a microtask so it fires after the current
       // change detection pass, matching real transition timing.
       queueMicrotask(() => {
@@ -117,8 +124,6 @@ function emitWhenMotionDisabled(
         }
       });
     }
-
-    initialized = true;
   });
 }
 
