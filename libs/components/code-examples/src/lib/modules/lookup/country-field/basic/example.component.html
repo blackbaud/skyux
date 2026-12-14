@@ -1,9 +1,9 @@
 <form [formGroup]="countryForm">
   <sky-input-box
     data-sky-id="country-field"
+    helpPopoverContent="We use the country to validate your passport within 10 business days. You can update it at any time."
     hintText="If you have multiple countries, choose your primary country."
     labelText="Country"
-    [helpPopoverContent]="helpPopoverContent"
   >
     <sky-country-field formControlName="country" />
     @if (countryControl.errors?.['invalidCountry']) {

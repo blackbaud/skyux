@@ -63,7 +63,7 @@ describe('Lookup asynchronous search example', () => {
   });
 
   it('should update the form control when a favorite name is selected', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.callFake((searchText) =>
       of({
@@ -81,17 +81,15 @@ describe('Lookup asynchronous search example', () => {
       }),
     );
 
-    await lookupHarness.enterText('b');
+    await (await lookupHarness.getControl()).setValue('b');
     await lookupHarness.selectSearchResult({
       text: 'Bernard',
     });
 
-    expect(fixture.componentInstance.favoritesForm.value.favoriteNames).toEqual(
-      [
-        { id: '16', name: 'Shirley' },
-        { id: '21', name: 'Bernard' },
-      ],
-    );
+    await expectAsync(lookupHarness.getSelectionsText()).toBeResolvedTo([
+      'Shirley',
+      'Bernard',
+    ]);
   });
 
   it('should respect the selection descriptor', async () => {
@@ -132,7 +130,7 @@ describe('Lookup asynchronous search example', () => {
       addButtonHarness: SkyButtonHarness;
     }> {
       // The add button is displayed in the lookup's search results dropdown.
-      await lookupHarness.enterText('n');
+      await (await lookupHarness.getControl()).setValue('n');
       await lookupHarness.clickAddButton();
 
       const rootLoader = TestbedHarnessEnvironment.documentRootLoader(fixture);

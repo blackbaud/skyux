@@ -37,8 +37,11 @@ describe('Modal with form errors example', () => {
     const fixture = TestBed.createComponent(
       ModalsModalWithErrorExampleComponent,
     );
-    fixture.componentInstance.onOpenModalClick();
-    fixture.detectChanges();
+    const openButton =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        SkyButtonHarness,
+      );
+    await openButton.click();
 
     const loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
     const modalHarness = await loader.getHarness(

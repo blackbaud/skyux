@@ -1,7 +1,11 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyPopoverAlignment, SkyPopoverPlacement } from '@skyux/popovers';
+import {
+  SkyPopoverAlignment,
+  SkyPopoverPlacement,
+  SkyPopoverType,
+} from '@skyux/popovers';
 
 import { NonexistentHarness } from './fixtures/nonexistent-harness';
 import { PopoverHarnessTestItemHarness } from './fixtures/popover-harness-test-item-harness';
@@ -13,6 +17,7 @@ async function setupTest(options?: {
   titleText?: string;
   alignment?: SkyPopoverAlignment;
   placement?: SkyPopoverPlacement;
+  popoverType?: SkyPopoverType;
 }): Promise<{
   popoverHarness: SkyPopoverHarness;
   fixture: ComponentFixture<PopoverHarnessTestComponent>;
@@ -24,6 +29,7 @@ async function setupTest(options?: {
     fixture.componentInstance.popoverAlignment = options.alignment;
     fixture.componentInstance.popoverPlacement = options.placement;
     fixture.componentInstance.popoverTitle = options.titleText;
+    fixture.componentInstance.popoverType = options.popoverType;
   }
 
   fixture.detectChanges();
@@ -77,6 +83,16 @@ describe('Popover harness', () => {
     );
     await expectAsync(contentHarness.getAlignment()).toBeResolvedTo('center');
     await expectAsync(contentHarness.getPlacement()).toBeResolvedTo('right');
+    await expectAsync(contentHarness.getPopoverType()).toBeResolvedTo('info');
+  });
+
+  it('should get the danger popover type', async () => {
+    const { popoverHarness } = await setupTest({ popoverType: 'danger' });
+
+    await popoverHarness.clickPopoverButton();
+    const contentHarness = await popoverHarness.getPopoverContent();
+
+    await expectAsync(contentHarness.getPopoverType()).toBeResolvedTo('danger');
   });
 
   it('should allow querying harnesses inside a popover', async () => {

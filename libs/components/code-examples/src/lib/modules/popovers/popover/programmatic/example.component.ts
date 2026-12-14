@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyHelpInlineModule } from '@skyux/help-inline';
 import {
@@ -15,7 +15,6 @@ import { Subject } from 'rxjs';
 @Component({
   selector: 'app-popovers-popover-programmatic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton, SkyHelpInlineModule, SkyPopoverModule],
 })
 export class PopoversPopoverProgrammaticExampleComponent {
