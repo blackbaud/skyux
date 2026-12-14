@@ -6,7 +6,11 @@ import { createThemeStylesFixture } from '../shared/fixtures/theme-styles-fixtur
 import { type SkyChartTimeUnit } from '../shared/time-unit';
 import { type SkyChartValueScaleType } from '../shared/value-scale-type';
 
-import { buildCartesianScales } from './cartesian-utils';
+import {
+  buildCartesianScales,
+  type SkyChartCartesianData,
+  type SkyChartCartesianSeries,
+} from './cartesian-utils';
 
 type ScaleProbe = {
   stacked: boolean;
@@ -43,15 +47,18 @@ describe('buildCartesianScales', () => {
   ): SkyChartAxisValue {
     return {
       scaleType: () => scaleType,
-      formatValue:
-        () =>
-        (value: number): string =>
-          `${value}`,
       labelHidden: () => false,
       labelText: () => 'Value',
       min: () => bounds?.min,
       max: () => bounds?.max,
     } as unknown as SkyChartAxisValue;
+  }
+
+  function createData(
+    categoryAxis: SkyChartAxisCategory | SkyChartAxisCategoryTime,
+    valueAxis: SkyChartAxisValue,
+  ): SkyChartCartesianData<SkyChartCartesianSeries> {
+    return { categoryAxis, valueAxis, formatValue: String, series: [] };
   }
 
   function build(
@@ -61,8 +68,10 @@ describe('buildCartesianScales', () => {
     isHorizontal = false,
   ): Record<string, ScaleProbe> {
     return buildCartesianScales({
-      categoryAxis: createCategoryAxis(),
-      valueAxis: createValueAxis(scaleType, bounds),
+      data: createData(
+        createCategoryAxis(),
+        createValueAxis(scaleType, bounds),
+      ),
       isHorizontal,
       isStacked: stacked,
       themeStyles: createThemeStylesFixture(),
@@ -72,8 +81,10 @@ describe('buildCartesianScales', () => {
   it('should build a time scale from the time scale config', () => {
     const scale = (
       buildCartesianScales({
-        categoryAxis: createCategoryAxis({ unit: 'week', step: 2 }),
-        valueAxis: createValueAxis('linear'),
+        data: createData(
+          createCategoryAxis({ unit: 'week', step: 2 }),
+          createValueAxis('linear'),
+        ),
         isHorizontal: false,
         themeStyles: createThemeStylesFixture(),
         dateAdapterOptions: { locale: 'fr-CA' },
@@ -91,8 +102,7 @@ describe('buildCartesianScales', () => {
   it('should build a category scale by default', () => {
     const scale = (
       buildCartesianScales({
-        categoryAxis: createCategoryAxis(),
-        valueAxis: createValueAxis('linear'),
+        data: createData(createCategoryAxis(), createValueAxis('linear')),
         isHorizontal: false,
         themeStyles: createThemeStylesFixture(),
       }) as unknown as Record<string, ScaleProbe>

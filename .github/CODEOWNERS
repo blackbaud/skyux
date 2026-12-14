@@ -1,3 +1,8 @@
 # Require review from core team for workflow changes
 /.github/workflows/ @blackbaud/skyux-maintainers
 /.github/actions/ @blackbaud/skyux-maintainers
+/.github/CODEOWNERS @blackbaud/skyux-maintainers
+
+# The risk assessment workflow runs this script from the pull request
+/scripts/risk-assessment/ @blackbaud/skyux-maintainers
+/scripts/project.json @blackbaud/skyux-maintainers

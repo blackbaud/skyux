@@ -73,7 +73,7 @@ export class SkyChartBar extends SkyChartCartesianPlot<
       return undefined;
     }
 
-    const { categoryAxis, valueAxis, series } = data;
+    const { categoryAxis, series, formatValue } = data;
 
     const themeStyles = this.themeStyles();
     const categorical = themeStyles.series.categoricalPalette;
@@ -82,7 +82,6 @@ export class SkyChartBar extends SkyChartCartesianPlot<
     const isStacked = this.seriesLayout() === 'stacked';
     const indexAxis = isHorizontal ? 'y' : 'x';
     const valueDirection = isHorizontal ? 'x' : 'y';
-    const formatValue = valueAxis.formatValue();
 
     // Horizontal bars target an explicit thickness (see below), which the
     // container height is also derived from; resolve the spacing once so the
@@ -168,8 +167,7 @@ export class SkyChartBar extends SkyChartCartesianPlot<
         },
         indexAxis,
         scales: buildCartesianScales({
-          categoryAxis,
-          valueAxis,
+          data,
           isHorizontal,
           isStacked,
           themeStyles,
