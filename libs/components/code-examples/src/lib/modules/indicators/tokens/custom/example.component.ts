@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import {
   SkyToken,
@@ -20,14 +20,9 @@ interface TokenItem {
 @Component({
   selector: 'app-indicators-tokens-custom-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton, SkyTokensModule],
 })
-export class IndicatorsTokensCustomExampleComponent implements OnDestroy {
-  protected myTokens: SkyToken<TokenItem>[] | undefined;
-  protected tokensController = new Subject<SkyTokensMessage>();
-  protected selectedToken: string | undefined = '';
-
+export class IndicatorsTokensCustomExampleComponent {
   #defaultItems: TokenItem[] = [
     { label: 'Canada' },
     { label: 'Older than 55' },
@@ -35,12 +30,16 @@ export class IndicatorsTokensCustomExampleComponent implements OnDestroy {
     { label: 'Added before 2018' },
   ];
 
-  constructor() {
-    this.myTokens = this.#getTokens(this.#defaultItems);
-  }
+  protected readonly myTokens = signal<SkyToken<TokenItem>[] | undefined>(
+    this.#getTokens(this.#defaultItems),
+  );
+  protected readonly tokensController = new Subject<SkyTokensMessage>();
+  protected readonly selectedToken = signal<string | undefined>('');
 
-  public ngOnDestroy(): void {
-    this.tokensController.complete();
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.tokensController.complete();
+    });
   }
 
   protected resetTokens(): void {
@@ -48,23 +47,25 @@ export class IndicatorsTokensCustomExampleComponent implements OnDestroy {
   }
 
   protected changeTokens(): void {
-    this.myTokens = this.#getTokens([
-      { label: 'Paid' },
-      { label: 'Pending' },
-      { label: 'Past due' },
-    ]);
+    this.myTokens.set(
+      this.#getTokens([
+        { label: 'Paid' },
+        { label: 'Pending' },
+        { label: 'Past due' },
+      ]),
+    );
   }
 
   protected destroyTokens(): void {
-    this.myTokens = undefined;
+    this.myTokens.set(undefined);
   }
 
   protected createTokens(): void {
-    this.myTokens = this.#getTokens(this.#defaultItems);
+    this.myTokens.set(this.#getTokens(this.#defaultItems));
   }
 
   protected onTokenSelected(args: SkyTokenSelectedEventArgs<TokenItem>): void {
-    this.selectedToken = args.token?.value.label;
+    this.selectedToken.set(args.token?.value.label);
   }
 
   protected onFocusIndexUnderRange(): void {

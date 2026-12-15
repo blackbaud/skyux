@@ -1,7 +1,7 @@
 <sky-label
   data-sky-id="label-example"
-  [descriptionType]="descriptionType"
-  [labelType]="labelType"
+  [descriptionType]="label().description"
+  [labelType]="label().type"
 >
-  {{ labelText }}
+  {{ label().text }}
 </sky-label>

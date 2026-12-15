@@ -21,7 +21,7 @@ describe('Basic key info', () => {
     );
 
     if (options?.value !== undefined) {
-      fixture.componentInstance.value = options.value;
+      fixture.componentRef.setInput('value', options.value);
     }
 
     const loader = TestbedHarnessEnvironment.loader(fixture);

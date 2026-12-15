@@ -1,11 +1,11 @@
 <sky-key-info
   data-sky-id="key-info-example"
   helpPopoverTitle="Help"
-  [layout]="layout"
+  [layout]="layout()"
   [helpPopoverContent]="helpContent"
 >
   <sky-key-info-value class="sky-theme-font-display-3">
-    {{ value }}
+    {{ value() }}
   </sky-key-info-value>
   <sky-key-info-label> New members </sky-key-info-label>
 </sky-key-info>

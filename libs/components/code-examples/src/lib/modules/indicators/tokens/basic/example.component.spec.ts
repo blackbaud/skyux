@@ -1,6 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SkyToken } from '@skyux/indicators';
 import { SkyTokensHarness } from '@skyux/indicators/testing';
 
 import { IndicatorsTokensBasicExampleComponent } from './example.component';
@@ -46,19 +45,16 @@ describe('Tokens basic example', () => {
     ]);
   });
 
-  it('should update the tokens array when one is dismissed', async () => {
-    const { tokensHarness, fixture } = await setupTest();
-
-    const blueToken: SkyToken<{ name: string }> = {
-      value: { name: 'Blue' },
-    };
-
-    expect(fixture.componentInstance.colors).toContain(blueToken);
+  it('should remove a token when the user dismisses it', async () => {
+    const { tokensHarness } = await setupTest();
 
     await tokensHarness.dismissTokens({
       text: 'Blue',
     });
 
-    expect(fixture.componentInstance.colors).not.toContain(blueToken);
+    const tokensText = await tokensHarness.getTokensText();
+
+    expect(tokensText).not.toContain('Blue');
+    expect(tokensText.length).toBe(10);
   });
 });

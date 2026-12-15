@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SkyCheckboxModule, SkyInputBoxModule } from '@skyux/forms';
 import { SkyTextHighlightModule } from '@skyux/indicators';
@@ -9,7 +9,6 @@ import { SkyTextHighlightModule } from '@skyux/indicators';
 @Component({
   selector: 'app-indicators-text-highlight-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     SkyCheckboxModule,
@@ -18,6 +17,6 @@ import { SkyTextHighlightModule } from '@skyux/indicators';
   ],
 })
 export class IndicatorsTextHighlightBasicExampleComponent {
-  protected searchTerm = '';
-  protected showAdditionalContent = false;
+  protected readonly searchTerm = signal('');
+  protected readonly showAdditionalContent = signal(false);
 }
