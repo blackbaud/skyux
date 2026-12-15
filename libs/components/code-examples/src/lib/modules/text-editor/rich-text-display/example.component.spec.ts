@@ -25,10 +25,15 @@ describe('Rich text display example', () => {
   it('should display the rich text', async () => {
     const { fixture } = await setupTest();
 
-    const text = (fixture.nativeElement as HTMLElement).textContent;
+    const el = fixture.nativeElement as HTMLElement;
+    const linkTexts = Array.from(el.querySelectorAll('a'), (link) =>
+      link.textContent?.trim(),
+    );
 
-    expect(text).toContain('Exclusively committed to your impact');
-    expect(text).toContain('Build a better world');
-    expect(text).toContain('Explore our solutions');
+    expect(el.textContent).toContain('Exclusively committed to your impact');
+    expect(linkTexts).toEqual([
+      'Build a better world',
+      'Explore our solutions',
+    ]);
   });
 });
