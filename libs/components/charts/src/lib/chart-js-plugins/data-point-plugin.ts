@@ -329,6 +329,10 @@ export function createDataPointPlugin(callbacks: {
       focusedChart.update();
     },
 
+    showFocusedTooltip(): void {
+      this.setFocusedDataPoint(focused);
+    },
+
     dismissTooltip(): void {
       // Dismissed only after a data point gains focus, so the plugin is
       // installed.

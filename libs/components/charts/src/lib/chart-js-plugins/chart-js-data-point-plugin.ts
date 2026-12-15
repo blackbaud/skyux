@@ -21,6 +21,13 @@ export interface SkyChartJsDataPointPlugin {
   setFocusedDataPoint(dataPoint: SkyChartJsDataPointIndex | undefined): void;
 
   /**
+   * Shows the tooltip again for the data point that has keyboard focus, for
+   * example after the chart is recreated. The chart's first update clears
+   * focus from a data point that no longer has a value.
+   */
+  showFocusedTooltip(): void;
+
+  /**
    * Hides the focused data point's tooltip, keeping its focus ring.
    */
   dismissTooltip(): void;

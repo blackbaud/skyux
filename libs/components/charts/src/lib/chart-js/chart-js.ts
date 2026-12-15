@@ -28,6 +28,7 @@ import {
   type Plugin,
   PointElement,
   Tooltip,
+  type TooltipModel,
 } from 'chart.js';
 import { fromEvent } from 'rxjs';
 
@@ -121,13 +122,17 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
   });
 
   // Chart.js draws text on a canvas, so text drawn before a web font loads
-  // keeps the fallback font until the chart is updated. See "Loading Fonts" in
+  // keeps the fallback font. Updating the chart redraws the text but not the
+  // layout, because each scale caches its label widths by font string, which
+  // doesn't change when the font file arrives. The chart is recreated instead
+  // so its axes are sized for the loaded font. See "Loading Fonts" in
   // https://www.chartjs.org/docs/latest/general/fonts.html.
   readonly #fontsLoaded = toSignal(
     fromEvent(inject(DOCUMENT).fonts, 'loadingdone'),
   );
 
   #chart: Chart<TType> | undefined;
+  #chartFontsLoaded: Event | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -141,7 +146,17 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
       // Data point labels come from the formatted data table, so re-render
       // when it changes.
       this.#tableSvc.table();
-      this.#fontsLoaded();
+      const fontsLoaded = this.#fontsLoaded();
+      let tooltipShown = false;
+
+      if (this.#chart && fontsLoaded !== this.#chartFontsLoaded) {
+        // The tooltip plugin is always registered (see above).
+        tooltipShown =
+          (this.#chart.tooltip as TooltipModel<TType>).getActiveElements()
+            .length > 0;
+        this.#chart.destroy();
+        this.#chart = undefined;
+      }
 
       if (this.#chart) {
         this.#chart.data = config.data;
@@ -154,6 +169,13 @@ export class SkyChartJs<TType extends ChartType = ChartType> {
           // invariant in the chart type, so it must be narrowed here.
           plugins: [this.#dataPointPlugin.plugin as Plugin<TType>],
         });
+        this.#chartFontsLoaded = fontsLoaded;
+
+        // A new chart starts without a tooltip, and the focused data point
+        // keeps focus, so no focus change would show its tooltip again.
+        if (tooltipShown) {
+          this.#dataPointPlugin.showFocusedTooltip();
+        }
       }
     });
   }
