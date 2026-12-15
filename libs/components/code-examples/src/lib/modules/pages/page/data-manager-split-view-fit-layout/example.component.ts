@@ -1,15 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkySummaryActionBarModule } from '@skyux/action-bars';
 import {
   SkyDataManagerDockType,
@@ -33,11 +23,6 @@ import { Subject } from 'rxjs';
 
 import { Record } from './record';
 
-interface DemoForm {
-  approvedAmount: FormControl<number>;
-  comments: FormControl<string>;
-}
-
 /**
  * @title Data manager with split view in a fit layout page.
  * @docsDemoHidden
@@ -48,7 +33,6 @@ interface DemoForm {
   imports: [
     SkyPageModule,
     SkyDataManagerModule,
-    FormsModule,
     ReactiveFormsModule,
     SkyDescriptionListModule,
     SkyInputBoxModule,
@@ -56,21 +40,10 @@ interface DemoForm {
     SkySplitViewModule,
     SkySummaryActionBarModule,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [SkyDataManagerService],
 })
-export class PagesPageDataManagerSplitViewFitLayoutExampleComponent implements OnInit {
-  public set activeIndex(value: number) {
-    this.#_activeIndex = value;
-    this.activeRecord = this.items[this.#_activeIndex];
-    this.#loadFormGroup(this.activeRecord);
-  }
-
-  public get activeIndex(): number {
-    return this.#_activeIndex;
-  }
-
-  public items = [
+export class PagesPageDataManagerSplitViewFitLayoutExampleComponent {
+  protected readonly items: Record[] = [
     {
       id: 1,
       amount: 73.19,
@@ -109,11 +82,23 @@ export class PagesPageDataManagerSplitViewFitLayoutExampleComponent implements O
     },
   ];
 
-  public activeRecord: Record;
-  public splitViewDemoForm: FormGroup<DemoForm>;
-  public splitViewStream = new Subject<SkySplitViewMessage>();
+  protected readonly activeIndex = signal(0);
+  protected readonly activeRecord = computed(
+    () => this.items[this.activeIndex()],
+  );
 
-  public dock: SkyDataManagerDockType = 'fill';
+  protected readonly splitViewDemoForm = new FormGroup({
+    approvedAmount: new FormControl(this.activeRecord().approvedAmount, {
+      nonNullable: true,
+    }),
+    comments: new FormControl(this.activeRecord().comments, {
+      nonNullable: true,
+    }),
+  });
+
+  protected readonly splitViewStream = new Subject<SkySplitViewMessage>();
+
+  protected readonly dock: SkyDataManagerDockType = 'fill';
 
   #splitViewConfig: SkyDataViewConfig = {
     id: 'dataManagerView',
@@ -122,27 +107,10 @@ export class PagesPageDataManagerSplitViewFitLayoutExampleComponent implements O
     searchEnabled: true,
   };
 
-  #_activeIndex = 0;
-
   readonly #dataManagerService = inject(SkyDataManagerService);
   readonly #confirmSvc = inject(SkyConfirmService);
 
   constructor() {
-    // Start with the first item selected.
-    this.activeIndex = 0;
-    this.activeRecord = this.items[this.activeIndex];
-
-    this.splitViewDemoForm = new FormGroup({
-      approvedAmount: new FormControl(this.activeRecord.approvedAmount, {
-        nonNullable: true,
-      }),
-      comments: new FormControl(this.activeRecord.comments, {
-        nonNullable: true,
-      }),
-    });
-  }
-
-  public ngOnInit(): void {
     this.#dataManagerService.initDataManager({
       activeViewId: 'dataManagerView',
       dataManagerConfig: {},
@@ -157,35 +125,36 @@ export class PagesPageDataManagerSplitViewFitLayoutExampleComponent implements O
     this.#dataManagerService.initDataView(this.#splitViewConfig);
   }
 
-  public onItemClick(index: number): void {
+  protected onItemClick(index: number): void {
     // Prevent workspace from loading new data if the current workspace form is dirty.
-    if (this.splitViewDemoForm.dirty && index !== this.activeIndex) {
+    if (this.splitViewDemoForm.dirty && index !== this.activeIndex()) {
       this.#openConfirmModal(index);
     } else {
       this.#loadWorkspace(index);
     }
   }
 
-  public onApprove(): void {
+  protected onApprove(): void {
     console.log('Approved clicked!');
     this.#saveForm();
   }
 
-  public onDeny(): void {
+  protected onDeny(): void {
     console.log('Denied clicked!');
   }
 
   #loadFormGroup(record: Record): void {
-    this.splitViewDemoForm = new FormGroup({
-      approvedAmount: new FormControl(record.approvedAmount, {
-        nonNullable: true,
-      }),
-      comments: new FormControl(record.comments, { nonNullable: true }),
+    // Reset rather than replace the form so the template keeps the same
+    // instance; resetting also marks the form pristine for the new record.
+    this.splitViewDemoForm.reset({
+      approvedAmount: record.approvedAmount,
+      comments: record.comments,
     });
   }
 
   #loadWorkspace(index: number): void {
-    this.activeIndex = index;
+    this.activeIndex.set(index);
+    this.#loadFormGroup(this.activeRecord());
     this.#setFocusInWorkspace();
   }
 
@@ -218,9 +187,10 @@ export class PagesPageDataManagerSplitViewFitLayoutExampleComponent implements O
   }
 
   #saveForm(): void {
-    this.activeRecord.approvedAmount =
+    const activeRecord = this.activeRecord();
+    activeRecord.approvedAmount =
       this.splitViewDemoForm.value.approvedAmount ?? 0;
-    this.activeRecord.comments = this.splitViewDemoForm.value.comments ?? '';
+    activeRecord.comments = this.splitViewDemoForm.value.comments ?? '';
 
     this.splitViewDemoForm.reset(this.splitViewDemoForm.value);
   }

@@ -6,7 +6,7 @@
       <sky-data-view viewId="dataManagerView">
         <sky-split-view dock="fill" [messageStream]="splitViewStream">
           <sky-split-view-drawer [ariaLabel]="'Transaction list'">
-            <sky-repeater [activeIndex]="activeIndex">
+            <sky-repeater [activeIndex]="activeIndex()">
               @for (item of items; track item; let i = $index) {
                 <sky-repeater-item
                   (click)="onItemClick(i)"
@@ -33,7 +33,7 @@
                       Receipt amount
                     </sky-description-list-term>
                     <sky-description-list-description>
-                      {{ activeRecord.amount }}
+                      {{ activeRecord().amount }}
                     </sky-description-list-description>
                   </sky-description-list-content>
                   <sky-description-list-content>
@@ -41,7 +41,7 @@
                       Date
                     </sky-description-list-term>
                     <sky-description-list-description>
-                      {{ activeRecord.date }}
+                      {{ activeRecord().date }}
                     </sky-description-list-description>
                   </sky-description-list-content>
                   <sky-description-list-content>
@@ -49,7 +49,7 @@
                       Vendor
                     </sky-description-list-term>
                     <sky-description-list-description>
-                      {{ activeRecord.vendor }}
+                      {{ activeRecord().vendor }}
                     </sky-description-list-description>
                   </sky-description-list-content>
                   <sky-description-list-content>
@@ -57,14 +57,21 @@
                       Receipt image
                     </sky-description-list-term>
                     <sky-description-list-description>
-                      {{ activeRecord.receiptImage }}
+                      {{ activeRecord().receiptImage }}
                     </sky-description-list-description>
                   </sky-description-list-content>
                 </sky-description-list>
-                <sky-input-box labelText="Approved amount" stacked="true">
+                <sky-input-box
+                  data-sky-id="approved-amount-input-box"
+                  labelText="Approved amount"
+                  stacked="true"
+                >
                   <input formControlName="approvedAmount" type="text" />
                 </sky-input-box>
-                <sky-input-box labelText="Comments">
+                <sky-input-box
+                  data-sky-id="comments-input-box"
+                  labelText="Comments"
+                >
                   <textarea formControlName="comments"></textarea>
                 </sky-input-box>
               </form>

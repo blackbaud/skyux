@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyTileDashboardConfig, SkyTilesModule } from '@skyux/tiles';
 
 import { TileMyActionsComponent } from './tile-my-actions.component';
@@ -7,11 +7,10 @@ import { TileUpdatesComponent } from './tile-updates.component';
 @Component({
   selector: 'app-home-page-content',
   templateUrl: './home-page-content.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyTilesModule],
 })
 export class HomePageContentComponent {
-  protected dashboardConfig: SkyTileDashboardConfig = {
+  protected readonly dashboardConfig = signal<SkyTileDashboardConfig>({
     tiles: [
       {
         id: 'tile-updates',
@@ -54,5 +53,5 @@ export class HomePageContentComponent {
         },
       ],
     },
-  };
+  });
 }

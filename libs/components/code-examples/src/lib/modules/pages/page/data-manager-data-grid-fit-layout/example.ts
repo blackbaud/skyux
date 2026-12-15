@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyDataGrid, SkyDataGridColumn } from '@skyux/data-grid';
 import {
@@ -27,7 +22,6 @@ import { TRANSACTIONS } from './data';
 @Component({
   selector: 'app-pages-page-data-manager-data-grid-fit-layout-example',
   templateUrl: './example.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SkyDataGrid,
     SkyDataGridColumn,

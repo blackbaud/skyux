@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyActionHubModule, SkyPageModalLinksInput } from '@skyux/pages';
 
@@ -18,11 +18,10 @@ const pastHours = Array.from(Array(5).keys()).map((i) => {
 @Component({
   selector: 'app-pages-action-hub-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyActionHubModule, SkyButton],
 })
 export class PagesActionHubExampleComponent {
-  public buttons = [
+  protected readonly buttons = [
     {
       label: 'Action 1',
       ariaLabel: 'Accounts action 1',
@@ -46,7 +45,7 @@ export class PagesActionHubExampleComponent {
     },
   ];
 
-  public needsAttention = [
+  protected readonly needsAttention = [
     {
       title: '9',
       message: 'updates from portal',
@@ -112,7 +111,7 @@ export class PagesActionHubExampleComponent {
     },
   ];
 
-  public recentLinks = [
+  protected readonly recentLinks = [
     {
       label: 'Recent 1',
       permalink: {
@@ -150,7 +149,7 @@ export class PagesActionHubExampleComponent {
     },
   ];
 
-  public relatedLinks = [
+  protected readonly relatedLinks = [
     {
       label: 'Link 1',
       permalink: {
@@ -171,7 +170,7 @@ export class PagesActionHubExampleComponent {
     },
   ];
 
-  public settingsLinks: SkyPageModalLinksInput = [
+  protected readonly settingsLinks: SkyPageModalLinksInput = [
     {
       label: 'Number',
       modal: {
@@ -204,5 +203,5 @@ export class PagesActionHubExampleComponent {
     },
   ];
 
-  public title = 'Active accounts';
+  protected readonly title = 'Active accounts';
 }

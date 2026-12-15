@@ -1,9 +1,14 @@
-import { HarnessLoader } from '@angular/cdk/testing';
+import { HarnessLoader, TestElement } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SkyDataManagerHarness } from '@skyux/data-manager/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
+import { SkyDescriptionListHarness } from '@skyux/layout/testing';
 import { SkyRepeaterHarness } from '@skyux/lists/testing';
+import {
+  SkyConfirmTestingController,
+  SkyConfirmTestingModule,
+} from '@skyux/modals/testing';
 import { SkyPageHarness } from '@skyux/pages/testing';
 import { SkySplitViewHarness } from '@skyux/split-view/testing';
 
@@ -11,12 +16,16 @@ import { PagesPageDataManagerSplitViewFitLayoutExampleComponent } from './exampl
 
 describe('Data manager with split view in a fit layout page example', () => {
   async function setupTest(): Promise<{
+    confirmController: SkyConfirmTestingController;
     fixture: ComponentFixture<PagesPageDataManagerSplitViewFitLayoutExampleComponent>;
     loader: HarnessLoader;
     component: PagesPageDataManagerSplitViewFitLayoutExampleComponent;
   }> {
     await TestBed.configureTestingModule({
-      imports: [PagesPageDataManagerSplitViewFitLayoutExampleComponent],
+      imports: [
+        PagesPageDataManagerSplitViewFitLayoutExampleComponent,
+        SkyConfirmTestingModule,
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(
@@ -24,8 +33,40 @@ describe('Data manager with split view in a fit layout page example', () => {
     );
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const component = fixture.componentInstance;
+    const confirmController = TestBed.inject(SkyConfirmTestingController);
 
-    return { fixture, loader, component };
+    return { confirmController, fixture, loader, component };
+  }
+
+  async function getRecordDetails(loader: HarnessLoader): Promise<string[]> {
+    const descriptionList = await loader.getHarness(SkyDescriptionListHarness);
+    const content = await descriptionList.getContent();
+
+    return await Promise.all(content.map((item) => item.getDescriptionText()));
+  }
+
+  async function getInput(
+    loader: HarnessLoader,
+    dataSkyId: string,
+  ): Promise<TestElement> {
+    const inputBox = await loader.getHarness(
+      SkyInputBoxHarness.with({ dataSkyId }),
+    );
+
+    return await inputBox.querySelector('input, textarea');
+  }
+
+  async function clickRepeaterItem(
+    fixture: ComponentFixture<PagesPageDataManagerSplitViewFitLayoutExampleComponent>,
+    loader: HarnessLoader,
+    index: number,
+  ): Promise<void> {
+    const repeaterHarness = await loader.getHarness(SkyRepeaterHarness);
+    const repeaterItems = await repeaterHarness.getRepeaterItems();
+
+    await repeaterItems[index].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
   }
 
   it('should create the component', async () => {
@@ -46,12 +87,17 @@ describe('Data manager with split view in a fit layout page example', () => {
   });
 
   it('should initialize with first item selected', async () => {
-    const { fixture, component } = await setupTest();
+    const { fixture, loader } = await setupTest();
 
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    expect(component.activeIndex).toBe(0);
-    expect(component.activeRecord).toEqual(component.items[0]);
+    await expectAsync(getRecordDetails(loader)).toBeResolvedTo([
+      '73.19',
+      '5/13/2020',
+      'amazon.com',
+      'amzn-office-supply-order-5-13-19.png',
+    ]);
   });
 
   it('should set up data manager with correct configuration', async () => {
@@ -103,7 +149,7 @@ describe('Data manager with split view in a fit layout page example', () => {
   });
 
   it('should display repeater items in the drawer', async () => {
-    const { fixture, loader, component } = await setupTest();
+    const { fixture, loader } = await setupTest();
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -119,13 +165,10 @@ describe('Data manager with split view in a fit layout page example', () => {
     // Verify all items are displayed
     const repeaterItems = await repeaterHarness.getRepeaterItems();
     expect(repeaterItems.length).toBe(4);
-
-    // Verify the active index is properly set in the component (first item should be active initially)
-    expect(component.activeIndex).toBe(0);
   });
 
   it('should display form fields in the workspace', async () => {
-    const { fixture, loader, component } = await setupTest();
+    const { fixture, loader } = await setupTest();
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -144,79 +187,109 @@ describe('Data manager with split view in a fit layout page example', () => {
     );
     await expectAsync(inputBoxes[1].getLabelText()).toBeResolvedTo('Comments');
 
-    // Verify initial values match the first item using form controls
-    const approvedAmountControl =
-      component.splitViewDemoForm.controls.approvedAmount;
-    const commentsControl = component.splitViewDemoForm.controls.comments;
+    // Verify initial values match the first item
+    const approvedAmountInput = await getInput(
+      loader,
+      'approved-amount-input-box',
+    );
+    const commentsInput = await getInput(loader, 'comments-input-box');
 
-    expect(approvedAmountControl.value).toBe(73.19);
-    expect(commentsControl.value).toBe('');
+    await expectAsync(approvedAmountInput.getProperty('value')).toBeResolvedTo(
+      '73.19',
+    );
+    await expectAsync(commentsInput.getProperty('value')).toBeResolvedTo('');
   });
 
   it('should switch active record when clicking repeater items', async () => {
-    const { fixture, loader, component } = await setupTest();
+    const { fixture, loader } = await setupTest();
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const splitViewHarness = await loader.getHarness(SkySplitViewHarness);
-    const drawerHarness = await splitViewHarness.getDrawer();
-    const repeaterHarness =
-      await drawerHarness.queryHarness(SkyRepeaterHarness);
-    const repeaterItems = await repeaterHarness.getRepeaterItems();
-
-    // Verify initial state
-    expect(component.activeIndex).toBe(0);
-    expect(component.activeRecord.id).toBe(1);
-
-    // Click on the second item (index 1)
-    await repeaterItems[1].click();
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await clickRepeaterItem(fixture, loader, 1);
 
     // Verify the active record changed
-    expect(component.activeIndex).toBe(1);
-    expect(component.activeRecord.id).toBe(2);
-    expect(component.activeRecord.vendor).toBe('Office Max');
+    await expectAsync(getRecordDetails(loader)).toBeResolvedTo([
+      '214.12',
+      '5/14/2020',
+      'Office Max',
+      'office-max-order.png',
+    ]);
 
     // Verify form was updated with new record data
-    const approvedAmountControl =
-      component.splitViewDemoForm.controls.approvedAmount;
-    const commentsControl = component.splitViewDemoForm.controls.comments;
+    const approvedAmountInput = await getInput(
+      loader,
+      'approved-amount-input-box',
+    );
+    const commentsInput = await getInput(loader, 'comments-input-box');
 
-    expect(approvedAmountControl.value).toBe(214.12);
-    expect(commentsControl.value).toBe('');
+    await expectAsync(approvedAmountInput.getProperty('value')).toBeResolvedTo(
+      '214.12',
+    );
+    await expectAsync(commentsInput.getProperty('value')).toBeResolvedTo('');
   });
 
-  it('should update form when editing form fields', async () => {
-    const { fixture, component } = await setupTest();
+  it('should save unsaved changes before switching records when confirmed', async () => {
+    const { confirmController, fixture, loader } = await setupTest();
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // Get form controls
-    const approvedAmountControl =
-      component.splitViewDemoForm.controls.approvedAmount;
-    const commentsControl = component.splitViewDemoForm.controls.comments;
+    const commentsInput = await getInput(loader, 'comments-input-box');
+    await commentsInput.sendKeys('Office supplies');
 
-    // Verify initial values
-    expect(approvedAmountControl.value).toBe(73.19);
-    expect(commentsControl.value).toBe('');
-    expect(component.splitViewDemoForm.dirty).toBe(false);
+    await clickRepeaterItem(fixture, loader, 1);
 
-    // Update form values - setValue() doesn't mark form as dirty, so we need to mark it explicitly
-    approvedAmountControl.setValue(100.0);
-    approvedAmountControl.markAsDirty();
-    commentsControl.setValue('Test comment');
-    commentsControl.markAsDirty();
+    confirmController.expectOpen({
+      message:
+        'You have unsaved work. Would you like to save it before you change records?',
+    });
+    confirmController.close({ action: 'yes' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await expectAsync(getRecordDetails(loader)).toBeResolvedTo([
+      '214.12',
+      '5/14/2020',
+      'Office Max',
+      'office-max-order.png',
+    ]);
+
+    await clickRepeaterItem(fixture, loader, 0);
+
+    confirmController.expectNone();
+    await expectAsync(
+      (await getInput(loader, 'comments-input-box')).getProperty('value'),
+    ).toBeResolvedTo('Office supplies');
+  });
+
+  it('should discard unsaved changes before switching records when requested', async () => {
+    const { confirmController, fixture, loader } = await setupTest();
 
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    // Verify form is dirty after changes
-    expect(component.splitViewDemoForm.dirty).toBe(true);
+    const commentsInput = await getInput(loader, 'comments-input-box');
+    await commentsInput.sendKeys('Office supplies');
 
-    // Verify new values
-    expect(approvedAmountControl.value).toBe(100.0);
-    expect(commentsControl.value).toBe('Test comment');
+    await clickRepeaterItem(fixture, loader, 1);
+
+    confirmController.close({ action: 'discard' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await expectAsync(getRecordDetails(loader)).toBeResolvedTo([
+      '214.12',
+      '5/14/2020',
+      'Office Max',
+      'office-max-order.png',
+    ]);
+
+    await clickRepeaterItem(fixture, loader, 0);
+
+    confirmController.expectNone();
+    await expectAsync(
+      (await getInput(loader, 'comments-input-box')).getProperty('value'),
+    ).toBeResolvedTo('');
   });
 });
