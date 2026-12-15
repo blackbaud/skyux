@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyErrorModalService } from '@skyux/errors';
 import { SkyButton } from '@skyux/forms';
 
@@ -7,14 +7,13 @@ import { SkyButton } from '@skyux/forms';
  */
 @Component({
   selector: 'app-errors-error-modal-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './example.component.html',
   imports: [SkyButton],
 })
 export class ErrorsErrorModalExampleComponent {
   readonly #errorSvc = inject(SkyErrorModalService);
 
-  public openErrorModal(): void {
+  protected openErrorModal(): void {
     this.#errorSvc.open({
       errorTitle: 'Something went wrong.',
       errorDescription: 'Close the modal, and come back later.',

@@ -2,6 +2,7 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
+import { SkyButtonHarness } from '@skyux/forms/testing';
 import { SkyToastType } from '@skyux/toast';
 import { SkyToasterHarness } from '@skyux/toast/testing';
 
@@ -10,6 +11,7 @@ import { ToastBasicExampleComponent } from './example.component';
 describe('Basic toast example', () => {
   let fixture: ComponentFixture<ToastBasicExampleComponent>;
   let loader: HarnessLoader;
+  let rootLoader: HarnessLoader;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -18,17 +20,27 @@ describe('Basic toast example', () => {
     });
 
     fixture = TestBed.createComponent(ToastBasicExampleComponent);
-    loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    loader = TestbedHarnessEnvironment.loader(fixture);
+    rootLoader = TestbedHarnessEnvironment.documentRootLoader(fixture);
   });
+
+  async function clickButton(
+    dataSkyId: 'close-all-button' | 'open-toast-button',
+  ): Promise<void> {
+    const button = await loader.getHarness(
+      SkyButtonHarness.with({ dataSkyId }),
+    );
+
+    await button.click();
+  }
 
   async function setupTest(): Promise<{
     toasterHarness: SkyToasterHarness;
   }> {
-    fixture.componentInstance.openToast();
-    fixture.detectChanges();
+    await clickButton('open-toast-button');
 
     const toasterHarness: SkyToasterHarness =
-      await loader.getHarness(SkyToasterHarness);
+      await rootLoader.getHarness(SkyToasterHarness);
 
     return { toasterHarness };
   }
@@ -36,8 +48,7 @@ describe('Basic toast example', () => {
   it('should open success toasts', async () => {
     const { toasterHarness } = await setupTest();
 
-    fixture.componentInstance.openToast();
-    fixture.detectChanges();
+    await clickButton('open-toast-button');
 
     await expectAsync(toasterHarness.getNumberOfToasts()).toBeResolvedTo(2);
 
@@ -49,11 +60,9 @@ describe('Basic toast example', () => {
   });
 
   it('should close all toasts', async () => {
-    fixture.componentInstance.openToast();
-    fixture.detectChanges();
-    fixture.componentInstance.closeAll();
-    fixture.detectChanges();
+    await clickButton('open-toast-button');
+    await clickButton('close-all-button');
 
-    await expectAsync(loader.getHarness(SkyToasterHarness)).toBeRejected();
+    await expectAsync(rootLoader.getHarness(SkyToasterHarness)).toBeRejected();
   });
 });

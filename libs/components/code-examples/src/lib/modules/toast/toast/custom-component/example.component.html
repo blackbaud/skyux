@@ -1,7 +1,12 @@
 <sky-button
   buttonStyle="primary"
   class="sky-theme-margin-right-s"
+  data-sky-id="open-toast-button"
   labelText="Open toast"
   (buttonClick)="openToast()"
 />
-<sky-button labelText="Close all" (buttonClick)="closeAll()" />
+<sky-button
+  data-sky-id="close-all-button"
+  labelText="Close all"
+  (buttonClick)="closeAll()"
+/>
