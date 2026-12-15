@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
-  AbstractControl,
-  FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
@@ -17,24 +14,15 @@ import { SkyValidators } from '@skyux/validation';
 @Component({
   selector: 'app-validation-url-validation-control-validator-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyInputBoxModule],
+  imports: [ReactiveFormsModule, SkyInputBoxModule],
 })
 export class ValidationUrlValidationControlValidatorExampleComponent {
-  protected get urlControl(): AbstractControl | null {
-    return this.formGroup.get('url');
-  }
-
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      url: new FormControl(undefined, [
-        Validators.required,
-        SkyValidators.url({
-          rulesetVersion: 2,
-        }),
-      ]),
-    });
-  }
+  protected readonly formGroup = new FormGroup({
+    url: new FormControl<string | undefined>(undefined, [
+      Validators.required,
+      SkyValidators.url({
+        rulesetVersion: 2,
+      }),
+    ]),
+  });
 }

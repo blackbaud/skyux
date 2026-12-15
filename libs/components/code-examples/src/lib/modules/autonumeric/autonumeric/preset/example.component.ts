@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
-  FormBuilder,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
@@ -18,17 +17,12 @@ import { SkyInputBoxModule } from '@skyux/forms';
 @Component({
   selector: 'app-autonumeric-preset-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, SkyAutonumericModule, SkyInputBoxModule],
 })
 export class AutonumericPresetExampleComponent {
   protected autonumericOptions: SkyAutonumericOptions = 'Chinese';
 
-  protected formGroup: FormGroup;
-
-  constructor() {
-    this.formGroup = inject(FormBuilder).group({
-      donationAmount: new FormControl(1234.5678, [Validators.required]),
-    });
-  }
+  protected readonly formGroup = new FormGroup({
+    donationAmount: new FormControl(1234.5678, [Validators.required]),
+  });
 }
