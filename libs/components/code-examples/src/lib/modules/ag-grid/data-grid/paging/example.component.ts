@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  inject,
-} from '@angular/core';
+import { Component, effect, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { SkyAgGridModule, SkyAgGridService, SkyCellType } from '@skyux/ag-grid';
@@ -14,8 +9,6 @@ import {
   AllCommunityModule,
   ColDef,
   GridApi,
-  GridOptions,
-  GridReadyEvent,
   ModuleRegistry,
   ValueFormatterParams,
 } from 'ag-grid-community';
@@ -32,11 +25,9 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-ag-grid-data-grid-paging-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgGridAngular, SkyAgGridModule, SkyPagingModule],
 })
 export class AgGridDataGridPagingExampleComponent {
-  protected currentPage = 1;
   protected readonly pageSize = 3;
 
   #columnDefs: ColDef[] = [
@@ -82,13 +73,11 @@ export class AgGridDataGridPagingExampleComponent {
   ];
 
   protected gridData = AG_GRID_DEMO_DATA;
-  protected gridOptions: GridOptions;
-
-  #gridApi: GridApi | undefined;
 
   readonly #activatedRoute = inject(ActivatedRoute);
-  readonly #agGridSvc = inject(SkyAgGridService);
   readonly #router = inject(Router);
+
+  readonly #gridApi = signal<GridApi | undefined>(undefined);
 
   readonly #pageFromRoute = toSignal(
     this.#activatedRoute.queryParamMap.pipe(
@@ -101,41 +90,33 @@ export class AgGridDataGridPagingExampleComponent {
     this.#router.events.pipe(filter((event) => event instanceof NavigationEnd)),
   );
 
-  constructor() {
-    const gridOptions: GridOptions = {
+  protected readonly currentPage = linkedSignal(() => this.#pageFromRoute());
+
+  protected readonly gridOptions = inject(SkyAgGridService).getGridOptions({
+    gridOptions: {
       columnDefs: this.#columnDefs,
-      onGridReady: (gridReadyEvent): void => {
-        this.onGridReady(gridReadyEvent);
+      onGridReady: ({ api }): void => {
+        this.#gridApi.set(api);
       },
       rowSelection: { mode: 'singleRow' },
       pagination: true,
       suppressPaginationPanel: true,
       paginationPageSize: this.pageSize,
-    };
+    },
+  });
 
-    this.gridOptions = this.#agGridSvc.getGridOptions({
-      gridOptions,
-    });
-
-    effect(() => {
-      const page = this.#pageFromRoute();
-      this.currentPage = page;
-      this.#gridApi?.paginationGoToPage(this.currentPage - 1);
-    });
-
+  constructor() {
     effect(() => {
       this.#navigationEnd();
       const page = this.#activatedRoute.snapshot.paramMap.get('page');
       if (page) {
-        this.currentPage = Number(page);
-        this.#gridApi?.paginationGoToPage(this.currentPage - 1);
+        this.currentPage.set(Number(page));
       }
     });
-  }
 
-  public onGridReady(gridReadyEvent: GridReadyEvent): void {
-    this.#gridApi = gridReadyEvent.api;
-    this.#gridApi.paginationGoToPage(this.currentPage - 1);
+    effect(() => {
+      this.#gridApi()?.paginationGoToPage(this.currentPage() - 1);
+    });
   }
 
   protected async onPageChange(page: number): Promise<void> {

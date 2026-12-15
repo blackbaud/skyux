@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   SkyAgGridModule,
   SkyAgGridService,
@@ -10,7 +10,6 @@ import { AgGridAngular } from 'ag-grid-angular';
 import {
   AllCommunityModule,
   ColDef,
-  GridOptions,
   ModuleRegistry,
   ValueFormatterParams,
 } from 'ag-grid-community';
@@ -27,13 +26,11 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-ag-grid-data-grid-basic-multiselect-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgGridAngular, SkyAgGridModule],
 })
 export class AgGridDataGridBasicMultiselectExampleComponent {
   // Copy the rows because the row selector writes the `selected` field back to each row.
   protected gridData = AG_GRID_DEMO_DATA.map((row) => ({ ...row }));
-  protected gridOptions: GridOptions;
 
   #columnDefs: ColDef[] = [
     defineSkyAgGridColDef({
@@ -85,17 +82,11 @@ export class AgGridDataGridBasicMultiselectExampleComponent {
     },
   ];
 
-  readonly #agGridSvc = inject(SkyAgGridService);
-
-  constructor() {
-    const gridOptions: GridOptions = {
+  protected readonly gridOptions = inject(SkyAgGridService).getGridOptions({
+    gridOptions: {
       columnDefs: this.#columnDefs,
-    };
-
-    this.gridOptions = this.#agGridSvc.getGridOptions({
-      gridOptions,
-    });
-  }
+    },
+  });
 
   #endDateFormatter(params: ValueFormatterParams<AgGridDemoRow, Date>): string {
     return params.value

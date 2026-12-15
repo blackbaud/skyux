@@ -129,6 +129,9 @@ describe('AG Grid data grid paging example', () => {
         selector: '.ag-row[row-index="0"] sky-dropdown',
       }),
     );
+    await expectAsync(contextMenu.getAriaLabel()).toBeResolvedTo(
+      'Context menu for Billy Bob',
+    );
     await contextMenu.clickDropdownButton();
 
     const menu = await contextMenu.getDropdownMenu();
