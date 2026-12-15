@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   SkyFilterBarFilterValue,
@@ -16,32 +11,20 @@ import { SkyModalModule } from '@skyux/modals';
 @Component({
   selector: 'app-sales-modal',
   templateUrl: './sales-modal.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, SkyButton, SkyCheckboxModule, SkyModalModule],
 })
 export class SalesModalComponent implements SkyFilterItemModal {
   public readonly modalInstance = inject(SkyFilterItemModalInstance);
 
-  protected hideSales = false;
-  protected modalLabel: string;
-
-  readonly #changeDetectorRef = inject(ChangeDetectorRef);
   readonly #context = this.modalInstance.context;
 
-  constructor() {
-    this.modalLabel = this.#context.filterLabelText;
-
-    if (this.#context.filterValue) {
-      this.hideSales = !!this.#context.filterValue.value;
-    }
-
-    this.#changeDetectorRef.markForCheck();
-  }
+  protected readonly hideSales = signal(!!this.#context.filterValue?.value);
+  protected readonly modalLabel = this.#context.filterLabelText;
 
   protected applyFilters(): void {
     let result: SkyFilterBarFilterValue | undefined;
 
-    if (this.hideSales) {
+    if (this.hideSales()) {
       result = {
         value: true,
         displayValue: 'True',

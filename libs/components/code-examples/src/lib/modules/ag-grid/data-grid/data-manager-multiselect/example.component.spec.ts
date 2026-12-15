@@ -184,6 +184,9 @@ describe('AG Grid data manager multiselect example', () => {
         selector: '.ag-row[row-index="0"] sky-dropdown',
       }),
     );
+    await expectAsync(contextMenu.getAriaLabel()).toBeResolvedTo(
+      'Context menu for Billy Bob',
+    );
     await contextMenu.clickDropdownButton();
 
     const menu = await contextMenu.getDropdownMenu();
@@ -286,6 +289,23 @@ describe('AG Grid data manager multiselect example', () => {
         'Nicole Davidson',
         'Carl Roberts',
       ]);
+    });
+
+    it('should keep the sales filter checked when the modal reopens', async () => {
+      const { docLoader, filterBarHarness, gridHarness } = await setupTest();
+
+      await gridHarness.waitUntilRendered(() =>
+        setHideSales(docLoader, filterBarHarness, 'apply-button'),
+      );
+      await (await filterBarHarness.getItem({ filterId: 'hideSales' })).click();
+
+      await expectAsync(
+        (
+          await docLoader.getHarness(
+            SkyCheckboxHarness.with({ dataSkyId: 'hide-sales-checkbox' }),
+          )
+        ).isChecked(),
+      ).toBeResolvedTo(true);
     });
 
     it('should not apply the sales filter when the modal is cancelled', async () => {

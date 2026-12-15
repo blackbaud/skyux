@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -33,7 +32,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-view-grid',
   templateUrl: './view-grid.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgGridAngular, SkyAgGridModule, SkyDataManagerModule],
 })
 export class ViewGridComponent {

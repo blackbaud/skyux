@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   SkyDataManagerModule,
@@ -26,7 +26,6 @@ const SOURCE_ID = 'data_grid_data_manager_multiselect_example_id';
 @Component({
   selector: 'app-ag-grid-data-grid-data-manager-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [SkyDataManagerService],
   imports: [
     SkyDataManagerModule,
@@ -92,7 +91,9 @@ export class AgGridDataGridDataManagerMultiselectExampleComponent {
     });
   }
 
-  public onJobTitleSearchAsync(args: SkyFilterItemLookupSearchAsyncArgs): void {
+  protected onJobTitleSearchAsync(
+    args: SkyFilterItemLookupSearchAsyncArgs,
+  ): void {
     // In a real-world application the search service might return an Observable
     // created by calling HttpClient.get(). Assigning that Observable to the result
     // allows the lookup component to cancel the web request if it does not complete
