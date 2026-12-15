@@ -87,6 +87,24 @@ sees and what happens when they interact — not the harness's.
   points by category" — these test the harness, which its own spec already
   covers.
 
+The same goes for the SKY UX component. Assert only what the example's own
+code decides: its bindings and inputs, its event handlers, its `@if`/`@for`
+branches, and the content it supplies. Don't assert what the component does
+with those inputs — its rendered internals, CSS classes, defaults, or how it
+opens and closes. The component's own spec covers that. When the component has
+no harness, drive the example through the harnesses it does have (checkboxes,
+buttons) and assert the visible text; don't query the component's internal
+markup.
+
+- **Do**: "should hide the card titles" — uncheck the example's "Show title"
+  checkbox with its harness and assert the titles' text is gone.
+- **Don't**: "should add `.sky-card-check` when selectable", "should insert
+  each `ng-template` into `<sky-format>`", or "should collapse after the modal
+  closes" — these test the card, format, and text expand components.
+
+Older specs such as `layout/text-expand/modal` and `layout/fluid-grid/basic`
+predate this rule; don't copy their assertions.
+
 ### Test Structure
 
 1. **Setup function**: Define a `setupTest()` helper that creates the fixture
