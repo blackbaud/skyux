@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyAgGridHeaderInfo } from '@skyux/ag-grid';
 import { SkyHelpInlineModule } from '@skyux/help-inline';
 
@@ -12,17 +12,10 @@ import { SkyHelpInlineModule } from '@skyux/help-inline';
       }
     `,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyHelpInlineModule],
 })
 export class InlineHelpComponent {
-  protected displayName: string | undefined;
-
-  readonly #headerInfo = inject(SkyAgGridHeaderInfo);
-
-  constructor() {
-    this.displayName = this.#headerInfo.displayName;
-  }
+  protected readonly displayName = inject(SkyAgGridHeaderInfo).displayName;
 
   protected onHelpClick(): void {
     alert(`Help was clicked for ${this.displayName}.`);

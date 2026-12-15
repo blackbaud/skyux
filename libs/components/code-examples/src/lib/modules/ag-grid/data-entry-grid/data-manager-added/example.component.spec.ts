@@ -127,6 +127,9 @@ describe('AG Grid data entry grid data manager example', () => {
         selector: '.ag-row[row-index="0"] sky-dropdown',
       }),
     );
+    await expectAsync(contextMenu.getAriaLabel()).toBeResolvedTo(
+      'Context menu for Billy Bob',
+    );
     await contextMenu.clickDropdownButton();
     const menu = await contextMenu.getDropdownMenu();
     const items = await menu.getItems();
@@ -200,6 +203,31 @@ describe('AG Grid data entry grid data manager example', () => {
       await expectAsync(
         gridHarness.getDisplayedCellValues('name'),
       ).toBeResolvedTo(DEFAULT_ORDER.filter((name) => name !== 'John Doe'));
+    });
+
+    it('should keep the sales filter checked when the modal reopens', async () => {
+      const { docLoader, gridHarness, loader } = await setupTest();
+      const filterBar = await getFilterBar(loader);
+      const hideSalesItem = await filterBar.getItem({ filterId: 'hideSales' });
+
+      await hideSalesItem.click();
+      await (
+        await docLoader.getHarness(
+          SkyCheckboxHarness.with({ dataSkyId: 'hide-sales-checkbox' }),
+        )
+      ).check();
+      await gridHarness.waitUntilRendered(() =>
+        clickButton(docLoader, 'apply-button'),
+      );
+      await hideSalesItem.click();
+
+      await expectAsync(
+        (
+          await docLoader.getHarness(
+            SkyCheckboxHarness.with({ dataSkyId: 'hide-sales-checkbox' }),
+          )
+        ).isChecked(),
+      ).toBeResolvedTo(true);
     });
 
     it('should not change the filter when the sales modal is canceled', async () => {

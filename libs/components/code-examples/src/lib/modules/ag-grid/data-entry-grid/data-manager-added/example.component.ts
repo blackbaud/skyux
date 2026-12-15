@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   SkyDataManagerModule,
@@ -36,7 +30,6 @@ const SOURCE_ID = 'data_entry_grid_data_manager_example_id';
 @Component({
   selector: 'app-ag-grid-data-entry-grid-data-manager-added-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [SkyDataManagerService],
   imports: [
     ViewGridComponent,
@@ -68,7 +61,6 @@ export class AgGridDataEntryGridDataManagerAddedExampleComponent {
     ],
   };
 
-  readonly #changeDetectorRef = inject(ChangeDetectorRef);
   readonly #dataManagerSvc = inject(SkyDataManagerService);
   readonly #exampleSvc = inject(ExampleService);
   readonly #modalSvc = inject(SkyModalService);
@@ -92,8 +84,6 @@ export class AgGridDataEntryGridDataManagerAddedExampleComponent {
     const context = new EditModalContext();
     context.gridData = structuredClone(this.items());
 
-    this.#changeDetectorRef.markForCheck();
-
     const options: SkyModalConfigurationInterface = {
       providers: [
         {
@@ -112,11 +102,12 @@ export class AgGridDataEntryGridDataManagerAddedExampleComponent {
       } else {
         this.items.set(result.data as AgGridDemoRow[]);
       }
-      this.#changeDetectorRef.markForCheck();
     });
   }
 
-  public onJobTitleSearchAsync(args: SkyFilterItemLookupSearchAsyncArgs): void {
+  protected onJobTitleSearchAsync(
+    args: SkyFilterItemLookupSearchAsyncArgs,
+  ): void {
     // In a real-world application the search service might return an Observable
     // created by calling HttpClient.get(). Assigning that Observable to the result
     // allows the lookup component to cancel the web request if it does not complete

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  TemplateRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { Component, TemplateRef, inject, viewChild } from '@angular/core';
 import {
   SkyAgGridAutocompleteProperties,
   SkyAgGridDatepickerProperties,
@@ -38,7 +32,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-edit-modal',
   templateUrl: './edit-modal.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AgGridAngular,
     SkyButton,
