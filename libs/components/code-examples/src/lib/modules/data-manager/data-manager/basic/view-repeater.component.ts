@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -23,7 +22,6 @@ import { filterItems } from './filters';
 @Component({
   selector: 'app-view-repeater',
   templateUrl: './view-repeater.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyDataManagerModule, SkyRepeaterModule],
 })
 export class ViewRepeaterComponent {
