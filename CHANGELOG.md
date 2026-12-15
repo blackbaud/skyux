@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [14.27.2](https://github.com/blackbaud/skyux/compare/14.27.1...14.27.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **components/text-editor:** update dompurify to 3.5.1 ([#5064](https://github.com/blackbaud/skyux/issues/5064)) ([169ebdd](https://github.com/blackbaud/skyux/commit/169ebdd1e8c2ad23c15c8c82e85e657cd3610d8a)), closes [AB#4216298](https://dev.azure.com/blackbaud/Products/_workitems/edit/4216298) [cypress-io/cypress#35195](https://github.com/cypress-io/cypress/issues/35195)
+
 ## [14.27.1](https://github.com/blackbaud/skyux/compare/14.27.0...14.27.1) (2026-11-16)
 
 
