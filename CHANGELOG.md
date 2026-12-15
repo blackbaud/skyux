@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [15.19.2](https://github.com/blackbaud/skyux/compare/15.19.1...15.19.2) (2026-12-15)
+
+### Bug Fixes
+
+* **components/text-editor:** update dompurify to 3.5.1 ([#5065](https://github.com/blackbaud/skyux/issues/5065)) ([b18e5a4](https://github.com/blackbaud/skyux/commit/b18e5a49e28bba3c6290b56dcea21bd6296a6f60)), references [#5064](https://github.com/blackbaud/skyux/issues/5064)
+
 ## [15.19.1](https://github.com/blackbaud/skyux/compare/15.19.0...15.19.1) (2026-12-11)
 
 ### Bug Fixes
