@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyVerticalTabsetModule } from '@skyux/tabs';
 
 /**
@@ -7,7 +7,6 @@ import { SkyVerticalTabsetModule } from '@skyux/tabs';
 @Component({
   selector: 'app-tabs-vertical-tabs-layout-example',
   templateUrl: './example.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyVerticalTabsetModule],
 })
 export class TabsVerticalTabsLayoutExample {}

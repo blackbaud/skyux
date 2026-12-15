@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyModalCloseArgs, SkyModalService } from '@skyux/modals';
 
@@ -10,13 +10,12 @@ import { ModalComponent } from './modal.component';
 @Component({
   selector: 'app-tabs-sectioned-form-modal-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyButton],
 })
 export class TabsSectionedFormModalExampleComponent {
   readonly #modalSvc = inject(SkyModalService);
 
-  public openModal(): void {
+  protected openModal(): void {
     const modalInstance = this.#modalSvc.open(ModalComponent, {
       size: 'large',
     });

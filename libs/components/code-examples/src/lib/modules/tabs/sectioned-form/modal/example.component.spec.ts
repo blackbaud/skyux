@@ -1,18 +1,22 @@
+import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopSkyAnimations } from '@skyux/core';
+import { SkyBreakpoint, provideNoopSkyAnimations } from '@skyux/core';
 import {
   SkyMediaQueryTestingController,
   provideSkyMediaQueryTesting,
 } from '@skyux/core/testing';
-import { SkyInputBoxHarness } from '@skyux/forms/testing';
+import { SkyButtonHarness, SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
+import { SkyModalHarness } from '@skyux/modals/testing';
 import { SkySectionedFormHarness } from '@skyux/tabs/testing';
 
 import { TabsSectionedFormModalExampleComponent } from './example.component';
 
 describe('Sectioned form in a modal example', () => {
-  async function setupTest(): Promise<{
+  async function setupTest(breakpoint: SkyBreakpoint = 'lg'): Promise<{
+    loader: HarnessLoader;
+    modalHarness: SkyModalHarness;
     sectionedFormHarness: SkySectionedFormHarness;
     fixture: ComponentFixture<TabsSectionedFormModalExampleComponent>;
   }> {
@@ -24,27 +28,35 @@ describe('Sectioned form in a modal example', () => {
       TabsSectionedFormModalExampleComponent,
     );
 
-    // Pin a wide breakpoint so the sectioned form renders its side-by-side
-    // layout (and applies `tabWidth`) regardless of the test runner's window
-    // size.
-    TestBed.inject(SkyMediaQueryTestingController).setBreakpoint('lg');
+    // Pin the breakpoint so the sectioned form layout doesn't depend on the
+    // test runner's window size. Wide breakpoints render the side-by-side
+    // layout (and apply `tabWidth`).
+    TestBed.inject(SkyMediaQueryTestingController).setBreakpoint(breakpoint);
 
-    fixture.componentInstance.openModal();
+    await (
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        SkyButtonHarness,
+      )
+    ).click();
 
     const loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const modalHarness = await loader.getHarness(SkyModalHarness);
     const sectionedFormHarness: SkySectionedFormHarness =
       await loader.getHarness(
         SkySectionedFormHarness.with({ dataSkyId: 'modal-sectioned-form' }),
       );
 
-    return { sectionedFormHarness, fixture };
+    return { loader, modalHarness, sectionedFormHarness, fixture };
   }
 
   it('should set up the sectioned form', async () => {
-    const { sectionedFormHarness } = await setupTest();
+    const { modalHarness, sectionedFormHarness } = await setupTest();
 
     await expectAsync(sectionedFormHarness.getTabWidth()).toBeResolvedTo(
       'auto',
+    );
+    await expectAsync(modalHarness.getHeadingText()).toBeResolvedTo(
+      'Sectioned form — Index: 1',
     );
 
     let activeSection = await sectionedFormHarness.getActiveSection();
@@ -64,6 +76,9 @@ describe('Sectioned form in a modal example', () => {
     activeSection = await sectionedFormHarness.getActiveSection();
     await expectAsync(activeSection?.getSectionHeading()).toBeResolvedTo(
       'Basic information',
+    );
+    await expectAsync(modalHarness.getHeadingText()).toBeResolvedTo(
+      'Sectioned form — Index: 0',
     );
 
     const activeContent = await sectionedFormHarness.getActiveSectionContent();
@@ -110,5 +125,35 @@ describe('Sectioned form in a modal example', () => {
     await expectAsync(
       idInputBox?.queryHarnesses(SkyStatusIndicatorHarness),
     ).toBeResolvedTo([]);
+  });
+
+  it('should show a button to return to the sections on small screens', async () => {
+    const { loader, sectionedFormHarness } = await setupTest('xs');
+
+    // The active section's content is shown in place of the sections.
+    await (
+      await loader.getHarness(
+        SkyButtonHarness.with({ dataSkyId: 'show-sections-button' }),
+      )
+    ).click();
+
+    await expectAsync(
+      loader.getHarnessOrNull(
+        SkyButtonHarness.with({ dataSkyId: 'show-sections-button' }),
+      ),
+    ).toBeResolvedTo(null);
+
+    await (
+      await sectionedFormHarness.getSection({
+        sectionHeading: 'Basic information',
+      })
+    ).click();
+
+    const showSectionsButton = await loader.getHarness(
+      SkyButtonHarness.with({ dataSkyId: 'show-sections-button' }),
+    );
+    await expectAsync(showSectionsButton.getLabelText()).toBeResolvedTo(
+      'Show sections',
+    );
   });
 });

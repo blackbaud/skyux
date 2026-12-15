@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
 import {
@@ -21,7 +16,6 @@ import { PhoneFormComponent } from './phone-form.component';
 @Component({
   selector: 'app-modal',
   templateUrl: './modal.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AddressFormComponent,
     InformationFormComponent,
@@ -32,21 +26,19 @@ import { PhoneFormComponent } from './phone-form.component';
   ],
 })
 export class ModalComponent {
-  protected activeIndexDisplay: number | undefined;
+  protected readonly activeIndexDisplay = signal<number | undefined>(undefined);
   protected activeTab = true;
   protected sectionedFormController = new Subject<SkySectionedFormMessage>();
-  protected tabsHidden = false;
+  protected readonly tabsHidden = signal(false);
 
   protected readonly modalInstance = inject(SkyModalInstance);
-  readonly #changeDetector = inject(ChangeDetectorRef);
 
   protected onIndexChanged(newIndex: number): void {
-    this.activeIndexDisplay = newIndex;
-    this.#changeDetector.markForCheck();
+    this.activeIndexDisplay.set(newIndex);
   }
 
   protected onTabsVisibleChanged(visible: boolean): void {
-    this.tabsHidden = !visible;
+    this.tabsHidden.set(!visible);
   }
 
   protected showTabs(): void {

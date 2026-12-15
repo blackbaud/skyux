@@ -1,4 +1,4 @@
-<sky-modal [headingText]="'Sectioned form — Index: ' + activeIndexDisplay">
+<sky-modal [headingText]="'Sectioned form — Index: ' + activeIndexDisplay()">
   <sky-modal-content>
     <sky-sectioned-form
       data-sky-id="modal-sectioned-form"
@@ -23,8 +23,9 @@
     </sky-sectioned-form>
   </sky-modal-content>
   <sky-modal-footer>
-    @if (tabsHidden) {
+    @if (tabsHidden()) {
       <sky-button
+        data-sky-id="show-sections-button"
         iconName="chevron-left"
         labelText="Show sections"
         (buttonClick)="showTabs()"
