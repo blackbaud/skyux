@@ -5,18 +5,23 @@ import {
   SchematicContext,
   Tree,
   UpdateRecorder,
+  chain,
+  noop,
 } from '@angular-devkit/schematics';
 import { findNodes } from '@schematics/angular/utility/ast-utils';
 import { getEOL } from '@schematics/angular/utility/eol';
 import ts from 'typescript';
 
 import {
+  ensurePeersInstalled,
+  isPackageListed,
   removeUnusedPackageDependency,
   swapPackageDependency,
 } from '../../utility/dependencies';
 import { logOnce } from '../../utility/log-once';
 import {
   ElementWithLocation,
+  addTodoComment,
   forEachTemplate,
   getElementsByTagName,
   parseTemplate,
@@ -32,7 +37,19 @@ import { visitProjectFiles } from '../../utility/visit-project-files';
 
 const STACHE_PACKAGE = '@blackbaud/skyux-lib-code-block';
 const STACHE_CLASS_NAME = 'SkyCodeBlockModule';
+// Stache's code block peers on Stache's clipboard package.
+const STACHE_CLIPBOARD_PACKAGE = '@blackbaud/skyux-lib-clipboard';
 const SKYUX_PACKAGE = '@skyux/code';
+// The SKY UX packages that `@skyux/code` needs, directly or through another
+// peer, beyond those that Stache's package and its peers already need.
+const SKYUX_PEERS = [
+  '@skyux/config',
+  '@skyux/forms',
+  '@skyux/help-inline',
+  '@skyux/indicators',
+  '@skyux/popovers',
+  '@skyux/router',
+];
 const SKYUX_CLASS_NAME = 'SkyCodeBlock';
 const TAG = 'sky-code-block';
 const FALLBACK_LANGUAGE = 'plaintext';
@@ -110,11 +127,11 @@ const LANGUAGE_TYPE_ALIASES = new Map(
 
 // Stache's boolean inputs and their `SkyCodeBlock` names. Stache's had no
 // boolean transform, so a bare attribute was `''` (false) and `"false"` was
-// true. `SkyCodeBlock` reads both the other way.
-const BOOLEAN_INPUTS = [
-  ['hideCopyToClipboard', 'copyButtonHidden'],
-  ['hideHeader', 'headerHidden'],
-];
+// true. `SkyCodeBlock` reads both the other way. Stache's `hideHeader` is
+// removed instead, since `SkyCodeBlock` always shows its header.
+const BOOLEAN_INPUTS = [['hideCopyToClipboard', 'copyButtonHidden']];
+const PLACEHOLDER_LABEL = 'Code';
+const TODO_PREFIX = 'TODO: code-block-migration:';
 
 /**
  * Renames a Stache boolean input, keeping how Stache read its static value.
@@ -181,6 +198,56 @@ function convertBooleanInputs(
   }
 
   return warnings;
+}
+
+/**
+ * Renames Stache's `fileName` to `labelText`, which `SkyCodeBlock` requires.
+ * A code block without a file name gets a placeholder label and a TODO to
+ * replace it.
+ */
+function convertFileName(
+  recorder: UpdateRecorder,
+  content: string,
+  offset: number,
+  element: ElementWithLocation,
+  quote: string,
+): void {
+  const attrs = element.sourceCodeLocation.attrs ?? {};
+  const location = attrs['filename'];
+  const binding = attrs['[filename]'];
+
+  if (binding) {
+    recorder.remove(offset + binding.startOffset + 1, 'fileName'.length);
+    recorder.insertLeft(offset + binding.startOffset + 1, 'labelText');
+    return;
+  }
+
+  if (location && getAttributeValue(element, 'fileName')?.trim()) {
+    recorder.remove(offset + location.startOffset, 'fileName'.length);
+    recorder.insertLeft(offset + location.startOffset, 'labelText');
+    return;
+  }
+
+  const placeholder = `labelText=${quote}${PLACEHOLDER_LABEL}${quote}`;
+
+  if (location) {
+    replaceAttribute(recorder, offset, element, 'fileName', placeholder);
+  } else {
+    // Inserted at the same place as a missing `languageType` and class, after
+    // them.
+    recorder.insertLeft(
+      offset + element.sourceCodeLocation.startTag.startOffset + TAG.length + 1,
+      ` ${placeholder}`,
+    );
+  }
+
+  addTodoComment(
+    recorder,
+    content,
+    offset,
+    element,
+    `${TODO_PREFIX} Replace ${placeholder} with a label that describes the code, such as its file name.`,
+  );
 }
 
 // parse5 lowercases attribute names.
@@ -466,7 +533,10 @@ function convertCodeBlocks(
       ...convertBooleanInputs(recorder, template, offset, element, where),
       convertLanguageType(recorder, offset, element, where, quote),
     );
+    removeAttribute(recorder, template, offset, element, 'hideHeader');
+    removeAttribute(recorder, template, offset, element, '[hideHeader]');
     addMarginClass(recorder, template, offset, element, quote);
+    convertFileName(recorder, content, offset, element, quote);
     warnings.push(
       convertContent(
         recorder,
@@ -719,10 +789,30 @@ function convertTemplates(
 }
 
 /**
+ * Removes Stache's clipboard package once nothing lists Stache's code block
+ * package, which peers on it, and nothing imports it. The copy to clipboard
+ * converter keeps it while the code block package is listed, so this removes
+ * it whichever converter runs first.
+ */
+async function removeUnusedStacheClipboardPackage(
+  tree: Tree,
+  projectPath: string,
+): Promise<void> {
+  if (!isPackageListed(tree, projectPath, STACHE_PACKAGE)) {
+    await removeUnusedPackageDependency(
+      tree,
+      projectPath,
+      STACHE_CLIPBOARD_PACKAGE,
+    );
+  }
+}
+
+/**
  * Replaces Stache's `SkyCodeBlockModule` with SKY UX's standalone
  * `SkyCodeBlock`, which uses the same `sky-code-block` selector. Each
  * `<sky-code-block>` in the project's templates gets a supported
- * `languageType` and keeps Stache's reading of its boolean inputs.
+ * `languageType` and `labelText`, keeps Stache's reading of its boolean
+ * inputs, and loses `hideHeader`, since the header always shows.
  */
 export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
   return async (tree, context) => {
@@ -816,6 +906,7 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
       // Removing unused modules may leave nothing importing Stache, and
       // nothing needs `@skyux/code`.
       await removeUnusedPackageDependency(tree, projectPath, STACHE_PACKAGE);
+      await removeUnusedStacheClipboardPackage(tree, projectPath);
       return;
     }
 
@@ -823,11 +914,17 @@ export function convertStacheCodeBlockToCodeBlock(projectPath: string): Rule {
 
     // `SkyCodeModule` comes from the same package, so it stays installed while
     // anything still imports it.
-    return await swapPackageDependency(
+    const addSkyuxPackage = await swapPackageDependency(
       tree,
       projectPath,
       STACHE_PACKAGE,
       SKYUX_PACKAGE,
     );
+    await removeUnusedStacheClipboardPackage(tree, projectPath);
+
+    return chain([
+      addSkyuxPackage ?? noop(),
+      ensurePeersInstalled(SKYUX_PACKAGE, SKYUX_PEERS),
+    ]);
   };
 }

@@ -14,12 +14,7 @@ import {
 } from '@skyux/i18n';
 
 const RESOURCES: Record<string, SkyLibResources> = {
-  'EN-US': {
-    skyux_code_block_copy_button: { message: 'Copy' },
-    skyux_code_block_copy_failure: { message: 'Unable to copy' },
-    skyux_code_block_copy_success: { message: 'Copied' },
-    skyux_code_block_plain_text: { message: 'Plain text' },
-  },
+  'EN-US': { skyux_code_block_plain_text: { message: 'Plain text' } },
 };
 
 SkyLibResourcesService.addResources(RESOURCES);

@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyIconModule } from '@skyux/icon';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
 
 @Component({
   imports: [SkyButton, SkyIconModule, SkyModalModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <sky-modal
+      data-sky-id="modal-with-banner-example"
       headingHidden
       headingText="New feature: Modal with banner support"
     >
@@ -26,6 +26,7 @@ import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
       <sky-modal-footer>
         <sky-button
           buttonStyle="primary"
+          data-sky-id="modal-close-button"
           labelText="Close"
           (buttonClick)="closeForm()"
         />

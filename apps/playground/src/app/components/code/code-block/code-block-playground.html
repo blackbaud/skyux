@@ -1,9 +1,9 @@
 <sky-page layout="blocks">
   <sky-page-content>
-    <sky-box class="sky-margin-stacked-xl" headingText="File name and language">
+    <sky-box class="sky-margin-stacked-xl" headingText="File name label">
       <sky-box-content>
         <sky-code-block
-          fileName="app.component.ts"
+          labelText="app.component.ts"
           languageType="typescript"
           [code]="typescriptCode"
         />
@@ -13,29 +13,37 @@
     <sky-box class="sky-margin-stacked-xl" headingText="All syntax colors">
       <sky-box-content>
         <sky-code-block
-          fileName="greeting.component.ts"
+          labelText="greeting.component.ts"
           languageType="typescript"
           [code]="allColorsCode"
         />
       </sky-box-content>
     </sky-box>
 
-    <sky-box class="sky-margin-stacked-xl" headingText="Language only">
+    <sky-box class="sky-margin-stacked-xl" headingText="Descriptive label">
       <sky-box-content>
-        <sky-code-block languageType="json" [code]="jsonCode" />
+        <sky-code-block
+          labelText="Sample response"
+          languageType="json"
+          [code]="jsonCode"
+        />
       </sky-box-content>
     </sky-box>
 
     <sky-box class="sky-margin-stacked-xl" headingText="HTML">
       <sky-box-content>
-        <sky-code-block languageType="html" [code]="htmlCode" />
+        <sky-code-block
+          labelText="box.html"
+          languageType="html"
+          [code]="htmlCode"
+        />
       </sky-box-content>
     </sky-box>
 
-    <sky-box class="sky-margin-stacked-xl" headingText="Hidden header">
+    <sky-box class="sky-margin-stacked-xl" headingText="Install command">
       <sky-box-content>
         <sky-code-block
-          headerHidden
+          labelText="Install command"
           languageType="bash"
           code="npm install @skyux/code"
         />
@@ -44,7 +52,11 @@
 
     <sky-box headingText="Long line">
       <sky-box-content>
-        <sky-code-block languageType="javascript" [code]="longCode" />
+        <sky-code-block
+          labelText="message.js"
+          languageType="javascript"
+          [code]="longCode"
+        />
       </sky-box-content>
     </sky-box>
   </sky-page-content>

@@ -10,6 +10,7 @@ import { SkyChartAxisValue } from '../chart-axis/chart-axis-value';
 import { type SkyChartAxisCategoryVariant } from '../chart-axis/chart-category-axis-token';
 import type { SkyChartTable } from '../chart-table/chart-table';
 import { type SkyChartThemeStyles } from '../shared/chart-theme-styles';
+import { createSkyChartValueFormatter } from '../shared/value-formatter';
 
 import {
   fullTimeFormat,
@@ -113,7 +114,8 @@ export interface SkyChartCartesianSeries {
 
 /**
  * The axes and series a chart needs to render, present only when a category
- * axis, a value axis, and at least one series are all provided.
+ * axis, a value axis, and at least one series are all provided, along with a
+ * function that formats values as the value axis specifies.
  */
 export interface SkyChartCartesianData<
   TSeries extends SkyChartCartesianSeries,
@@ -121,6 +123,7 @@ export interface SkyChartCartesianData<
   categoryAxis: SkyChartAxisCategoryVariant;
   valueAxis: SkyChartAxisValue;
   series: readonly TSeries[];
+  formatValue: (value: number) => string;
 }
 
 /**
@@ -131,6 +134,7 @@ export function resolveCartesianData<TSeries extends SkyChartCartesianSeries>(
   categoryAxis: SkyChartAxisCategoryVariant | undefined,
   valueAxis: SkyChartAxisValue | undefined,
   series: readonly TSeries[],
+  locale: string,
 ): SkyChartCartesianData<TSeries> | undefined {
   if (
     categoryAxis === undefined ||
@@ -140,7 +144,14 @@ export function resolveCartesianData<TSeries extends SkyChartCartesianSeries>(
     return undefined;
   }
 
-  return { categoryAxis, valueAxis, series };
+  const formatValue = createSkyChartValueFormatter({
+    format: valueAxis.format(),
+    currencyCode: valueAxis.currencyCode(),
+    digits: valueAxis.digits(),
+    locale,
+  });
+
+  return { categoryAxis, valueAxis, series, formatValue };
 }
 
 /**
@@ -259,8 +270,7 @@ function keepDecadeLogTicks(axis: { ticks: { value: number }[] }): void {
  * single bar per category.
  */
 export function buildCartesianScales(options: {
-  categoryAxis: SkyChartAxisCategoryVariant;
-  valueAxis: SkyChartAxisValue;
+  data: SkyChartCartesianData<SkyChartCartesianSeries>;
   isHorizontal: boolean;
   isStacked?: boolean;
   showCategoryGridLines?: boolean;
@@ -268,8 +278,7 @@ export function buildCartesianScales(options: {
   dateAdapterOptions?: SkyChartDateAdapterOptions;
 }): ChartJsCartesianScales {
   const {
-    categoryAxis,
-    valueAxis,
+    data: { categoryAxis, valueAxis, formatValue },
     isHorizontal,
     isStacked = false,
     showCategoryGridLines = false,
@@ -282,7 +291,6 @@ export function buildCartesianScales(options: {
 
   const base = buildThemedScaleStyle(themeStyles);
 
-  const formatValue = valueAxis.formatValue();
   const scaleType = valueAxis.scaleType();
 
   const categoryScale = {

@@ -1,0 +1,22 @@
+<p>
+  <span #eventLink>{{ eventUrl }}</span>
+  <sky-copy-to-clipboard
+    buttonStyle="icon-borderless"
+    class="sky-theme-margin-left-xs"
+    data-sky-id="copy-event-link"
+    copyTargetDescriptor="event link"
+    [copyTarget]="eventLink"
+  />
+</p>
+<p>
+  <sky-code>
+    <span #confirmationCodeValue>{{ confirmationCode }}</span>
+  </sky-code>
+  <sky-copy-to-clipboard
+    buttonStyle="icon-borderless"
+    class="sky-theme-margin-left-xs"
+    data-sky-id="copy-confirmation-code"
+    copyTargetDescriptor="confirmation code"
+    [copyTarget]="confirmationCodeValue"
+  />
+</p>
