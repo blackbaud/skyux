@@ -3,7 +3,6 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
@@ -39,21 +38,11 @@ import { Person } from './person';
   ],
 })
 export class LookupMultiSelectExampleComponent {
-  public favoritesForm: FormGroup<{
-    favoriteNames: FormControl<Person[] | null>;
-  }>;
-
-  public showMoreConfig: SkyLookupShowMoreConfig = {
-    nativePickerConfig: {
-      selectionDescriptor: 'names',
-    },
-  };
-
   readonly #svc = inject(DemoService);
   readonly #waitSvc = inject(SkyWaitService);
 
-  constructor() {
-    const names = new FormControl<Person[]>([{ name: 'Shirley' }], {
+  protected readonly favoritesForm = new FormGroup({
+    favoriteNames: new FormControl<Person[]>([{ name: 'Shirley' }], {
       validators: [
         (control: AbstractControl<Person[] | null>): ValidationErrors => {
           if (
@@ -65,12 +54,16 @@ export class LookupMultiSelectExampleComponent {
           return {};
         },
       ],
-    });
+    }),
+  });
 
-    this.favoritesForm = inject(FormBuilder).group({
-      favoriteNames: names,
-    });
+  protected readonly showMoreConfig: SkyLookupShowMoreConfig = {
+    nativePickerConfig: {
+      selectionDescriptor: 'names',
+    },
+  };
 
+  constructor() {
     // If you need to execute some logic after the lookup values change,
     // subscribe to Angular's built-in value changes observable.
     this.favoritesForm.valueChanges

@@ -380,6 +380,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'ColorpickerInitialColorExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ ColorpickerInitialColorExample: c }) => c,
+      ),
+  },
+  {
     path: 'ColorpickerProgrammaticExampleComponent',
     loadComponent: () =>
       import('@skyux/code-examples').then(
@@ -627,6 +634,20 @@ export const routes: Routes = [
     loadComponent: () =>
       import('@skyux/code-examples').then(
         ({ FormsCheckboxIconGroupExampleComponent: c }) => c,
+      ),
+  },
+  {
+    path: 'FormsCopyToClipboardBorderlessIconButtonExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ FormsCopyToClipboardBorderlessIconButtonExample: c }) => c,
+      ),
+  },
+  {
+    path: 'FormsCopyToClipboardSecondaryButtonExample',
+    loadComponent: () =>
+      import('@skyux/code-examples').then(
+        ({ FormsCopyToClipboardSecondaryButtonExample: c }) => c,
       ),
   },
   {

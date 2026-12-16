@@ -2,6 +2,24 @@ import { E2eVariations } from '@skyux-sdk/e2e-schematics';
 
 import { JG_THEME, forEachThemeAndBrand } from '../support/themes';
 
+/**
+ * Waits until each height label shows the current height of its fields, so
+ * the snapshot doesn't capture labels measured before brand styles loaded.
+ */
+function waitForHeightLabels(): void {
+  cy.get('app-field-heights .height-measure').should(($labels) => {
+    $labels.each((_i, label) => {
+      const heights = Array.from(
+        label.previousElementSibling?.querySelectorAll<HTMLElement>(
+          'sky-input-box > div.sky-input-box',
+        ) ?? [],
+      ).map((input) => `${input.clientHeight}px`);
+
+      expect(label.innerText).to.equal(heights.join(' '));
+    });
+  });
+}
+
 describe('field heights', () => {
   forEachThemeAndBrand((theme) => {
     describe(`in ${theme} theme`, () => {
@@ -30,6 +48,7 @@ describe('field heights', () => {
               expect(heights.size).to.equal(1);
             }
           });
+        waitForHeightLabels();
         cy.skyVisualTest(`field-heights-${theme}`);
       });
 
@@ -47,6 +66,7 @@ describe('field heights', () => {
           cy.wrap(input).should('be.disabled');
         });
 
+        waitForHeightLabels();
         cy.skyVisualTest(`field-heights-disabled-${theme}`);
       });
     });

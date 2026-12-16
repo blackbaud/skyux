@@ -66,7 +66,9 @@
           [tabHeading]="obj.key"
         >
           <sky-code-block
+            copyButtonStyle="icon-borderless"
             [code]="obj.value"
+            [labelText]="obj.key"
             [languageType]="getLanguageType(obj.key)"
           />
         </sky-vertical-tab>

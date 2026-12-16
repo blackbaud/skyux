@@ -491,7 +491,7 @@ describe('Repeater item component', () => {
 
     const repeaterItems = component.repeater?.items?.toArray() || [];
     for (const item of repeaterItems) {
-      expect(item.tabindex).toBe(-1);
+      expect(item.tabindex()).toBe(-1);
     }
   }));
 
@@ -1486,6 +1486,49 @@ describe('Repeater item component', () => {
       expect(items[0].getAttribute('aria-selected')).toBe('true');
       expect(items[2].getAttribute('aria-selected')).toBe('false');
     }));
+
+    it('should not emit isSelectedChange for items that render unselected', async () => {
+      const fixture = TestBed.createComponent(RepeaterTestComponent);
+      const isSelectedChangeSpy = spyOn(
+        fixture.componentInstance,
+        'onIsSelectedChange',
+      );
+      fixture.componentRef.setInput('showRepeaterWithNgFor', true);
+      fixture.componentRef.setInput('selectionMode', 'multiple');
+      fixture.componentRef.setInput('items', [
+        { id: 'item1', title: 'Item 1', selected: false },
+        { id: 'item2', title: 'Item 2' },
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(isSelectedChangeSpy).not.toHaveBeenCalled();
+
+      fixture.nativeElement.querySelector('sky-checkbox input').click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(isSelectedChangeSpy).toHaveBeenCalledOnceWith(true);
+    });
+
+    it('should move tab focus to the next enabled item when the first item is disabled', async () => {
+      const fixture = TestBed.createComponent(RepeaterTestComponent);
+      fixture.componentRef.setInput('showRepeaterWithNgFor', true);
+      fixture.componentRef.setInput('selectionMode', 'multiple');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const items = getItems(fixture);
+      expect(items[0].getAttribute('tabIndex')).toBe('0');
+      expect(items[1].getAttribute('tabIndex')).toBe('-1');
+
+      fixture.componentRef.setInput('disableFirstItem', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(items[0].getAttribute('tabIndex')).toBe('-1');
+      expect(items[1].getAttribute('tabIndex')).toBe('0');
+    });
 
     it('should calculate aria role as grid', async () => {
       const fixture = TestBed.createComponent(RepeaterTestComponent);

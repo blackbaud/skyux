@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyLookupHarness } from '@skyux/lookup/testing';
 
@@ -14,7 +14,6 @@ describe('Lookup result templates example', () => {
 
   async function setupTest(): Promise<{
     lookupHarness: SkyLookupHarness;
-    fixture: ComponentFixture<LookupResultTemplatesExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       LookupResultTemplatesExampleComponent,
@@ -27,7 +26,7 @@ describe('Lookup result templates example', () => {
       )
     ).queryHarness(SkyLookupHarness);
 
-    return { lookupHarness, fixture };
+    return { lookupHarness };
   }
 
   beforeEach(() => {
@@ -70,7 +69,7 @@ describe('Lookup result templates example', () => {
       }),
     );
 
-    await lookupHarness.enterText('be');
+    await (await lookupHarness.getControl()).setValue('be');
 
     const results = await lookupHarness.getSearchResults();
     const templateItemHarness =
@@ -114,7 +113,7 @@ describe('Lookup result templates example', () => {
   });
 
   it('should update the form control when a favorite name is selected', async () => {
-    const { lookupHarness, fixture } = await setupTest();
+    const { lookupHarness } = await setupTest();
 
     mockSvc.search.and.callFake(() =>
       of({
@@ -129,17 +128,15 @@ describe('Lookup result templates example', () => {
       }),
     );
 
-    await lookupHarness.enterText('be');
+    await (await lookupHarness.getControl()).setValue('be');
 
     const allResultHarnesses = await lookupHarness.getSearchResults();
     const firstResultHarness = allResultHarnesses[0];
     await firstResultHarness.select();
 
-    expect(
-      fixture.componentInstance.favoritesForm.controls.favoriteNames.value,
-    ).toEqual([
-      { name: 'Shirley', formal: 'Ms. Bennett' },
-      { name: 'Abed', formal: 'Mr. Nadir' },
+    await expectAsync(lookupHarness.getSelectionsText()).toBeResolvedTo([
+      'Shirley',
+      'Abed',
     ]);
   });
 

@@ -1,0 +1,9 @@
+<p>
+  <span #eventLink>{{ eventUrl }}</span>
+  <sky-copy-to-clipboard
+    class="sky-theme-margin-left-s"
+    data-sky-id="copy-event-link"
+    copyTargetDescriptor="event link"
+    [copyTarget]="eventLink"
+  />
+</p>

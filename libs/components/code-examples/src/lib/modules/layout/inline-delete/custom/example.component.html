@@ -5,16 +5,17 @@
       buttonStyle="danger"
       block
       class="inline-delete-trigger"
+      data-sky-id="delete-trigger"
       iconName="delete"
       labelHidden
       labelText="Delete"
       (buttonClick)="deleteItem()"
     />
   </div>
-  @if (deleting) {
+  @if (deleting()) {
     <sky-inline-delete
       data-sky-id="inline-delete-custom"
-      [pending]="pending"
+      [pending]="pending()"
       (cancelTriggered)="onCancelTriggered()"
       (deleteTriggered)="onDeleteTriggered()"
     />

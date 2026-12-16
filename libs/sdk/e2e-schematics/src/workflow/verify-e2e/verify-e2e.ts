@@ -304,6 +304,22 @@ export async function verifyE2e(
       await new Promise((resolve) => setTimeout(resolve, 20));
       jobs = await githubApi.listJobsForWorkflowRun();
     }
+    // Right after a job completes, GitHub's jobs API can briefly report a
+    // finished step's conclusion as null. Re-fetch so that only a persistent
+    // null counts as a failure.
+    for (let retry = 0; retry < 3 && hasUnrecordedStep(jobs); retry++) {
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      jobs = await githubApi.listJobsForWorkflowRun();
+    }
     return jobs;
+  }
+
+  function hasUnrecordedStep(jobs: WorkflowJob[][]): boolean {
+    return jobs.flat().some(
+      (job) =>
+        // This job is still running, so its steps have no conclusion yet.
+        job.name !== 'E2E Visual Review' &&
+        job.steps.some((step) => step.conclusion === null),
+    );
   }
 }

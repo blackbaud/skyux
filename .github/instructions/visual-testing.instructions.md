@@ -1,9 +1,9 @@
 ---
-applyTo: '**/apps/e2e/*-storybook/src/app/**/*.stories.ts'
-description: 'SKY UX Copilot instructions for authoring Storybook visual-test stories for components in the e2e storybook apps.'
+applyTo: '**/apps/e2e/*-storybook/src/app/**, **/apps/e2e/*-storybook-e2e/src/e2e/**/*.cy.ts'
+description: 'SKY UX Copilot instructions for authoring Storybook visual-test stories and the Cypress specs that capture them for Percy.'
 ---
 
-# SKY UX Copilot Instructions: Visual-Test Stories
+# SKY UX Copilot Instructions: Visual-Test Stories and Capture Specs
 
 ## Overview
 
@@ -20,7 +20,10 @@ the output; do not hand-build the surrounding app wiring.
   `@skyux-sdk/e2e-schematics:component-e2e` generator.
 - **Story location**: `apps/e2e/<library>-storybook/src/app/<name>/`
   containing the wrapper component (`<name>.component.ts/.html/.scss`) and the
-  story (`<name>.component.stories.ts`).
+  story (`<name>.component.stories.ts`). Keep these generator names and the
+  `<Name>Component` class name.
+- **Capture spec**: `apps/e2e/<library>-storybook-e2e/src/e2e/<name>/<name>.component.cy.ts`,
+  also created by the generator.
 - **Generate with**:
   `npx nx g @skyux-sdk/e2e-schematics:story <name> --project=<library>-storybook`
 
@@ -61,8 +64,37 @@ Example.args = {};
   (selected, disabled, error, empty, loading). Add a separate named story or
   args permutation for each distinct visual state rather than cramming logic
   into one story.
-- Do NOT add assertions or interaction logic here — visual tests capture
+- Do NOT add assertions or interaction logic to the story or wrapper — visual tests capture
   rendered output; behavior is covered by component specs and harness specs.
+
+## Capturing Snapshots
+
+The generated Cypress spec visits the story in each theme
+(`E2eVariations.forEachTheme`) and captures it with a named `.screenshot()`
+paired with `cy.percySnapshot()`. This is the default; add a visit and capture
+for each named story, and give each story's captures their own name (Percy
+drops one of two snapshots with the same name). Keep the `.screenshot()`
+call: it is used during local development even though Percy uploads only the
+DOM snapshot.
+
+```typescript
+it('should render the component', () => {
+  cy.get('app-example')
+    .should('exist')
+    .should('be.visible')
+    .screenshot(`example-default-${theme}`);
+  cy.percySnapshot(`example-default-${theme}`, {
+    widths: E2eVariations.DISPLAY_WIDTHS,
+  });
+});
+```
+
+Use `cy.skyVisualTest` instead only when a Percy DOM snapshot does not render
+the component correctly (for example canvas content, virtualized grids, or
+focus states). The
+[add-component-visual-tests](../../.claude/skills/add-component-visual-tests/SKILL.md)
+skill covers that path, plus waiting for late-rendering content and capturing
+portaled overlays.
 
 ## Verification
 
