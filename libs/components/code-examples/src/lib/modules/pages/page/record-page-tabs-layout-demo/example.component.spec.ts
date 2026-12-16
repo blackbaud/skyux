@@ -14,6 +14,7 @@ import { SkyPageHarness } from '@skyux/pages/testing';
 import { SkyDropdownHarness } from '@skyux/popovers/testing';
 import { SkyTabsetHarness } from '@skyux/tabs/testing';
 
+import { AttachmentLinkCellRendererHarness } from './attachment-link-cell-renderer-harness';
 import { PagesPageRecordPageTabsLayoutExampleComponent } from './example.component';
 
 describe('Record page tabs layout example', () => {
@@ -80,27 +81,26 @@ describe('Record page tabs layout example', () => {
 
     const gridHarness = await loader.getHarness(SkyAgGridWrapperHarness);
     await gridHarness.waitUntilRendered();
+
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const links = Array.from(
-      (
-        fixture.nativeElement as HTMLElement
-      ).querySelectorAll<HTMLAnchorElement>(
-        'app-attachment-link-cell-renderer a',
-      ),
+    const links = await loader.getAllHarnesses(
+      AttachmentLinkCellRendererHarness,
     );
-    expect(links.map((link) => link.textContent)).toEqual([
-      'Agreement.pdf',
-      'Appendix.pdf',
-    ]);
-    expect(links[0].getAttribute('aria-label')).toBe(
+
+    await expectAsync(
+      Promise.all(links.map((link) => link.getText())),
+    ).toBeResolvedTo(['Agreement.pdf', 'Appendix.pdf']);
+
+    await expectAsync(links[0].getAriaLabel()).toBeResolvedTo(
       'View attachment details for Agreement.pdf',
     );
 
     const contextMenus = await (
       await loader.getChildLoader('sky-ag-grid-wrapper')
     ).getAllHarnesses(SkyDropdownHarness);
+
     await expectAsync(contextMenus[0].getAriaLabel()).toBeResolvedTo(
       'context menu for Agreement.pdf',
     );
