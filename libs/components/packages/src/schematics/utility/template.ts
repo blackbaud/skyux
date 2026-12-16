@@ -1,4 +1,5 @@
 import { Tree, UpdateRecorder } from '@angular-devkit/schematics';
+import { getEOL } from '@schematics/angular/utility/eol';
 
 import type { DefaultTreeAdapterTypes, Token } from 'parse5';
 import { parseFragment } from 'parse5';
@@ -207,6 +208,29 @@ export function removeAttribute(
   }
 
   recorder.remove(offset + start, location.endOffset - start);
+}
+
+/**
+ * Inserts `<!-- comment -->` above the element in `content`, where the
+ * element's template starts at `offset`. It goes on its own line at the
+ * element's indentation, unless the template is in a single- or double-quoted
+ * string, which can't span lines.
+ */
+export function addTodoComment(
+  recorder: UpdateRecorder,
+  content: string,
+  offset: number,
+  element: ElementWithLocation,
+  comment: string,
+): void {
+  const start = offset + element.sourceCodeLocation.startOffset;
+  const lineStart = content.lastIndexOf('\n', start - 1) + 1;
+  const leadingText = content.slice(lineStart, start);
+  const indent = /^\s*$/.test(leadingText) ? leadingText : '';
+  const isQuoted = content[offset - 1] === "'" || content[offset - 1] === '"';
+  const separator = isQuoted ? ' ' : getEOL(content) + indent;
+
+  recorder.insertLeft(start, `<!-- ${comment} -->${separator}`);
 }
 
 /**

@@ -11,7 +11,7 @@
   <div>
     Selected people:
     <ul class="selection-modal-example-selected">
-      @for (selectedPerson of selectedPeople(); track selectedPerson) {
+      @for (selectedPerson of selectedPeople(); track selectedPerson.id) {
         <li>
           {{ selectedPerson.name }}
         </li>

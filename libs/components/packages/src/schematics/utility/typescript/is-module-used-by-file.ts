@@ -36,7 +36,20 @@ function componentsRenderElement(
         getElementsByTagName(elementName, parseTemplate(template)).length > 0,
     );
 
+  // A template that isn't a plain string literal, such as a constant or a
+  // parenthesized string, can't be read here.
+  const hasUnreadableInlineTemplate = getDecoratorMetadata(
+    source,
+    'Component',
+    '@angular/core',
+  )
+    .filter(ts.isObjectLiteralExpression)
+    .flatMap((metadata) => getMetadataField(metadata, 'template'))
+    .filter(ts.isPropertyAssignment)
+    .some((property) => !ts.isStringLiteralLike(property.initializer));
+
   return (
+    hasUnreadableInlineTemplate ||
     getInlineTemplates(source).some((template) =>
       rendersElement(source.text.slice(template.start, template.end)),
     ) ||

@@ -1,25 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyButton, SkyInputBoxModule } from '@skyux/forms';
 import { SkyModalInstance, SkyModalModule } from '@skyux/modals';
 
 import { ModalContext } from './modal-context';
 
 @Component({
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    SkyButton,
-    SkyInputBoxModule,
-    SkyModalModule,
-  ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ReactiveFormsModule, SkyButton, SkyInputBoxModule, SkyModalModule],
   template: `
     <form [formGroup]="exampleForm" (submit)="saveForm()">
       <sky-modal headingText="Modal title" helpKey="help.html">
@@ -32,10 +19,12 @@ import { ModalContext } from './modal-context';
           <sky-button
             buttonStyle="primary"
             buttonType="submit"
+            data-sky-id="modal-save-button"
             labelText="Save"
           />
           <sky-button
             buttonStyle="link"
+            data-sky-id="modal-cancel-button"
             labelText="Cancel"
             (buttonClick)="cancelForm()"
           />
@@ -45,18 +34,12 @@ import { ModalContext } from './modal-context';
   `,
 })
 export class ModalComponent {
-  protected exampleForm: FormGroup<{
-    value1: FormControl<string | null | undefined>;
-  }>;
-
   readonly #context = inject(ModalContext);
   readonly #instance = inject(SkyModalInstance);
 
-  constructor() {
-    this.exampleForm = inject(FormBuilder).group({
-      value1: new FormControl(this.#context.data?.value1),
-    });
-  }
+  protected readonly exampleForm = new FormGroup({
+    value1: new FormControl(this.#context.data?.value1),
+  });
 
   protected cancelForm(): void {
     this.#instance.cancel();

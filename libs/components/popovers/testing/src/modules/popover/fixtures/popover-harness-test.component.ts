@@ -3,6 +3,7 @@ import {
   SkyPopoverAlignment,
   SkyPopoverModule,
   SkyPopoverPlacement,
+  SkyPopoverType,
 } from '@skyux/popovers';
 
 @Component({
@@ -15,4 +16,5 @@ export class PopoverHarnessTestComponent {
   public popoverBody = 'popover body';
   public popoverPlacement: SkyPopoverPlacement | undefined;
   public popoverTitle: string | undefined = 'popover title';
+  public popoverType: SkyPopoverType | undefined;
 }

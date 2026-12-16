@@ -1,10 +1,16 @@
+import { Component, ViewChild } from '@angular/core';
 import {
   ComponentFixture,
   TestBed,
   fakeAsync,
   tick,
 } from '@angular/core/testing';
-import { NgModel } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  NgModel,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { SkyAppTestUtility, expect, expectAsync } from '@skyux-sdk/testing';
 import { SkyLogService } from '@skyux/core';
@@ -19,7 +25,40 @@ import { SkyLookupInputBoxTestComponent } from './fixtures/lookup-input-box.comp
 import { SkyLookupTemplateTestComponent } from './fixtures/lookup-template.component.fixture';
 import { SkyLookupTestComponent } from './fixtures/lookup.component.fixture';
 import { SkyLookupComponent } from './lookup.component';
+import { SkyLookupModule } from './lookup.module';
+import { SkyLookupAddClickEventArgs } from './types/lookup-add-click-event-args';
 import { SkyLookupSelectModeType } from './types/lookup-select-mode-type';
+
+@Component({
+  imports: [ReactiveFormsModule, SkyLookupModule],
+  template: `
+    <form [formGroup]="form">
+      <sky-lookup
+        formControlName="friend"
+        selectMode="single"
+        [data]="data"
+        [showAddButton]="true"
+        (addClick)="onAddClick($event)"
+      />
+    </form>
+    <span class="friend-value">{{ form.value.friend?.[0]?.name }}</span>
+  `,
+})
+class SkyLookupAsyncAddTestComponent {
+  @ViewChild(SkyLookupComponent, { static: true })
+  public lookupComponent!: SkyLookupComponent;
+
+  protected readonly data = [{ name: 'Isaac' }];
+  public readonly form = new FormGroup({
+    friend: new FormControl<{ name: string }[]>([]),
+  });
+
+  protected onAddClick(args: SkyLookupAddClickEventArgs): void {
+    const item = { name: 'New item' };
+
+    setTimeout(() => args.itemAdded({ item, data: [item, ...this.data] }));
+  }
+}
 
 describe('Lookup component', function () {
   //#region helpers
@@ -7526,6 +7565,27 @@ describe('Lookup component', function () {
         expect(document.activeElement).not.toEqual(input);
       }));
     });
+  });
+
+  describe('OnPush host', () => {
+    it('should update the host view after an item is added asynchronously in single select mode', fakeAsync(() => {
+      const fixture = TestBed.createComponent(SkyLookupAsyncAddTestComponent);
+      // Adding an item to a pristine control marks it dirty, which refreshes
+      // the host's control status bindings and would hide a missing
+      // markForCheck().
+      fixture.componentInstance.form.controls.friend.markAsDirty();
+      fixture.detectChanges();
+
+      performSearch('s', fixture);
+      clickAddButton();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.friend-value')).toHaveText(
+        'New item',
+      );
+    }));
   });
 
   describe('inside input box', () => {
