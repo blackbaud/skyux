@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   ITreeOptions,
   ITreeState,
@@ -13,7 +13,6 @@ import { SkyHelpInlineModule } from '@skyux/help-inline';
 @Component({
   selector: 'app-angular-tree-component-angular-tree-preselected-nodes-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SkyAngularTreeModule, SkyHelpInlineModule, TreeModule],
 })
 export class AngularTreeComponentAngularTreePreselectedNodesExampleComponent {
