@@ -39,6 +39,12 @@ Common Nx tasks (prefer `:affected` variants during development):
 - Watch a project's tests: `npx nx test <project> --watch`.
 - Always pass `--configuration=ci` (or `-c ci`) when running tests non-interactively. It runs headless, turns off watch mode, and enforces coverage. Projects without a ci configuration fall back to their default.
 - Serve for manual testing: `npx nx serve playground`.
+- A single project's tests take seconds to about a minute (`avatar` about 10
+  seconds, `forms` about a minute on a recent laptop). `npm run test:affected`
+  runs every project that depends on your change, so its length depends on
+  what you touched: a change to `core` reaches more than 80 of the 104 test
+  projects. Run long commands in the background and wait for them to finish
+  rather than assuming they hung.
 
 ## Task-Specific Instructions
 
@@ -161,6 +167,9 @@ what you find **before** handing it over:
 - Run `npm run test:affected` and `npm run lint:affected` and confirm both pass
   with coverage thresholds met.
 - Run `nx format --files=<changed-paths>`.
+- If a command failed for a reason outside the task (a tooling bug, a hang, a
+  broken script or a missing dependency), name the command and its error in
+  your final report, even if you worked around it, so it can be fixed.
 
 ## Public API Discipline (blocking)
 
