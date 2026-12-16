@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyTabIndex, SkyTabsModule } from '@skyux/tabs';
 
 import { Contact } from './contact';
@@ -7,11 +7,10 @@ import { ListPageContactsGridComponent } from './list-page-contacts-grid.compone
 @Component({
   selector: 'app-list-page-content',
   templateUrl: './list-page-content.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ListPageContactsGridComponent, SkyTabsModule],
 })
 export class ListPageContentComponent {
-  protected activeTabIndex: SkyTabIndex = 0;
+  protected readonly activeTabIndex = signal<SkyTabIndex>(0);
 
   protected myContacts: Contact[] = [
     {

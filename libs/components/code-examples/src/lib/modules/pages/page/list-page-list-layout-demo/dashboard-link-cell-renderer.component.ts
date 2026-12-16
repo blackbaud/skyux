@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
@@ -12,20 +12,19 @@ import { Item } from './item';
   selector: 'app-dashboard-link-cell-renderer',
   template: `<a
     href="/"
-    [attr.aria-label]="'View dashboard details for ' + value"
-    >{{ value }}</a
+    [attr.aria-label]="'View dashboard details for ' + value()"
+    >{{ value() }}</a
   >`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardLinkCellRendererComponent implements ICellRendererAngularComp {
-  protected value = '';
+  protected readonly value = signal('');
 
   public agInit(params: ICellRendererParams<Item, string>): void {
-    this.value = params.value || '';
+    this.value.set(params.value || '');
   }
 
   public refresh(params: ICellRendererParams<Item, string>): boolean {
-    this.value = params.value || '';
+    this.value.set(params.value || '');
     return true;
   }
 }
