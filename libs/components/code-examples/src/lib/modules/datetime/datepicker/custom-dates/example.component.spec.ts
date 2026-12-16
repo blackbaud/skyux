@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
 import { SkyDatepickerHarness } from '@skyux/datetime/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
@@ -10,6 +10,7 @@ describe('Datepicker with custom dates example', () => {
   async function setupTest(): Promise<{
     inputBoxHarness: SkyInputBoxHarness;
     datepickerHarness: SkyDatepickerHarness;
+    fixture: ComponentFixture<DatetimeDatepickerCustomDatesExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       DatetimeDatepickerCustomDatesExampleComponent,
@@ -25,7 +26,7 @@ describe('Datepicker with custom dates example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { inputBoxHarness, datepickerHarness };
+    return { inputBoxHarness, datepickerHarness, fixture };
   }
 
   beforeEach(() => {
@@ -44,5 +45,22 @@ describe('Datepicker with custom dates example', () => {
     await expectAsync(
       (await datepickerHarness.getControl()).getValue(),
     ).toBeResolvedTo('');
+  });
+
+  it('should not select a date that the custom dates disable', async () => {
+    const { datepickerHarness, fixture } = await setupTest();
+
+    await (await datepickerHarness.getControl()).setValue('10/12/2001');
+    await datepickerHarness.clickCalendarButton();
+
+    // The example loads custom dates after a delay.
+    await fixture.whenStable();
+
+    const calendarHarness = await datepickerHarness.getDatepickerCalendar();
+    await calendarHarness.clickDate('Wednesday, October 10th 2001');
+
+    await expectAsync(
+      (await datepickerHarness.getControl()).getValue(),
+    ).toBeResolvedTo('10/12/2001');
   });
 });

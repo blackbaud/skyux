@@ -53,6 +53,16 @@ describe('Programmatic colorpicker example', () => {
       ?.value;
   }
 
+  function getDisplayedColor(
+    fixture: ComponentFixture<ColorpickerProgrammaticExampleComponent>,
+  ): string | undefined {
+    const button = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLButtonElement>('button.sky-colorpicker-button');
+
+    return button ? getComputedStyle(button).backgroundColor : undefined;
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [ColorpickerProgrammaticExampleComponent],
@@ -96,10 +106,12 @@ describe('Programmatic colorpicker example', () => {
     await dropdownHarness.clickApplyButton();
 
     expect(getSelectedColor(fixture)).toBe('rgba(0,0,255,1)');
+    expect(getDisplayedColor(fixture)).toBe('rgb(0, 0, 255)');
 
     await resetButtonHarness.click();
 
     expect(getSelectedColor(fixture)).toBe('rgba(255,0,0,1)');
+    expect(getDisplayedColor(fixture)).toBe('rgb(255, 0, 0)');
   });
 
   it('should show an error for a color below 80% opacity', async () => {
