@@ -42,9 +42,4 @@ export class DatetimeTimepickerBasicExampleComponent {
   );
 
   protected readonly formGroup = new FormGroup({ time: this.time });
-
-  protected hintText = 'Choose a time that allows for late arrivals.';
-
-  protected readonly helpPopoverContent =
-    'Allow time to complete all activities that your team signed up for. All activities take about 30 minutes, except the ropes course, which takes 60 minutes.';
 }

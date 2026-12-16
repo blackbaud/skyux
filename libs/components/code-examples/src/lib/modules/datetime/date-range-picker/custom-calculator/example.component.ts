@@ -29,17 +29,10 @@ export class DatetimeDateRangePickerCustomCalculatorExampleComponent {
   readonly #dateRangeSvc = inject(SkyDateRangeService);
 
   protected customCalculators: SkyDateRangeCalculatorId[] | undefined;
-  protected disabled = false;
-  protected hintText =
-    'Donations received today are updated at the top of each hour.';
-  protected labelText = 'Last donation';
 
   protected lastDonation = new FormControl<SkyDateRangeCalculation>(
     {
-      value: {
-        calculatorId: SkyDateRangeCalculatorId.AnyTime,
-      },
-      disabled: this.disabled,
+      calculatorId: SkyDateRangeCalculatorId.AnyTime,
     },
     { nonNullable: true },
   );

@@ -3,10 +3,10 @@
     <sky-date-range-picker
       data-sky-id="last-donation"
       formControlName="lastDonation"
+      hintText="Donations received today are updated at the top of each hour."
+      labelText="Last donation"
       [calculatorIds]="customCalculators"
       [helpPopoverContent]="inlineHelpPopover"
-      [hintText]="hintText"
-      [labelText]="labelText"
     >
       @if (hasDateIsAfterTodayError()) {
         <sky-form-error

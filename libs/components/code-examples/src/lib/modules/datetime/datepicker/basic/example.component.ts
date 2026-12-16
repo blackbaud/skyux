@@ -53,9 +53,4 @@ export class DatetimeDatepickerBasicExampleComponent {
   protected readonly formGroup = new FormGroup({
     startDate: this.startDate,
   });
-
-  protected hintText = 'Must be before your 1 year anniversary.';
-
-  protected readonly helpPopoverContent =
-    'If you need help with registration, choose a date at least 8 business days after you arrive. The process takes up to 7 business days from the start date.';
 }

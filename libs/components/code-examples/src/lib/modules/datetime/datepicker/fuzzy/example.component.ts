@@ -29,11 +29,6 @@ export class DatetimeDatepickerFuzzyExampleComponent {
     }),
   });
 
-  protected hintText =
-    "Include a partial date if you don't have the exact date.";
-  protected readonly helpPopoverContent =
-    'Your date of birth ensures that your benefits include the supplemental at-home services for your age group.';
-
   protected get fuzzyDateForDisplay(): string {
     return JSON.stringify(this.formGroup.controls.dob.value);
   }
