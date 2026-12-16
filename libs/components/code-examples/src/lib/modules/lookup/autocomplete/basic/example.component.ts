@@ -1,14 +1,13 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { JsonPipe } from '@angular/common';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyIdModule } from '@skyux/core';
 import { SkyInputBoxModule } from '@skyux/forms';
 import { SkyAutocompleteModule } from '@skyux/lookup';
+
+interface Color {
+  name: string;
+}
 
 /**
  * @title Autocomplete with basic setup
@@ -16,10 +15,8 @@ import { SkyAutocompleteModule } from '@skyux/lookup';
 @Component({
   selector: 'app-lookup-autocomplete-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    CommonModule,
-    FormsModule,
+    JsonPipe,
     ReactiveFormsModule,
     SkyAutocompleteModule,
     SkyIdModule,
@@ -27,7 +24,7 @@ import { SkyAutocompleteModule } from '@skyux/lookup';
   ],
 })
 export class LookupAutocompleteBasicExampleComponent {
-  public colors: { name: string }[] = [
+  protected readonly colors: Color[] = [
     { name: 'Red' },
     { name: 'Blue' },
     { name: 'Green' },
@@ -41,7 +38,7 @@ export class LookupAutocompleteBasicExampleComponent {
     { name: 'Black' },
   ];
 
-  public formGroup = inject(FormBuilder).group({
-    favoriteColor: new FormControl<{ name: string } | undefined>(undefined),
+  protected readonly formGroup = new FormGroup({
+    favoriteColor: new FormControl<Color | undefined>(undefined),
   });
 }

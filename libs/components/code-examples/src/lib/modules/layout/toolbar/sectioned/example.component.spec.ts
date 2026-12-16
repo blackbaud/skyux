@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyButtonHarness } from '@skyux/forms/testing';
 import { SkyToolbarHarness } from '@skyux/layout/testing';
 
@@ -12,7 +12,6 @@ describe('Sectioned toolbar example', () => {
     } = {},
   ): Promise<{
     toolbarHarness: SkyToolbarHarness;
-    fixture: ComponentFixture<LayoutToolbarSectionedExampleComponent>;
   }> {
     await TestBed.configureTestingModule({
       imports: [LayoutToolbarSectionedExampleComponent],
@@ -31,11 +30,11 @@ describe('Sectioned toolbar example', () => {
         )
       : await loader.getHarness(SkyToolbarHarness);
 
-    return { toolbarHarness, fixture };
+    return { toolbarHarness };
   }
 
   it('should set up the toolbar', async () => {
-    const { toolbarHarness, fixture } = await setupTest();
+    const { toolbarHarness } = await setupTest();
 
     const toolbarSectionHarness = await toolbarHarness.getSection({
       dataSkyId: 'top-section',
@@ -53,9 +52,11 @@ describe('Sectioned toolbar example', () => {
       SkyButtonHarness.with({ dataSkyId: 'expand-button' }),
     );
 
-    const clickSpy = spyOn(fixture.componentInstance, 'onButtonClicked');
+    const alertSpy = spyOn(window, 'alert');
     await toolbarButton.click();
+    expect(alertSpy).toHaveBeenCalledWith('Button 1 clicked!');
+
     await expandButton.click();
-    expect(clickSpy).toHaveBeenCalledTimes(2);
+    expect(alertSpy).toHaveBeenCalledWith('Expand clicked!');
   });
 });
