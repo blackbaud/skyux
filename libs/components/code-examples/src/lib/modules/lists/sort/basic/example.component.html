@@ -13,7 +13,7 @@
   </sky-toolbar-item>
 </sky-toolbar>
 <sky-repeater expandMode="none">
-  @for (item of sortedItems; track item) {
+  @for (item of sortedItems(); track item.title) {
     <sky-repeater-item>
       <sky-repeater-item-title>
         {{ item.title }}

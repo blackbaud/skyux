@@ -1,6 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SkySortHarness } from '@skyux/lists/testing';
+import { SkyRepeaterHarness, SkySortHarness } from '@skyux/lists/testing';
 
 import { ListsSortBasicExampleComponent } from './example.component';
 
@@ -10,6 +10,7 @@ describe('Sort demo', () => {
       dataSkyId?: string;
     } = {},
   ): Promise<{
+    repeaterHarness: SkyRepeaterHarness;
     sortHarness: SkySortHarness;
     fixture: ComponentFixture<ListsSortBasicExampleComponent>;
   }> {
@@ -28,11 +29,18 @@ describe('Sort demo', () => {
         )
       : await loader.getHarness(SkySortHarness);
 
-    return { sortHarness, fixture };
+    const repeaterHarness = await loader.getHarness(SkyRepeaterHarness);
+
+    return { repeaterHarness, sortHarness, fixture };
   }
 
   it('should set up the component', async () => {
-    const { sortHarness } = await setupTest();
+    const { repeaterHarness, sortHarness } = await setupTest();
+
+    let repeaterItems = await repeaterHarness.getRepeaterItems();
+    await expectAsync(repeaterItems[0].getTitleText()).toBeResolvedTo(
+      'Investigate leads',
+    );
 
     await sortHarness.click();
 
@@ -45,5 +53,10 @@ describe('Sort demo', () => {
     await items[3].click();
 
     await expectAsync(items[3].isActive()).toBeResolvedTo(true);
+
+    repeaterItems = await repeaterHarness.getRepeaterItems();
+    await expectAsync(repeaterItems[0].getTitleText()).toBeResolvedTo(
+      'Send thank you note',
+    );
   });
 });

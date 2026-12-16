@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, signal } from '@angular/core';
 import { SkyToolbarModule } from '@skyux/layout';
 import { SkyRepeaterModule, SkySortModule } from '@skyux/lists';
 
@@ -29,13 +29,12 @@ interface SortOption {
     }
   `,
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, SkyRepeaterModule, SkySortModule, SkyToolbarModule],
+  imports: [DatePipe, SkyRepeaterModule, SkySortModule, SkyToolbarModule],
 })
-export class ListsSortBasicExampleComponent implements OnInit {
+export class ListsSortBasicExampleComponent {
   protected initialState = 3;
 
-  protected sortedItems: Item[] = [
+  protected readonly sortedItems = signal<Item[]>([
     {
       title: 'Call Robert Hernandez',
       note: 'Robert recently gave a very generous gift. We should call to thank him.',
@@ -66,7 +65,7 @@ export class ListsSortBasicExampleComponent implements OnInit {
       assignee: 'Catherine Hooper',
       date: new Date('11/11/2015'),
     },
-  ];
+  ]);
 
   protected sortOptions: SortOption[] = [
     {
@@ -107,22 +106,24 @@ export class ListsSortBasicExampleComponent implements OnInit {
     },
   ];
 
-  public ngOnInit(): void {
+  constructor() {
     this.sortItems(this.sortOptions[2]);
   }
 
   protected sortItems(option: SortOption): void {
-    this.sortedItems = this.sortedItems.sort((a, b) => {
-      const descending = option.descending ? -1 : 1;
-      const sortProperty: keyof typeof a = option.name;
+    this.sortedItems.update((items) =>
+      [...items].sort((a, b) => {
+        const descending = option.descending ? -1 : 1;
+        const sortProperty: keyof typeof a = option.name;
 
-      if (a[sortProperty] > b[sortProperty]) {
-        return descending;
-      } else if (a[sortProperty] < b[sortProperty]) {
-        return -1 * descending;
-      } else {
-        return 0;
-      }
-    });
+        if (a[sortProperty] > b[sortProperty]) {
+          return descending;
+        } else if (a[sortProperty] < b[sortProperty]) {
+          return -1 * descending;
+        } else {
+          return 0;
+        }
+      }),
+    );
   }
 }

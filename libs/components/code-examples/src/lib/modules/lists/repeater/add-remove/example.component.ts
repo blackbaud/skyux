@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyRepeaterModule } from '@skyux/lists';
 import { SkyDropdownModule } from '@skyux/popovers';
@@ -14,11 +14,10 @@ let nextId = 0;
   selector: 'app-lists-repeater-add-remove-example',
   templateUrl: './example.component.html',
   styleUrls: ['./example.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkyButton, SkyDropdownModule, SkyRepeaterModule],
 })
 export class ListsRepeaterAddRemoveExampleComponent {
-  protected items: Item[] = [
+  protected readonly items = signal<Item[]>([
     {
       title: 'Call Robert Hernandez',
       note: 'Robert recently gave a very generous gift. We should call him to thank him.',
@@ -44,15 +43,18 @@ export class ListsRepeaterAddRemoveExampleComponent {
       status: 'Due next week',
       isSelected: false,
     },
-  ];
+  ]);
 
   protected addItem(): void {
-    this.items.push({
-      title: 'New reminder ' + ++nextId,
-      note: 'This is a new reminder',
-      status: 'Active',
-      isSelected: false,
-    });
+    this.items.update((items) => [
+      ...items,
+      {
+        title: 'New reminder ' + ++nextId,
+        note: 'This is a new reminder',
+        status: 'Active',
+        isSelected: false,
+      },
+    ]);
   }
 
   protected changeItems(tags: Item[]): void {
@@ -64,6 +66,6 @@ export class ListsRepeaterAddRemoveExampleComponent {
   }
 
   protected removeItems(): void {
-    this.items = this.items.filter((item) => !item.isSelected);
+    this.items.update((items) => items.filter((item) => !item.isSelected));
   }
 }

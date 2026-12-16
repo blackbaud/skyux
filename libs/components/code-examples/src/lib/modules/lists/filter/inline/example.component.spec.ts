@@ -5,6 +5,7 @@ import { SkyCheckboxHarness } from '@skyux/forms/testing';
 import {
   SkyFilterButtonHarness,
   SkyFilterInlineHarness,
+  SkyRepeaterHarness,
 } from '@skyux/lists/testing';
 
 import { ListsFilterInlineExampleComponent } from './example.component';
@@ -60,5 +61,12 @@ describe('Filter inline example', () => {
     await fixture.whenStable();
 
     await expectAsync(filterButtonHarness.isActive()).toBeResolvedTo(true);
+
+    const repeaterItems = await (
+      await loader.getHarness(SkyRepeaterHarness)
+    ).getRepeaterItems();
+    await expectAsync(
+      Promise.all(repeaterItems.map((item) => item.getTitleText())),
+    ).toBeResolvedTo(['Lime', 'Strawberry', 'Blueberry']);
   });
 });

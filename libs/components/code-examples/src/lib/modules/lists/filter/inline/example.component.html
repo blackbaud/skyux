@@ -3,9 +3,9 @@
     <sky-toolbar-item>
       <sky-filter-button
         data-sky-id="my-filter-button"
-        [active]="filtersActive"
+        [active]="filtersActive()"
         [ariaControls]="inlineFilters.id"
-        [ariaExpanded]="showInlineFilters"
+        [ariaExpanded]="showInlineFilters()"
         [showButtonText]="true"
         (filterButtonClick)="filterButtonClicked()"
       />
@@ -13,11 +13,14 @@
   </sky-toolbar-section>
 </sky-toolbar>
 
-<div #inlineFilters skyId [hidden]="!showInlineFilters">
+<div #inlineFilters skyId [hidden]="!showInlineFilters()">
   <sky-filter-inline data-sky-id="filter-inline">
     <sky-filter-inline-item data-sky-id="fruit-filter">
       <sky-input-box labelText="Fruit type">
-        <select [ngModel]="fruitType" (ngModelChange)="fruitTypeChange($event)">
+        <select
+          [ngModel]="fruitType()"
+          (ngModelChange)="fruitTypeChange($event)"
+        >
           <option value="any">Any fruit</option>
           <option value="citrus">Citrus</option>
           <option value="berry">Berry</option>
@@ -27,7 +30,7 @@
     <sky-filter-inline-item data-sky-id="hide-orange-filter">
       <sky-checkbox
         labelText="Hide orange fruits"
-        [ngModel]="hideOrange"
+        [ngModel]="hideOrange()"
         (ngModelChange)="hideOrangeChange($event)"
       />
     </sky-filter-inline-item>
@@ -35,7 +38,7 @@
 </div>
 
 <sky-repeater expandMode="none">
-  @for (item of filteredItems; track item) {
+  @for (item of filteredItems(); track item.name) {
     <sky-repeater-item>
       <sky-repeater-item-title>
         {{ item.name }}

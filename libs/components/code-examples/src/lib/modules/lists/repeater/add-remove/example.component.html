@@ -6,7 +6,7 @@
     [reorderable]="true"
     (orderChange)="changeItems($event)"
   >
-    @for (item of items; track item) {
+    @for (item of items(); track item.title) {
       <sky-repeater-item
         [tag]="item.note"
         [disabled]="item.isDisabled"
