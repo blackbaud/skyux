@@ -1,6 +1,7 @@
-import { Rule, Tree, chain } from '@angular-devkit/schematics';
+import { Rule, Tree, chain, noop } from '@angular-devkit/schematics';
 
 import {
+  ensurePeersInstalled,
   removeUnusedPackageDependency,
   swapPackageDependency,
 } from '../../utility/dependencies';
@@ -14,6 +15,16 @@ import { swapModuleForStandalone } from '../../utility/typescript/swap-module-fo
 const STACHE_PACKAGE = '@blackbaud/skyux-lib-code-block';
 const STACHE_CLASS_NAME = 'SkyCodeModule';
 const SKYUX_PACKAGE = '@skyux/code';
+// The SKY UX packages that `@skyux/code` needs, directly or through another
+// peer, beyond those that Stache's package and its peers already need.
+const SKYUX_PEERS = [
+  '@skyux/config',
+  '@skyux/forms',
+  '@skyux/help-inline',
+  '@skyux/indicators',
+  '@skyux/popovers',
+  '@skyux/router',
+];
 const SKYUX_CLASS_NAME = 'SkyCode';
 const SKYUX_TAG = 'sky-code';
 
@@ -81,12 +92,15 @@ export function convertStacheCodeToCode(projectPath: string): Rule {
     },
     async (tree): Promise<Rule | void> => {
       if (results.has('swapped')) {
-        return await swapPackageDependency(
-          tree,
-          projectPath,
-          STACHE_PACKAGE,
-          SKYUX_PACKAGE,
-        );
+        return chain([
+          (await swapPackageDependency(
+            tree,
+            projectPath,
+            STACHE_PACKAGE,
+            SKYUX_PACKAGE,
+          )) ?? noop(),
+          ensurePeersInstalled(SKYUX_PACKAGE, SKYUX_PEERS),
+        ]);
       }
 
       // Removing unused modules may leave nothing importing Stache, and

@@ -1,7 +1,7 @@
 <sky-split-view [messageStream]="splitViewStream">
   <sky-split-view-drawer [ariaLabel]="'Transaction list'">
-    <sky-repeater [activeIndex]="activeIndex">
-      @for (item of items; track item; let i = $index) {
+    <sky-repeater [activeIndex]="activeIndex()">
+      @for (item of items(); track item.id; let i = $index) {
         <sky-repeater-item
           (click)="onItemClick(i)"
           (keyup.enter)="onItemClick(i)"
@@ -27,19 +27,19 @@
               Receipt amount
             </sky-description-list-term>
             <sky-description-list-description>
-              {{ activeRecord.amount }}
+              {{ activeRecord().amount }}
             </sky-description-list-description>
           </sky-description-list-content>
           <sky-description-list-content>
             <sky-description-list-term> Date </sky-description-list-term>
             <sky-description-list-description>
-              {{ activeRecord.date }}
+              {{ activeRecord().date }}
             </sky-description-list-description>
           </sky-description-list-content>
           <sky-description-list-content>
             <sky-description-list-term> Vendor </sky-description-list-term>
             <sky-description-list-description>
-              {{ activeRecord.vendor }}
+              {{ activeRecord().vendor }}
             </sky-description-list-description>
           </sky-description-list-content>
           <sky-description-list-content>
@@ -47,11 +47,15 @@
               Receipt image
             </sky-description-list-term>
             <sky-description-list-description>
-              {{ activeRecord.receiptImage }}
+              {{ activeRecord().receiptImage }}
             </sky-description-list-description>
           </sky-description-list-content>
         </sky-description-list>
-        <sky-input-box labelText="Approved amount" stacked="true">
+        <sky-input-box
+          data-sky-id="approved-amount"
+          labelText="Approved amount"
+          stacked="true"
+        >
           <input formControlName="approvedAmount" type="text" />
         </sky-input-box>
         <sky-input-box labelText="Comments">

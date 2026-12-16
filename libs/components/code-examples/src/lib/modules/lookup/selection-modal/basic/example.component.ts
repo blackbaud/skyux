@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import {
   SkySelectionModalSearchResult,
@@ -15,15 +15,14 @@ import { Person } from './person';
  */
 @Component({
   selector: 'app-lookup-selection-modal-basic-example',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './example.component.html',
   imports: [SkyButton],
 })
 export class LookupSelectionModalBasicExampleComponent {
-  protected selectedPeople: Person[] | undefined;
-
   readonly #searchSvc = inject(ExampleService);
   readonly #selectionModalSvc = inject(SkySelectionModalService);
+
+  protected readonly selectedPeople = signal<Person[]>([]);
 
   protected showSelectionModal(): void {
     const instance = this.#selectionModalSvc.open({
@@ -43,7 +42,7 @@ export class LookupSelectionModalBasicExampleComponent {
 
     instance.closed.subscribe((args) => {
       if (args.reason === 'save') {
-        this.selectedPeople = args.selectedItems as Person[];
+        this.selectedPeople.set(args.selectedItems as Person[]);
       }
     });
   }

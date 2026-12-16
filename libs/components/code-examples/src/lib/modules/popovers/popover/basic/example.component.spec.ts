@@ -1,30 +1,18 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyPopoverAlignment, SkyPopoverPlacement } from '@skyux/popovers';
 import { SkyPopoverHarness } from '@skyux/popovers/testing';
 
 import { PopoversPopoverBasicExampleComponent } from './example.component';
 
 describe('Basic popover', () => {
-  async function setupTest(options?: {
-    titleText?: string;
-    alignment?: SkyPopoverAlignment;
-    placement?: SkyPopoverPlacement;
-  }): Promise<{
+  async function setupTest(): Promise<{
     popoverHarness: SkyPopoverHarness;
-    fixture: ComponentFixture<PopoversPopoverBasicExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       PopoversPopoverBasicExampleComponent,
     );
     const loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
-
-    if (options) {
-      fixture.componentInstance.popoverAlignment = options.alignment;
-      fixture.componentInstance.popoverPlacement = options.placement;
-      fixture.componentInstance.popoverTitle = options.titleText;
-    }
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -35,7 +23,7 @@ describe('Basic popover', () => {
       }),
     );
 
-    return { popoverHarness, fixture };
+    return { popoverHarness };
   }
 
   beforeEach(() => {
@@ -58,10 +46,7 @@ describe('Basic popover', () => {
   });
 
   it('should expose content properties when visible', async () => {
-    const { popoverHarness } = await setupTest({
-      titleText: 'Did you know?',
-      placement: 'right',
-    });
+    const { popoverHarness } = await setupTest();
 
     await popoverHarness.clickPopoverButton();
     const contentHarness = await popoverHarness.getPopoverContent();
@@ -73,7 +58,6 @@ describe('Basic popover', () => {
       'This is a popover.',
     );
     await expectAsync(contentHarness.getAlignment()).toBeResolvedTo('center');
-    await expectAsync(contentHarness.getPlacement()).toBeResolvedTo('right');
 
     await popoverHarness.clickPopoverButton();
     // Attempting to call this method when the popover is closed will result in an error.

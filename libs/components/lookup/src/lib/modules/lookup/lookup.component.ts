@@ -906,6 +906,8 @@ export class SkyLookupComponent
             : [args.item];
 
         this.#setValue(newValue, { emitEvent: true });
+        // The add callback usually completes outside of change detection.
+        this.#changeDetector.markForCheck();
       }
     }
   }

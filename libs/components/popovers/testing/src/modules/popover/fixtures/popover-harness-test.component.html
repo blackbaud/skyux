@@ -9,7 +9,11 @@
 >
   Open popover on click
 </button>
-<sky-popover [popoverTitle]="popoverTitle" #myPopover>
+<sky-popover
+  [popoverTitle]="popoverTitle"
+  [popoverType]="popoverType"
+  #myPopover
+>
   <span class="popover-body">
     {{ popoverBody }}
   </span>

@@ -467,6 +467,24 @@ describe('Colorpicker Component', () => {
       expect(label?.textContent).toBe(labelText);
     });
 
+    it('should name the reset button after labelText', () => {
+      fixture.componentRef.setInput('labelText', 'Background color');
+
+      fixture.detectChanges();
+
+      expect(getResetButton()?.getAttribute('aria-label')).toBe(
+        'Reset Background color',
+      );
+    });
+
+    it('should give the reset button a generic name if labelText is not provided', () => {
+      fixture.detectChanges();
+
+      expect(getResetButton()?.getAttribute('aria-label')).toBe(
+        'Reset color value',
+      );
+    });
+
     it('should not display labelText if labelHidden is true', () => {
       fixture.componentRef.setInput('labelText', 'label text');
       component.labelHidden = true;
@@ -1695,6 +1713,29 @@ describe('Colorpicker Component', () => {
       );
     }));
 
+    it('should reset to an initial colorpicker output that the app sets on the form control', async () => {
+      component.initialColor = undefined;
+      component.colorControl.setValue({
+        cmykText: 'cmyk(100%,100%,0%,0%)',
+        hslaText: 'hsla(240,100%,50%,1)',
+        rgbaText: 'rgba(0,0,255,1)',
+        hsva: { hue: 240, saturation: 100, value: 100, alpha: 1 },
+        rgba: { red: 0, green: 0, blue: 255, alpha: 1 },
+        hsla: { hue: 240, saturation: 100, lightness: 50, alpha: 1 },
+        cmyk: { cyan: 100, magenta: 100, yellow: 0, key: 0 },
+        hex: '#00f',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.colorControl.setValue('#f00');
+      component.sendMessage(SkyColorpickerMessageType.Reset);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.colorControl.value?.rgbaText).toBe('rgba(0,0,255,1)');
+    });
+
     it('should toggle reset button via messageStream', fakeAsync(() => {
       fixture.detectChanges();
       tick();
@@ -1969,6 +2010,16 @@ describe('Colorpicker Component', () => {
     }));
 
     it('should be accessible when closed', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const colorpicker = getColorPickerHost(nativeElement);
+
+      await expectAsync(colorpicker).toBeAccessible(axeConfig);
+    });
+
+    it('should be accessible when closed with label text', async () => {
+      fixture.componentRef.setInput('labelText', 'Background color');
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();

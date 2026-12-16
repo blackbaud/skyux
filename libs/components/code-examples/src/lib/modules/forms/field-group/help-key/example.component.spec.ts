@@ -1,5 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   SkyHelpTestingController,
   SkyHelpTestingModule,
@@ -36,5 +37,18 @@ describe('Field group', () => {
     await fieldGroupHarness.clickHelpInline();
 
     helpController.expectCurrentHelpKey('address-help');
+  });
+
+  it('should let the user select a state', async () => {
+    const { fixture } = await setupTest();
+    const select = fixture.debugElement.query(By.css('select'))
+      .nativeElement as HTMLSelectElement;
+
+    select.value = 'CA';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(select.value).toBe('CA');
   });
 });

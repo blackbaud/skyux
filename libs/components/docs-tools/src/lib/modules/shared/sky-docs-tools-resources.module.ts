@@ -27,6 +27,9 @@ const RESOURCES: Record<string, SkyLibResources> = {
     sky_docs_code_example_viewer_show_code_button_label: {
       message: 'Show code',
     },
+    sky_docs_showcase_area_development_install_command_descriptor: {
+      message: 'install command',
+    },
   },
   ES: {
     sky_docs_code_example_viewer_demo_hidden_message: {

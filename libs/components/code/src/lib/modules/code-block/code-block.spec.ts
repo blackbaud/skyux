@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { expect, expectAsync } from '@skyux-sdk/testing';
-import { SkyLiveAnnouncerService } from '@skyux/core';
 
+import { SkyCodeBlock } from './code-block';
+import { SkyCodeBlockCopyButtonStyle } from './code-block-copy-button-style';
 import { SkyCodeBlockLanguageType } from './code-block-language-type';
 import { CodeBlockFixture } from './fixtures/code-block-fixture';
 
@@ -11,9 +12,9 @@ describe('Code block component', () => {
   async function render(
     inputs: Partial<{
       code: string;
-      fileName: string;
       copyButtonHidden: boolean;
-      headerHidden: boolean;
+      copyButtonStyle: SkyCodeBlockCopyButtonStyle;
+      labelText: string;
       languageType: SkyCodeBlockLanguageType;
     }>,
   ): Promise<void> {
@@ -40,8 +41,18 @@ describe('Code block component', () => {
     );
   }
 
+  function getCopyButton(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector(
+      '.sky-code-block-copy-button button',
+    );
+  }
+
   function getHeader(): HTMLElement | null {
     return fixture.nativeElement.querySelector('.sky-code-block-header');
+  }
+
+  function getLabel(): HTMLElement | null {
+    return fixture.nativeElement.querySelector('.sky-code-block-label');
   }
 
   function getLanguageName(): HTMLElement | null {
@@ -146,43 +157,40 @@ describe('Code block component', () => {
     expect(getLanguageName()).toHaveText('JSON');
   });
 
-  it('should show the file name and language name', async () => {
-    await render({ code: 'a', fileName: 'app.ts', languageType: 'typescript' });
+  it('should show the label and language name', async () => {
+    await render({
+      code: 'a',
+      labelText: 'app.ts',
+      languageType: 'typescript',
+    });
 
-    expect(
-      fixture.nativeElement.querySelector('.sky-code-block-file-name'),
-    ).toHaveText('app.ts');
+    expect(getLabel()).toHaveText('app.ts');
     expect(getLanguageName()).toHaveText('TypeScript');
     expect(getSeparator()).toHaveText('-');
   });
 
-  it('should only show the separator with a file name', async () => {
-    await render({ code: 'a', languageType: 'typescript' });
-
-    expect(getSeparator()).toBeNull();
-    expect(getLanguageName()).toHaveText('TypeScript');
-  });
-
   it('should style the header like Stache in the default theme', async () => {
-    await render({ code: 'a', fileName: 'app.ts', languageType: 'typescript' });
+    await render({
+      code: 'a',
+      labelText: 'app.ts',
+      languageType: 'typescript',
+    });
 
-    const fileNameStyle = getComputedStyle(
-      fixture.nativeElement.querySelector('.sky-code-block-file-name'),
-    );
+    const labelStyle = getComputedStyle(getLabel() as HTMLElement);
     const separatorStyle = getComputedStyle(getSeparator() as HTMLElement);
     const languageStyle = getComputedStyle(getLanguageName() as HTMLElement);
 
     expect(separatorStyle.display).toBe('inline');
-    expect(separatorStyle.color).toBe(fileNameStyle.color);
-    expect(separatorStyle.fontStyle).toBe(fileNameStyle.fontStyle);
+    expect(separatorStyle.color).toBe(labelStyle.color);
+    expect(separatorStyle.fontStyle).toBe(labelStyle.fontStyle);
     expect(languageStyle.fontStyle).toBe('italic');
-    expect(languageStyle.color).not.toBe(fileNameStyle.color);
+    expect(languageStyle.color).not.toBe(labelStyle.color);
   });
 
-  it('should wrap a long file name to keep the copy button in view', async () => {
+  it('should wrap a long label to keep the copy button in view', async () => {
     await render({
       code: 'a',
-      fileName: 'src/app/components/greeting/greeting.component.ts',
+      labelText: 'src/app/components/greeting/greeting.component.ts',
     });
 
     const codeBlock: HTMLElement =
@@ -200,18 +208,38 @@ describe('Code block component', () => {
     );
   });
 
-  it('should show an icon-only copy button labeled Copy', async () => {
-    await render({ code: 'a' });
+  it('should show a secondary copy button by default', async () => {
+    const defaultFixture = TestBed.createComponent(SkyCodeBlock);
+    defaultFixture.componentRef.setInput('code', 'a');
+    defaultFixture.componentRef.setInput('labelText', 'app.ts');
+    defaultFixture.componentRef.setInput('languageType', 'typescript');
+    defaultFixture.autoDetectChanges();
+    await defaultFixture.whenStable();
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.sky-code-block-copy-button button',
+    const button: HTMLButtonElement =
+      defaultFixture.nativeElement.querySelector(
+        '.sky-code-block-copy-button button',
+      );
+
+    expect(button).toHaveCssClass('sky-btn-default');
+    expect(button.textContent?.trim()).toBe('Copy');
+  });
+
+  it('should label the copy button with the label text', async () => {
+    await render({ code: 'a', labelText: 'app.ts' });
+
+    expect(getCopyButton().getAttribute('aria-label')).toBe(
+      'Copy app.ts to clipboard',
     );
+  });
 
-    const labelId = button.getAttribute('aria-labelledby') ?? '';
+  it('should show an icon-only copy button when copyButtonStyle is icon-borderless', async () => {
+    await render({ code: 'a', copyButtonStyle: 'icon-borderless' });
+
+    const button = getCopyButton();
 
     expect(button).toHaveCssClass('sky-btn-icon-borderless');
-    expect(button.querySelector('sky-icon')).toExist();
-    expect(document.getElementById(labelId)).toHaveText('Copy');
+    expect(button.textContent?.trim()).toBe('');
   });
 
   it('should name every language type in the header', async () => {
@@ -251,12 +279,6 @@ describe('Code block component', () => {
     }
   });
 
-  it('should hide the header when headerHidden is true', async () => {
-    await render({ code: 'a', fileName: 'app.ts', headerHidden: true });
-
-    expect(getHeader()).toBeNull();
-  });
-
   it('should show the language name when the copy button is hidden', async () => {
     await render({ code: 'a', copyButtonHidden: true, languageType: 'json' });
 
@@ -269,40 +291,16 @@ describe('Code block component', () => {
       navigator.clipboard,
       'writeText',
     ).and.resolveTo();
-    const announceSpy = spyOn(
-      TestBed.inject(SkyLiveAnnouncerService),
-      'announce',
-    );
 
-    await render({ code: '\n    <p>Hi</p>\n  ' });
+    await render({
+      code: '\n    <div>\n      <p>Hi</p>\n    </div>\n  ',
+      languageType: 'html',
+    });
 
-    fixture.nativeElement
-      .querySelector('.sky-code-block-copy-button button')
-      .click();
+    getCopyButton().click();
     await stabilize();
 
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('<p>Hi</p>');
-    expect(announceSpy).toHaveBeenCalledOnceWith('Copied');
-  });
-
-  it('should announce when the code cannot be copied', async () => {
-    const writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.rejectWith(
-      new DOMException('Denied', 'NotAllowedError'),
-    );
-    const announceSpy = spyOn(
-      TestBed.inject(SkyLiveAnnouncerService),
-      'announce',
-    );
-
-    await render({ code: 'a' });
-
-    fixture.nativeElement
-      .querySelector('.sky-code-block-copy-button button')
-      .click();
-    await stabilize();
-
-    expect(writeTextSpy).toHaveBeenCalledOnceWith('a');
-    expect(announceSpy).toHaveBeenCalledOnceWith('Unable to copy');
+    expect(writeTextSpy).toHaveBeenCalledOnceWith('<div>\n  <p>Hi</p>\n</div>');
   });
 
   it('should make the code region keyboard focusable', async () => {
@@ -340,15 +338,19 @@ describe('Code block component', () => {
     it('should be accessible with a header', async () => {
       await render({
         code: longCode,
-        fileName: 'message.ts',
+        labelText: 'message.ts',
         languageType: 'typescript',
       });
 
       await expectAsync(fixture.nativeElement).toBeAccessible();
     });
 
-    it('should be accessible without a header', async () => {
-      await render({ code: longCode, headerHidden: true });
+    it('should be accessible with an icon-only copy button', async () => {
+      await render({
+        code: longCode,
+        copyButtonStyle: 'icon-borderless',
+        labelText: 'message.ts',
+      });
 
       await expectAsync(fixture.nativeElement).toBeAccessible();
     });
@@ -356,7 +358,7 @@ describe('Code block component', () => {
     it('should be accessible with a header and no copy button', async () => {
       await render({
         code: longCode,
-        fileName: 'message.ts',
+        labelText: 'message.ts',
         copyButtonHidden: true,
       });
 
@@ -382,7 +384,7 @@ describe('Code block component', () => {
       it('should be accessible with a header', async () => {
         await render({
           code: longCode,
-          fileName: 'message.ts',
+          labelText: 'message.ts',
           languageType: 'typescript',
         });
 
@@ -425,10 +427,10 @@ describe('Code block component', () => {
         ).toBe('700');
       });
 
-      it('should separate the file name and language name with a dash', async () => {
+      it('should separate the label and language name with a dash', async () => {
         await render({
           code: 'a',
-          fileName: 'app.ts',
+          labelText: 'app.ts',
           languageType: 'typescript',
         });
 
