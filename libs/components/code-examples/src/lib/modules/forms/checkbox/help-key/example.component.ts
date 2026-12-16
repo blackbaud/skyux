@@ -1,10 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -16,29 +14,17 @@ import { SkyButton, SkyCheckboxModule } from '@skyux/forms';
 @Component({
   selector: 'app-forms-checkbox-help-key-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyButton, SkyCheckboxModule],
+  imports: [ReactiveFormsModule, SkyButton, SkyCheckboxModule],
 })
 export class FormsCheckboxHelpKeyExampleComponent {
-  #formBuilder: FormBuilder = inject(FormBuilder);
-
-  protected formGroup: FormGroup;
-  protected contactMethod: FormGroup;
-
-  constructor() {
-    this.contactMethod = this.#formBuilder.group({
+  protected readonly contactMethod = new FormGroup(
+    {
       email: new FormControl(false),
       phone: new FormControl(false),
       text: new FormControl(false),
-    });
-
-    this.formGroup = this.#formBuilder.group({
-      contactMethod: this.contactMethod,
-      terms: new FormControl(false),
-    });
-
-    this.contactMethod.setValidators(
-      (control: AbstractControl): ValidationErrors | null => {
+    },
+    {
+      validators: (control: AbstractControl): ValidationErrors | null => {
         const group = control as FormGroup;
         const email = group.controls['email'];
         const phone = group.controls['phone'];
@@ -50,8 +36,13 @@ export class FormsCheckboxHelpKeyExampleComponent {
           return null;
         }
       },
-    );
-  }
+    },
+  );
+
+  protected readonly formGroup = new FormGroup({
+    contactMethod: this.contactMethod,
+    terms: new FormControl(false),
+  });
 
   protected onSubmit(): void {
     this.formGroup.markAllAsTouched();

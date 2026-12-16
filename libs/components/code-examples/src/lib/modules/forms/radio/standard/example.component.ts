@@ -1,18 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
 import { SkyRadioModule } from '@skyux/forms';
-
-interface DemoForm {
-  paymentMethod: FormControl<string | null>;
-}
 
 interface Item {
   name: string;
@@ -34,16 +28,13 @@ function validatePaymentMethod(
 @Component({
   selector: 'app-forms-radio-standard-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyRadioModule],
+  imports: [ReactiveFormsModule, SkyRadioModule],
 })
 export class FormsRadioStandardExampleComponent {
-  protected formGroup: FormGroup<DemoForm>;
   protected helpPopoverContent =
     "We don't charge fees for any payment method. The only exception is when credit card payments are late, which incurs a 2% fee.";
   protected helpPopoverTitle = 'Are there fees?';
   protected hintText = 'Card methods require proof of identification.';
-  protected paymentMethod: FormControl<string | null>;
 
   protected paymentOptions: Item[] = [
     {
@@ -62,18 +53,14 @@ export class FormsRadioStandardExampleComponent {
     { name: 'Debit', value: 'debit' },
   ];
 
-  readonly #formBuilder = inject(FormBuilder);
+  protected readonly paymentMethod = new FormControl(
+    this.paymentOptions[0].value,
+    {
+      validators: [validatePaymentMethod],
+    },
+  );
 
-  constructor() {
-    this.paymentMethod = this.#formBuilder.control(
-      this.paymentOptions[0].value,
-      {
-        validators: [validatePaymentMethod],
-      },
-    );
-
-    this.formGroup = this.#formBuilder.group({
-      paymentMethod: this.paymentMethod,
-    });
-  }
+  protected readonly formGroup = new FormGroup({
+    paymentMethod: this.paymentMethod,
+  });
 }

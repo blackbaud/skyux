@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
-  FormsModule,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -28,9 +27,7 @@ function validateColor(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-forms-input-box-basic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyDatepickerModule,
     SkyFluidGridModule,
@@ -43,7 +40,7 @@ export class FormsInputBoxBasicExampleComponent {
     validators: [validateColor],
   });
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     firstName: new FormControl(''),
     lastName: new FormControl('', Validators.required),
     bio: new FormControl(''),

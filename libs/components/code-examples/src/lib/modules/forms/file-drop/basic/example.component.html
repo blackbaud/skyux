@@ -21,6 +21,6 @@
   </sky-file-drop>
 </form>
 
-@for (file of fileDrop.value; track file) {
+@for (file of files(); track file) {
   <sky-file-item [fileItem]="file" (deleteFile)="deleteFile($event)" />
 }

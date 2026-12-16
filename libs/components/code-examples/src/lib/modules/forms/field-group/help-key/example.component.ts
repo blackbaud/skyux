@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyFieldGroupModule, SkyInputBoxModule } from '@skyux/forms';
 import { SkyFluidGridModule } from '@skyux/layout';
 
@@ -14,9 +9,7 @@ import { SkyFluidGridModule } from '@skyux/layout';
 @Component({
   selector: 'app-forms-field-group-help-key-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyFieldGroupModule,
     SkyFluidGridModule,
@@ -24,9 +17,13 @@ import { SkyFluidGridModule } from '@skyux/layout';
   ],
 })
 export class FormsFieldGroupHelpKeyExampleComponent {
-  #formBuilder: FormBuilder = inject(FormBuilder);
+  protected readonly formGroup = new FormGroup({
+    streetAddress: new FormControl<string | undefined>(undefined),
+    city: new FormControl<string | undefined>(undefined),
+    state: new FormControl<string | undefined>(undefined),
+    zipCode: new FormControl<string | undefined>(undefined),
+  });
 
-  protected formGroup: FormGroup;
   protected states = [
     'AK',
     'AZ',
@@ -80,13 +77,4 @@ export class FormsFieldGroupHelpKeyExampleComponent {
     'WI',
     'WY',
   ];
-
-  constructor() {
-    this.formGroup = this.#formBuilder.group({
-      streetAddress: this.#formBuilder.control(undefined),
-      city: this.#formBuilder.control(undefined),
-      state: this.#formBuilder.control(undefined),
-      zipCode: this.#formBuilder.control(undefined),
-    });
-  }
 }
