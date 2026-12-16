@@ -2,9 +2,9 @@
   <form [formGroup]="formGroup">
     <sky-input-box
       data-sky-id="fuzzy-datepicker-example"
+      helpPopoverContent="Your date of birth ensures that your benefits include the supplemental at-home services for your age group."
+      hintText="Include a partial date if you don't have the exact date."
       labelText="Date of birth"
-      [helpPopoverContent]="helpPopoverContent"
-      [hintText]="hintText"
     >
       <sky-datepicker>
         <input
@@ -18,6 +18,6 @@
   </form>
 
   <p>
-    Selected date: <sky-code>{{ getFuzzyDateForDisplay }}</sky-code>
+    Selected date: <sky-code>{{ fuzzyDateForDisplay }}</sky-code>
   </p>
 </div>

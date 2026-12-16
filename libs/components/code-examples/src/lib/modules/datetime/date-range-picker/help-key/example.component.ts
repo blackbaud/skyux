@@ -1,10 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   SkyDateRangeCalculation,
   SkyDateRangeCalculatorId,
@@ -17,29 +12,21 @@ import {
 @Component({
   selector: 'app-datetime-date-range-picker-help-key-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, ReactiveFormsModule, SkyDateRangePickerModule],
+  imports: [ReactiveFormsModule, SkyDateRangePickerModule],
 })
 export class DatetimeDateRangePickerHelpKeyExampleComponent {
   protected dateFormat: string | undefined;
-  protected disabled = false;
-  protected hintText =
-    'Donations received today are updated at the top of each hour.';
-  protected labelText = 'Last donation';
 
   protected lastDonation = new FormControl<SkyDateRangeCalculation>(
     {
-      value: {
-        calculatorId: SkyDateRangeCalculatorId.AnyTime,
-      },
-      disabled: this.disabled,
+      calculatorId: SkyDateRangeCalculatorId.AnyTime,
     },
     {
       nonNullable: true,
     },
   );
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     lastDonation: this.lastDonation,
   });
 }

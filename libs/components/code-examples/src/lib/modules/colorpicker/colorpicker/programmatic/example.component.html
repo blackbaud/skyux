@@ -1,6 +1,7 @@
 <form class="sky-theme-margin-bottom-xxl" [formGroup]="formGroup">
   <sky-colorpicker
     #colorPicker
+    data-sky-id="favorite-color"
     labelText="What is your favorite color?"
     hintText="Pick a color with at least 80% opacity."
     [messageStream]="colorpickerController"
@@ -23,18 +24,21 @@
 
 <sky-button
   class="sky-theme-margin-right-s"
+  data-sky-id="open-colorpicker"
   labelText="Open colorpicker"
   (buttonClick)="openColorpicker()"
 />
 
 <sky-button
   class="sky-theme-margin-right-s"
+  data-sky-id="reset-colorpicker"
   labelText="Reset colorpicker"
   (buttonClick)="resetColorpicker()"
 />
 
 <sky-button
   class="sky-theme-margin-right-s"
+  data-sky-id="toggle-reset-button"
   labelText="Toggle reset button"
   (buttonClick)="toggleResetButton()"
 />

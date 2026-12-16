@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import {
-  FormBuilder,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -17,10 +15,6 @@ import { SkyButton, SkyFormErrorModule } from '@skyux/forms';
 
 import { Subject } from 'rxjs';
 
-interface DemoForm {
-  favoriteColor: FormControl<SkyColorpickerOutput | string>;
-}
-
 function isColorpickerOutput(value: unknown): value is SkyColorpickerOutput {
   return !!(value && typeof value === 'object' && 'rgba' in value);
 }
@@ -31,9 +25,7 @@ function isColorpickerOutput(value: unknown): value is SkyColorpickerOutput {
 @Component({
   selector: 'app-colorpicker-programmatic-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     SkyButton,
     SkyColorpickerModule,
@@ -42,27 +34,25 @@ function isColorpickerOutput(value: unknown): value is SkyColorpickerOutput {
 })
 export class ColorpickerProgrammaticExampleComponent {
   protected colorpickerController = new Subject<SkyColorpickerMessage>();
-  protected favoriteColor: FormControl<SkyColorpickerOutput | string>;
-  protected formGroup: FormGroup<DemoForm>;
   protected showResetButton = false;
 
-  constructor() {
-    this.favoriteColor = new FormControl('#f00', {
-      nonNullable: true,
-      validators: [
-        (control): ValidationErrors | null => {
-          return isColorpickerOutput(control.value) &&
-            control.value.rgba.alpha < 0.8
-            ? { opaque: true }
-            : null;
-        },
-      ],
-    });
+  protected readonly favoriteColor = new FormControl<
+    SkyColorpickerOutput | string
+  >('#f00', {
+    nonNullable: true,
+    validators: [
+      (control): ValidationErrors | null => {
+        return isColorpickerOutput(control.value) &&
+          control.value.rgba.alpha < 0.8
+          ? { opaque: true }
+          : null;
+      },
+    ],
+  });
 
-    this.formGroup = inject(FormBuilder).group<DemoForm>({
-      favoriteColor: this.favoriteColor,
-    });
-  }
+  protected readonly formGroup = new FormGroup({
+    favoriteColor: this.favoriteColor,
+  });
 
   protected openColorpicker(): void {
     this.#sendMessage(SkyColorpickerMessageType.Open);

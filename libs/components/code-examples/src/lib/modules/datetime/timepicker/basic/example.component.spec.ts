@@ -1,5 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SkyTimepickerHarness } from '@skyux/datetime/testing';
 import { SkyInputBoxHarness } from '@skyux/forms/testing';
 
@@ -9,7 +9,6 @@ describe('Basic timepicker example', () => {
   async function setupTest(options: { dataSkyId: string }): Promise<{
     inputHarness: SkyInputBoxHarness;
     timepickerHarness: SkyTimepickerHarness;
-    fixture: ComponentFixture<DatetimeTimepickerBasicExampleComponent>;
   }> {
     const fixture = TestBed.createComponent(
       DatetimeTimepickerBasicExampleComponent,
@@ -25,7 +24,7 @@ describe('Basic timepicker example', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    return { inputHarness, timepickerHarness, fixture };
+    return { inputHarness, timepickerHarness };
   }
 
   beforeEach(() => {
@@ -35,7 +34,7 @@ describe('Basic timepicker example', () => {
   });
 
   it('should have initial setup values', async () => {
-    const { inputHarness, timepickerHarness, fixture } = await setupTest({
+    const { inputHarness, timepickerHarness } = await setupTest({
       dataSkyId: 'timepicker-example',
     });
 
@@ -47,7 +46,7 @@ describe('Basic timepicker example', () => {
 
     await inputHarness.clickHelpInline();
     await expectAsync(inputHarness.getHelpPopoverContent()).toBeResolvedTo(
-      fixture.componentInstance.helpPopoverContent,
+      'Allow time to complete all activities that your team signed up for. All activities take about 30 minutes, except the ropes course, which takes 60 minutes.',
     );
 
     await timepickerHarness.clickSelectorButton();

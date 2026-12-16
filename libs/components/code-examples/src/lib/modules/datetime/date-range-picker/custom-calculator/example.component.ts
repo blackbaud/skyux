@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
   FormControl,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
@@ -29,22 +29,15 @@ export class DatetimeDateRangePickerCustomCalculatorExampleComponent {
   readonly #dateRangeSvc = inject(SkyDateRangeService);
 
   protected customCalculators: SkyDateRangeCalculatorId[] | undefined;
-  protected disabled = false;
-  protected hintText =
-    'Donations received today are updated at the top of each hour.';
-  protected labelText = 'Last donation';
 
   protected lastDonation = new FormControl<SkyDateRangeCalculation>(
     {
-      value: {
-        calculatorId: SkyDateRangeCalculatorId.AnyTime,
-      },
-      disabled: this.disabled,
+      calculatorId: SkyDateRangeCalculatorId.AnyTime,
     },
     { nonNullable: true },
   );
 
-  protected formGroup = inject(FormBuilder).group({
+  protected formGroup = new FormGroup({
     lastDonation: this.lastDonation,
   });
 

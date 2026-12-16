@@ -1,7 +1,7 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopSkyAnimations } from '@skyux/core';
-import { SkyButtonHarness } from '@skyux/forms/testing';
+import { SkyButtonHarness, SkyInputBoxHarness } from '@skyux/forms/testing';
 import { SkyInlineFormHarness } from '@skyux/inline-form/testing';
 import { SkyRepeaterHarness } from '@skyux/lists/testing';
 
@@ -48,6 +48,37 @@ describe('Inline form with repeater demo', () => {
     await cancelButton.click();
     await expectAsync(inlineFormHarness?.isFormExpanded()).toBeResolvedTo(
       false,
+    );
+  });
+
+  it('should save changes to the item', async () => {
+    const { repeaterHarness, inlineFormHarness } = await setupTest({
+      itemId: 1,
+    });
+
+    await (
+      await inlineFormHarness.queryHarness(
+        SkyButtonHarness.with({ dataSkyId: 'edit-button' }),
+      )
+    ).click();
+
+    const noteInput = await (
+      await (
+        await inlineFormHarness.getTemplate()
+      ).queryHarness(SkyInputBoxHarness.with({ dataSkyId: 'note' }))
+    ).querySelector('input');
+    await noteInput.clear();
+    await noteInput.sendKeys('An updated event');
+
+    await (await inlineFormHarness.getButton({ text: 'Save' })).click();
+
+    const items = await repeaterHarness.getRepeaterItems();
+    await expectAsync(inlineFormHarness.isFormExpanded()).toBeResolvedTo(false);
+    await expectAsync(items[1].getContentText()).toBeResolvedTo(
+      'An updated event',
+    );
+    await expectAsync(items[1].getTitleText()).toBeResolvedTo(
+      '2019 Special Winter Event',
     );
   });
 });

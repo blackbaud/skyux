@@ -2,9 +2,9 @@
   <form [formGroup]="formGroup">
     <sky-input-box
       data-sky-id="timepicker-example"
+      helpPopoverContent="Allow time to complete all activities that your team signed up for. All activities take about 30 minutes, except the ropes course, which takes 60 minutes."
+      hintText="Choose a time that allows for late arrivals."
       labelText="Start time"
-      [helpPopoverContent]="helpPopoverContent"
-      [hintText]="hintText"
     >
       <sky-timepicker #timepicker>
         <input
