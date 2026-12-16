@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SkyAgGridModule, SkyAgGridService } from '@skyux/ag-grid';
 import {
   SkyDataManagerModule,
@@ -15,12 +10,7 @@ import { SkyButton } from '@skyux/forms';
 import { SkyKeyInfoModule } from '@skyux/indicators';
 
 import { AgGridAngular } from 'ag-grid-angular';
-import {
-  AllCommunityModule,
-  ColDef,
-  GridOptions,
-  ModuleRegistry,
-} from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 
 import { Attachment } from './attachment';
 import { AttachmentLinkCellRendererComponent } from './attachment-link-cell-renderer.component';
@@ -32,7 +22,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   selector: 'app-record-page-attachments-tab',
   templateUrl: './record-page-attachments-tab.component.html',
   providers: [SkyDataManagerService],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AgGridAngular,
     SkyAgGridModule,
@@ -41,7 +30,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     SkyKeyInfoModule,
   ],
 })
-export class RecordPageAttachmentsTabComponent implements OnInit {
+export class RecordPageAttachmentsTabComponent {
   protected items: Attachment[] = [
     {
       name: 'Agreement.pdf',
@@ -56,7 +45,6 @@ export class RecordPageAttachmentsTabComponent implements OnInit {
       dateAdded: '05/05/2023',
     },
   ];
-  protected gridOptions: GridOptions;
 
   #dataManagerService = inject(SkyDataManagerService);
   #agGridSvc = inject(SkyAgGridService);
@@ -99,15 +87,13 @@ export class RecordPageAttachmentsTabComponent implements OnInit {
     searchEnabled: true,
   };
 
-  constructor() {
-    this.gridOptions = this.#agGridSvc.getGridOptions({
-      gridOptions: {
-        columnDefs: this.#columnDefs,
-      },
-    });
-  }
+  protected readonly gridOptions = this.#agGridSvc.getGridOptions({
+    gridOptions: {
+      columnDefs: this.#columnDefs,
+    },
+  });
 
-  public ngOnInit(): void {
+  constructor() {
     this.#dataManagerService.initDataManager({
       activeViewId: 'gridView',
       dataManagerConfig: {},

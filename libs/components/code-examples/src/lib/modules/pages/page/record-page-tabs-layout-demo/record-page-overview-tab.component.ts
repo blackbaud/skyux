@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { SkyButton } from '@skyux/forms';
 import { SkyKeyInfoModule } from '@skyux/indicators';
 import {
@@ -15,9 +14,7 @@ import { Detail } from './detail';
   selector: 'app-record-page-overview-tab',
   templateUrl: './record-page-overview-tab.component.html',
   styleUrls: ['./record-page-overview-tab.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    CommonModule,
     SkyBoxModule,
     SkyButton,
     SkyDescriptionListModule,

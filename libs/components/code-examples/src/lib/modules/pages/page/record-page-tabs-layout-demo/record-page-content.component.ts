@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SkyTabIndex, SkyTabsModule } from '@skyux/tabs';
 
 import { RecordPageAttachmentsTabComponent } from './record-page-attachments-tab.component';
@@ -8,7 +8,6 @@ import { RecordPageOverviewTabComponent } from './record-page-overview-tab.compo
 @Component({
   selector: 'app-record-page-content',
   templateUrl: './record-page-content.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RecordPageAttachmentsTabComponent,
     RecordPageNotesTabComponent,
@@ -17,5 +16,5 @@ import { RecordPageOverviewTabComponent } from './record-page-overview-tab.compo
   ],
 })
 export class RecordPageContentComponent {
-  protected activeTabIndex: SkyTabIndex = 0;
+  protected readonly activeTabIndex = signal<SkyTabIndex>(0);
 }

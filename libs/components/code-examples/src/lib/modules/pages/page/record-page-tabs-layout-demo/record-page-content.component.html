@@ -6,7 +6,7 @@
     <app-record-page-notes-tab />
   </sky-tab>
   <sky-tab tabHeading="Attachments" layout="list">
-    @if (activeTabIndex === 2) {
+    @if (activeTabIndex() === 2) {
       <app-record-page-attachments-tab />
     }
   </sky-tab>

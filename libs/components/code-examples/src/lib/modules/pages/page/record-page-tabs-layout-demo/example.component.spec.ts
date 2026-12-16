@@ -1,13 +1,20 @@
+import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import {
+  SkyAgGridWrapperHarness,
+  provideSkyAgGridTesting,
+} from '@skyux/ag-grid/testing';
 import {
   SkyHelpTestingController,
   SkyHelpTestingModule,
 } from '@skyux/core/testing';
 import { SkyPageHarness } from '@skyux/pages/testing';
+import { SkyDropdownHarness } from '@skyux/popovers/testing';
+import { SkyTabsetHarness } from '@skyux/tabs/testing';
 
-import { provideSkyAgGridTesting } from '@skyux/ag-grid/testing';
+import { AttachmentLinkCellRendererHarness } from './attachment-link-cell-renderer-harness';
 import { PagesPageRecordPageTabsLayoutExampleComponent } from './example.component';
 
 describe('Record page tabs layout example', () => {
@@ -15,6 +22,7 @@ describe('Record page tabs layout example', () => {
     pageHarness: SkyPageHarness;
     fixture: ComponentFixture<PagesPageRecordPageTabsLayoutExampleComponent>;
     helpController: SkyHelpTestingController;
+    loader: HarnessLoader;
   }> {
     const fixture = TestBed.createComponent(
       PagesPageRecordPageTabsLayoutExampleComponent,
@@ -24,7 +32,7 @@ describe('Record page tabs layout example', () => {
     const pageHarness = await loader.getHarness(SkyPageHarness);
     const helpController = TestBed.inject(SkyHelpTestingController);
 
-    return { pageHarness, fixture, helpController };
+    return { pageHarness, fixture, helpController, loader };
   }
 
   beforeEach(() => {
@@ -59,5 +67,42 @@ describe('Record page tabs layout example', () => {
     const { helpController } = await setupTest();
 
     helpController.expectCurrentHelpKey('example-help');
+  });
+
+  it('should show the attachments grid when the "Attachments" tab is selected', async () => {
+    const { fixture, loader } = await setupTest();
+
+    await expectAsync(
+      loader.getHarnessOrNull(SkyAgGridWrapperHarness),
+    ).toBeResolvedTo(null);
+
+    const tabsetHarness = await loader.getHarness(SkyTabsetHarness);
+    await tabsetHarness.clickTabButton('Attachments');
+
+    const gridHarness = await loader.getHarness(SkyAgGridWrapperHarness);
+    await gridHarness.waitUntilRendered();
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const links = await loader.getAllHarnesses(
+      AttachmentLinkCellRendererHarness,
+    );
+
+    await expectAsync(
+      Promise.all(links.map((link) => link.getText())),
+    ).toBeResolvedTo(['Agreement.pdf', 'Appendix.pdf']);
+
+    await expectAsync(links[0].getAriaLabel()).toBeResolvedTo(
+      'View attachment details for Agreement.pdf',
+    );
+
+    const contextMenus = await (
+      await loader.getChildLoader('sky-ag-grid-wrapper')
+    ).getAllHarnesses(SkyDropdownHarness);
+
+    await expectAsync(contextMenus[0].getAriaLabel()).toBeResolvedTo(
+      'context menu for Agreement.pdf',
+    );
   });
 });
