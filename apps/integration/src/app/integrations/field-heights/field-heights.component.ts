@@ -8,10 +8,9 @@ import {
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SkyDateRangeCalculatorId } from '@skyux/datetime';
-import { SkyThemeService } from '@skyux/theme';
 
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { delay, map, startWith } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 interface Person {
   name: string;
@@ -75,7 +74,6 @@ export class FieldHeightsComponent implements AfterViewInit, OnDestroy {
   #formBuilder = inject(FormBuilder);
   #route = inject(ActivatedRoute);
   #subscription = new Subscription();
-  #themeSvc = inject(SkyThemeService);
 
   constructor() {
     this.favoritesForm = this.#formBuilder.group({
@@ -115,37 +113,42 @@ export class FieldHeightsComponent implements AfterViewInit, OnDestroy {
   }
 
   public ngAfterViewInit(): void {
-    this.#subscription.add(
-      this.#themeSvc.settingsChange
-        .pipe(startWith(undefined), delay(300))
-        .subscribe(() => {
-          Array.from(
-            this.#elementRef.nativeElement.querySelectorAll(
-              'form .fields-column > div.sky-form-group',
-            ),
-          ).forEach((element: unknown) => {
-            const heightElement = (element as HTMLElement)
-              .nextElementSibling as HTMLElement;
-            /* istanbul ignore else */
-            if (heightElement?.matches('.height-measure')) {
-              heightElement.innerText = Array.from(
-                (element as HTMLElement).querySelectorAll(
-                  'sky-input-box > div.sky-input-box',
-                ),
-              )
-                .map((input: unknown) => {
-                  return `${(input as HTMLElement).clientHeight}px`;
-                })
-                .join(' ');
-            } else {
-              console.log(`Doesn't match .height-measure`, heightElement);
-            }
-          });
-          if (!this.ready.getValue()) {
-            this.ready.next(true);
+    // Measure whenever the form resizes rather than once after a theme change,
+    // because brand stylesheets and fonts load asynchronously and change field
+    // heights after the theme settings are applied.
+    const observer = new ResizeObserver(() => {
+      // Update the text in the next frame so it can't resize the form inside
+      // this callback and raise a ResizeObserver loop error.
+      requestAnimationFrame(() => {
+        Array.from(
+          this.#elementRef.nativeElement.querySelectorAll(
+            'form .fields-column > div.sky-form-group',
+          ),
+        ).forEach((element: unknown) => {
+          const heightElement = (element as HTMLElement)
+            .nextElementSibling as HTMLElement;
+          /* istanbul ignore else */
+          if (heightElement?.matches('.height-measure')) {
+            heightElement.innerText = Array.from(
+              (element as HTMLElement).querySelectorAll(
+                'sky-input-box > div.sky-input-box',
+              ),
+            )
+              .map((input: unknown) => {
+                return `${(input as HTMLElement).clientHeight}px`;
+              })
+              .join(' ');
+          } else {
+            console.log(`Doesn't match .height-measure`, heightElement);
           }
-        }),
-    );
+        });
+        if (!this.ready.getValue()) {
+          this.ready.next(true);
+        }
+      });
+    });
+    observer.observe(this.#elementRef.nativeElement.querySelector('form'));
+    this.#subscription.add(() => observer.disconnect());
   }
 
   public ngOnDestroy(): void {

@@ -65,7 +65,7 @@ describe('Fuzzy date pipe', () => {
   });
 
   it('should support changing locale inline', () => {
-    fixture.componentRef.setInput('locale', 'fr-FR');
+    fixture.componentRef.setInput('locale', 'fr-CA');
     fixture.detectChanges();
     const value = getFuzzyDateText(fixture);
 
@@ -79,7 +79,7 @@ describe('Fuzzy date pipe', () => {
     expect(value).toEqual('Nov 1955');
 
     mockLocaleStream.next({
-      locale: 'fr-FR',
+      locale: 'fr-CA',
     });
     fixture.detectChanges();
     value = getFuzzyDateText(fixture);

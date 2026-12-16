@@ -356,6 +356,49 @@ describe('Icon SVG resolver service', () => {
     });
   });
 
+  describe('with an empty SKY_ICON_SVG_URL provided', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          SkyIconSvgResolverService,
+          { provide: SKY_ICON_SVG_URL, useValue: '' },
+          { provide: SkyLogService, useValue: logSvcSpy },
+        ],
+      });
+
+      resolverSvc = TestBed.inject(SkyIconSvgResolverService);
+    });
+
+    it('should not fetch the icon sprite and should resolve no icons', async () => {
+      await expectAsync(
+        resolverSvc.resolveHref('single-size', 12, 'line'),
+      ).toBeRejectedWithError(`Icon with name 'single-size' was not found.`);
+
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('should warn when a second instance is configured with a different SVG URL', async () => {
+      const customUrl = 'https://example.com/different-icons.svg';
+
+      await expectAsync(
+        resolverSvc.resolveHref('single-size', 12, 'line'),
+      ).toBeRejectedWithError(`Icon with name 'single-size' was not found.`);
+
+      Injector.create({
+        providers: [
+          SkyIconSvgResolverService,
+          { provide: SKY_ICON_SVG_URL, useValue: customUrl },
+        ],
+        parent: TestBed.inject(Injector),
+      }).get(SkyIconSvgResolverService);
+
+      expect(logSvcSpy.warn).toHaveBeenCalledOnceWith(
+        `SkyIconSvgResolverService only supports one SKY_ICON_SVG_URL value per application. An icon sprite has already been loaded from '', so a sprite will not also be loaded from '${customUrl}'.`,
+      );
+    });
+  });
+
   it('should warn (but not throw) when a second instance is configured with a different SVG URL', async () => {
     const customUrl = 'https://example.com/different-icons.svg';
 

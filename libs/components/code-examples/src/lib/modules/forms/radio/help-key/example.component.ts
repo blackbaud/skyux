@@ -50,7 +50,7 @@ export class FormsRadioHelpKeyExampleComponent {
   ];
 
   protected readonly paymentMethod = new FormControl(
-    this.paymentOptions[0].name,
+    this.paymentOptions[0].value,
     {
       validators: [validatePaymentMethod],
     },

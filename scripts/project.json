@@ -1,0 +1,11 @@
+{
+  "name": "scripts",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "scripts",
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "command": "node --test 'scripts/**/*.test.mjs'"
+    }
+  }
+}

@@ -272,7 +272,6 @@ else
       gh pr create --base $LtsBranchName --head $TranslationBranchName `
         --title "${CommitMessage}" `
         --body ":robot: This pull request was created by the automated translations script." `
-        --label "risk level (author): 1" `
         --label "skip e2e"
       if ($LASTEXITCODE -ne 0)
       {

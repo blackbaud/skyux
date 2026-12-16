@@ -258,6 +258,24 @@ describe('Modal service', () => {
       div.remove();
     }));
 
+    it('should unhide elements at the host level after stacked modals close', fakeAsync(() => {
+      const div = document.createElement('div');
+      document.body.appendChild(div);
+      const lowerModal = openModal(ModalTestComponent, { fullPage: false });
+      const topModal = openModal(ModalTestComponent, { fullPage: false });
+
+      expect(div.getAttribute('aria-hidden')).toBe('true');
+
+      closeModal(topModal);
+
+      expect(div.getAttribute('aria-hidden')).toBe('true');
+
+      closeModal(lowerModal);
+
+      expect(div.getAttribute('aria-hidden')).toBe(null);
+      div.remove();
+    }));
+
     it('should keep hidden status elements at the host level consistent', fakeAsync(() => {
       const div = document.createElement('div');
       document.body.appendChild(div);

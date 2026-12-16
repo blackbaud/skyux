@@ -1,12 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { JsonPipe } from '@angular/common';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SkyInputBoxModule } from '@skyux/forms';
 import {
   SkyAutocompleteModule,
@@ -22,18 +16,17 @@ import { Planet } from './planet';
 @Component({
   selector: 'app-lookup-autocomplete-advanced-example',
   templateUrl: './example.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    CommonModule,
-    FormsModule,
+    JsonPipe,
     ReactiveFormsModule,
     SkyAutocompleteModule,
     SkyInputBoxModule,
   ],
 })
 export class LookupAutocompleteAdvancedExampleComponent {
-  protected farthestPlanet: FormControl;
-  protected formGroup: FormGroup;
+  protected readonly formGroup = new FormGroup({
+    farthestPlanet: new FormControl<Planet | undefined>(undefined),
+  });
 
   protected planets: Planet[] = [
     {
@@ -60,15 +53,6 @@ export class LookupAutocompleteAdvancedExampleComponent {
       return item.name !== 'Red';
     },
   ];
-
-  readonly #formBuilder = inject(FormBuilder);
-
-  constructor() {
-    this.farthestPlanet = this.#formBuilder.control({});
-    this.formGroup = this.#formBuilder.group({
-      farthestPlanet: this.farthestPlanet,
-    });
-  }
 
   protected onPlanetSelection(args: SkyAutocompleteSelectionChange): void {
     alert(`You selected ${(args.selectedItem as Planet).name}`);
