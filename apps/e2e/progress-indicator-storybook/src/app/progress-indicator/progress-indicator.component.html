@@ -27,11 +27,15 @@
   [progressIndicator]="demo1"
 />
 
-<sky-progress-indicator #demo2 [startingIndex]="1">
+<sky-progress-indicator #demo2 [startingIndex]="2">
   <sky-progress-indicator-item title="Finished step" helpPopoverContent="help"
     >Optional details about this step
     <sky-help-inline class="sky-control-help" />
     <!-- this help inline component should not appear -->
+  </sky-progress-indicator-item>
+  <sky-progress-indicator-item title="Finished step with long details">
+    Details about this step that are long enough to wrap across several lines
+    without overlapping the line beside the status marker
   </sky-progress-indicator-item>
   <sky-progress-indicator-item title="Current step" />
 </sky-progress-indicator>

@@ -5,7 +5,7 @@
 @include compatMixins.sky-default-overrides('.sky-progress-indicator') {
   --sky-override-progress-indicator-mode-horizontal-item-heading-font-size: 16px;
   --sky-override-progress-indicator-mode-horizontal-item-heading-font-weight: 600;
-  --sky-override-progress-indicator-mode-vertical-margin-left: -30px;
+  --sky-override-progress-indicator-mode-vertical-margin-right: 30px;
   --sky-override-progress-indicator-nav-and-reset-margin: 0;
   --sky-override-progress-indicator-nav-and-reset-padding: #{$sky-padding-triple}
     0 0 #{$sky-margin-plus-half};
@@ -35,10 +35,15 @@
     .sky-progress-indicator-item-body {
       text-align: center;
 
-      // Accommodate the width of the status marker to make the content centered.
-      margin-left: var(
-        --sky-override-progress-indicator-mode-vertical-margin-left,
-        calc(-2 * max(var(--sky-size-progress_step), var(--sky-size-icon-m)))
+      // Inset the right edge by the width of the status marker column so the
+      // content is centered on the indicator without overlapping the marker's
+      // connector line.
+      margin-right: var(
+        --sky-override-progress-indicator-mode-vertical-margin-right,
+        calc(
+          max(var(--sky-size-progress_step), var(--sky-size-icon-m)) +
+            var(--sky-space-gap-label-xl)
+        )
       );
     }
 
