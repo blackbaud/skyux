@@ -19,6 +19,10 @@
     "_description": "Text for loading more in the infinite scroll button",
     "message": "Load more"
   },
+  "skyux_paging_jump_to_page": {
+    "_description": "Accessible label for a pagination ellipsis button",
+    "message": "Jump to page"
+  },
   "skyux_paging_label": {
     "_description": "Default text for the label for the pagination component",
     "message": "Pagination"
@@ -34,6 +38,14 @@
   "skyux_paging_next": {
     "_description": "Text for the label for the next button on the pagination component",
     "message": "Next"
+  },
+  "skyux_paging_page_input_error": {
+    "_description": "Validation message for the pagination page input; {0} is the total number of pages",
+    "message": "Enter a whole number from 1 to {0}."
+  },
+  "skyux_paging_page_input_label": {
+    "_description": "Visible and accessible label for the pagination page input",
+    "message": "Page"
   },
   "skyux_paging_page_label": {
     "_description": "The ARIA label for the current page group",

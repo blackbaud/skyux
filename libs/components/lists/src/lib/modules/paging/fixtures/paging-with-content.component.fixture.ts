@@ -6,7 +6,7 @@ import { SkyPagingContentChangeArgs } from '../types/paging-content-change-args'
 @Component({
   imports: [SkyPagingModule],
   template: `<sky-paging
-    [itemCount]="20"
+    [itemCount]="60"
     [pageSize]="5"
     (contentChange)="onContentChange($event)"
   >

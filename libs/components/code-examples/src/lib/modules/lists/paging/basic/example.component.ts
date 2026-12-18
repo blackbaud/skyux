@@ -11,5 +11,5 @@ import { SkyPagingModule } from '@skyux/lists';
   imports: [SkyPagingModule],
 })
 export class ListsPagingBasicExampleComponent {
-  protected currentPage = 1;
+  protected currentPage = 5;
 }

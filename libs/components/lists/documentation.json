@@ -71,7 +71,7 @@
       }
     },
     "paging": {
-      "summary": "The paging component displays a SKY UX-themed pagination control.",
+      "summary": "The paging component provides compact numbered navigation. Select an ellipsis to jump to a page, then enter a whole number in the page range and press Enter.",
       "development": {
         "docsIds": [
           "SkyPagingModule",

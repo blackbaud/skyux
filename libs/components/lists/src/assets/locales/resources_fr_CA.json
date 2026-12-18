@@ -19,6 +19,10 @@
     "_description": "Texte pour charger encore dans le bouton de défilement à l’infini",
     "message": "Charger encore"
   },
+  "skyux_paging_jump_to_page": {
+    "_description": "Étiquette accessible pour un bouton de points de suspension de pagination",
+    "message": "Aller à la page"
+  },
   "skyux_paging_label": {
     "_description": "Texte par défaut de l’étiquette pour le composant de pagination",
     "message": "Pagination"
@@ -34,6 +38,14 @@
   "skyux_paging_next": {
     "_description": "Texte pour l’étiquette du bouton suivant sur le composant de pagination",
     "message": "Suivant"
+  },
+  "skyux_paging_page_input_error": {
+    "_description": "Validation message for the pagination page input; {0} is the total number of pages",
+    "message": "Entrez un nombre entier de 1 à {0}."
+  },
+  "skyux_paging_page_input_label": {
+    "_description": "Étiquette visible et accessible pour le champ de page de pagination",
+    "message": "Page"
   },
   "skyux_paging_page_label": {
     "_description": "L’étiquette ARIA pour le groupe de pages actuel",

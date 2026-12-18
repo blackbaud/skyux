@@ -48,18 +48,7 @@ describe('Paging example', () => {
 
     await expectAsync(items[0].getTitleText()).toBeResolvedTo('Abed');
 
-    await pagingHarness.clickPageButton(3);
-
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    await expectAsync(pagingHarness.getCurrentPage()).toBeResolvedTo(3);
-
-    items = await contentHarness.getRepeaterItems();
-
-    await expectAsync(items[0].getTitleText()).toBeResolvedTo('Leonard');
-
-    await pagingHarness.clickNextButton();
+    await pagingHarness.clickPageButton(4);
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -74,8 +63,19 @@ describe('Paging example', () => {
       'Could not click the next button because it is disabled.',
     );
 
-    await expectAsync(pagingHarness.clickPageButton(1)).toBeRejectedWithError(
-      'Could not find page button 1.',
+    await pagingHarness.clickPreviousButton();
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await expectAsync(pagingHarness.getCurrentPage()).toBeResolvedTo(3);
+
+    items = await contentHarness.getRepeaterItems();
+
+    await expectAsync(items[0].getTitleText()).toBeResolvedTo('Leonard');
+
+    await expectAsync(pagingHarness.clickPageButton(2)).toBeRejectedWithError(
+      'Could not find page button 2.',
     );
   });
 });

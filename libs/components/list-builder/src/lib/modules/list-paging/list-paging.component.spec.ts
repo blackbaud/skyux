@@ -135,14 +135,14 @@ describe('List Paging Component', () => {
       it('dispatches set page number action when page changes from component', fakeAsync(() => {
         fixture.detectChanges();
         element
-          .query(By.css(getPagingSelector('3')))
+          .query(By.css(getPagingSelector('4')))
           .triggerEventHandler('click', undefined);
         fixture.detectChanges();
         tick();
         fixture.detectChanges();
 
         state.pipe(take(1)).subscribe((stateModel) => {
-          expect(stateModel.paging.pageNumber).toBe(3);
+          expect(stateModel.paging.pageNumber).toBe(4);
         });
 
         fixture.detectChanges();
