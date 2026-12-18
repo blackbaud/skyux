@@ -12,10 +12,6 @@
   flex-direction: column;
   justify-content: center;
   text-align: center;
-  padding-top: var(
-    --sky-override-error-padding-top,
-    var(--sky-space-stacked-xxl)
-  );
   margin-top: var(
     --sky-override-error-margin-top,
     var(--sky-space-stacked-xxl)
@@ -28,6 +24,10 @@
   .sky-error-image-container {
     display: flex;
     justify-content: center;
+    padding-top: var(
+      --sky-override-error-padding-top,
+      var(--sky-space-stacked-xxl)
+    );
   }
 
   .sky-error-image-svg {
