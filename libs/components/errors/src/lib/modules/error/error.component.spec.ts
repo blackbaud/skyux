@@ -122,6 +122,23 @@ describe('Error component', () => {
     );
   });
 
+  it('should only add top padding when the image is shown', () => {
+    const errorEl = el.querySelector('#test-error .sky-error');
+
+    fixture.componentRef.setInput('errorType', 'broken');
+    fixture.detectChanges();
+
+    expect(getComputedStyle(errorEl).paddingTop).toBe('0px');
+    expect(
+      getComputedStyle(getImageContainer('#test-error')).paddingTop,
+    ).not.toBe('0px');
+
+    fixture.componentRef.setInput('showImage', false);
+    fixture.detectChanges();
+
+    expect(getComputedStyle(errorEl).paddingTop).toBe('0px');
+  });
+
   it('should display correct image, title, and action text for notfound errorType', () => {
     fixture.componentRef.setInput('errorType', 'notfound');
     fixture.detectChanges();
