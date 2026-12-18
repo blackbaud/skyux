@@ -162,5 +162,13 @@
   "skyux_date_range_picker_default_aria_label": {
     "_description": "Context specific default aria label for the datepickers within a date range picker",
     "message": "{0} for {1}"
+  },
+  "skyux_date_relative_just_now": {
+    "_description": "Relative date for a date less than a minute ago. Other relative dates come from the browser's Intl.RelativeTimeFormat",
+    "message": "just now"
+  },
+  "skyux_date_relative_date_at_time": {
+    "_description": "A relative or exact date with its time. {0} is the date, such as \"yesterday\" or \"March 4, 2027\", and {1} is the time, such as \"9:45 AM\"",
+    "message": "{0} at {1}"
   }
 }

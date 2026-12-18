@@ -1,4 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+// cspell:ignore hace minutos
+import { Component, input } from '@angular/core';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { expect } from '@skyux-sdk/testing';
 import {
   SkyAppLocaleInfo,
@@ -8,16 +15,33 @@ import {
 
 import { BehaviorSubject } from 'rxjs';
 
+import { SkyDatePipeModule } from './date-pipe.module';
 import { SkyDatePipe } from './date.pipe';
+import { SkyDateService } from './date.service';
 import { DatePipeTestComponent } from './fixtures/date-pipe.component.fixture';
 import { DatePipeTestModule } from './fixtures/date-pipe.module.fixture';
+import { SKY_RELATIVE_DATE_NOW } from './relative-date.pipe';
+
+// OnPush by default, so the view only updates when the pipe marks it for check.
+@Component({
+  selector: 'sky-relative-date-pipe-test',
+  imports: [SkyDatePipeModule],
+  template: `{{ dateValue() | skyDate: format() : locale() }}`,
+})
+class RelativeDatePipeTestComponent {
+  public readonly dateValue = input<Date>();
+  public readonly format = input('relative');
+  public readonly locale = input<string>();
+}
 
 describe('Date pipe', () => {
   let fixture: ComponentFixture<DatePipeTestComponent>;
   let mockLocaleProvider: SkyAppLocaleProvider;
   let mockLocaleStream: BehaviorSubject<SkyAppLocaleInfo>;
+  let clock: Date;
 
   beforeEach(() => {
+    clock = new Date(2026, 9, 15, 12, 0);
     mockLocaleStream = new BehaviorSubject({
       locale: 'en-US',
     });
@@ -34,6 +58,7 @@ describe('Date pipe', () => {
           provide: SkyAppLocaleProvider,
           useValue: mockLocaleProvider,
         },
+        { provide: SKY_RELATIVE_DATE_NOW, useValue: (): Date => clock },
       ],
     });
 
@@ -261,5 +286,75 @@ describe('Date pipe', () => {
     );
 
     expect(expectedValues).toContain(result);
+  });
+
+  describe('relative format', () => {
+    let relativeFixture: ComponentFixture<RelativeDatePipeTestComponent>;
+
+    function text(): string {
+      return relativeFixture.nativeElement.textContent.trim();
+    }
+
+    // Call inside fakeAsync: the first render starts the pipe's timer.
+    function render(dateValue: Date): void {
+      relativeFixture.componentRef.setInput('dateValue', dateValue);
+      relativeFixture.autoDetectChanges();
+      tick();
+    }
+
+    beforeEach(() => {
+      relativeFixture = TestBed.createComponent(RelativeDatePipeTestComponent);
+    });
+
+    it('should describe the date with the relative date pipe', fakeAsync(() => {
+      render(new Date(clock.getTime() - 5 * 60_000 - 5_000));
+      expect(text()).toEqual('5 minutes ago');
+
+      clock = new Date(clock.getTime() + 60_000);
+      tick(10_000);
+      expect(text()).toEqual('6 minutes ago');
+
+      relativeFixture.destroy();
+    }));
+
+    it('should use the given locale', fakeAsync(() => {
+      relativeFixture.componentRef.setInput('locale', 'es');
+      render(new Date(clock.getTime() - 5 * 60_000));
+
+      expect(text()).toEqual('hace 5 minutos');
+
+      relativeFixture.destroy();
+    }));
+
+    it('should follow a change to the app locale', fakeAsync(() => {
+      const date = new Date(clock.getTime() - 5 * 60_000);
+      render(date);
+
+      mockLocaleStream.next({ locale: 'es' });
+      relativeFixture.componentRef.setInput('dateValue', new Date(date));
+      tick();
+
+      expect(text()).toEqual('hace 5 minutos');
+
+      relativeFixture.destroy();
+    }));
+
+    it('should stop the timer when the format changes', fakeAsync(() => {
+      render(clock);
+      relativeFixture.componentRef.setInput('format', 'shortDate');
+      tick();
+
+      expect(text()).toEqual(
+        TestBed.inject(SkyDateService).format(clock, undefined, 'shortDate') ??
+          '',
+      );
+      // fakeAsync fails the test if the shared timer is still running.
+    }));
+
+    it('should stop the timer when destroyed', fakeAsync(() => {
+      render(clock);
+
+      relativeFixture.destroy();
+    }));
   });
 });

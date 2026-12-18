@@ -116,6 +116,8 @@ const RESOURCES: Record<string, SkyLibResources> = {
     skyux_date_range_picker_before_date_label: { message: 'Before date' },
     skyux_date_range_picker_after_date_label: { message: 'After date' },
     skyux_date_range_picker_default_aria_label: { message: '{0} for {1}' },
+    skyux_date_relative_just_now: { message: 'just now' },
+    skyux_date_relative_date_at_time: { message: '{0} at {1}' },
   },
   ES: {
     skyux_datepicker_format_hint_text: { message: 'Utilice el formato {0}.' },
