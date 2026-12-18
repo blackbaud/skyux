@@ -74,9 +74,25 @@ export class SkyDateService implements OnDestroy {
     locale?: string,
     format?: string,
   ): string | undefined {
-    let date: Date;
     const pattern = format || this.#defaultFormat;
+    const date = this.parse(value);
 
+    if (!date) {
+      return undefined;
+    }
+
+    return SkyIntlDateFormatter.format(
+      date,
+      locale || this.#defaultLocale,
+      this.#ALIASES[pattern] || pattern,
+    );
+  }
+
+  /**
+   * Parses a date value the same way `format` does. Returns undefined for an
+   * empty value and throws for an invalid one.
+   */
+  public parse(value: unknown): Date | undefined {
     if (isBlank(value) || value !== value) {
       return undefined;
     }
@@ -89,18 +105,12 @@ export class SkyDateService implements OnDestroy {
     }
 
     // Use moment to avoid inconsistencies between browsers interpreting the value differently.
-    const momentDate = moment(value);
+    const momentDate = moment(value as moment.MomentInput);
     if (momentDate.isValid()) {
-      date = momentDate.toDate();
-    } else {
-      throw new Error('Invalid value: ' + value);
+      return momentDate.toDate();
     }
 
-    return SkyIntlDateFormatter.format(
-      date,
-      locale || this.#defaultLocale,
-      this.#ALIASES[pattern] || pattern,
-    );
+    throw new Error('Invalid value: ' + value);
   }
 }
 

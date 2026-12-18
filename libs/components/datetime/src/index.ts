@@ -3,6 +3,11 @@ export { SkyDatePipe } from './lib/modules/date-pipe/date.pipe';
 
 export { SkyDateService } from './lib/modules/date-pipe/date.service';
 export { SkyFuzzyDatePipe } from './lib/modules/date-pipe/fuzzy-date.pipe';
+export {
+  SKY_RELATIVE_DATE_NOW,
+  SkyRelativeDateOptions,
+  SkyRelativeDatePipe,
+} from './lib/modules/date-pipe/relative-date.pipe';
 
 export { SkyDateRangePickerModule } from './lib/modules/date-range-picker/date-range-picker.module';
 export { SkyDateRangeService } from './lib/modules/date-range-picker/date-range.service';
