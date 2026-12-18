@@ -23,6 +23,43 @@
     class="sky-paging"
     [attr.aria-label]="pagingLabel || ('skyux_paging_label' | skyLibResources)"
   >
+    <ng-template #jumpControl let-pageIndex>
+      <li>
+        <button
+          #ellipsisButton
+          class="sky-btn sky-btn-borderless sky-paging-btn sky-paging-ellipsis sky-box"
+          type="button"
+          [attr.aria-label]="'skyux_paging_jump_to_page' | skyLibResources"
+          (click)="openPageInput(pageIndex)"
+        >
+          …
+        </button>
+        @if (activeEllipsisIndex === pageIndex) {
+          <label class="sky-paging-page-input-label">
+            {{ 'skyux_paging_page_input_label' | skyLibResources }}
+            <input
+              #pageInput
+              class="sky-form-control sky-paging-page-input"
+              type="number"
+              min="1"
+              step="1"
+              required
+              [max]="pageCount"
+              [attr.aria-label]="
+                'skyux_paging_page_input_label' | skyLibResources
+              "
+              [attr.aria-invalid]="pageInputInvalid ? 'true' : null"
+              [attr.aria-describedby]="
+                pageInputInvalid ? pageInputError.id : null
+              "
+              (input)="onPageInputChange(pageInput)"
+              (keydown.enter)="submitPageInput($event, pageInput)"
+              (keyup.escape)="cancelPageInput($event, ellipsisButton)"
+            />
+          </label>
+        }
+      </li>
+    </ng-template>
     <ul>
       <li>
         <button
@@ -36,7 +73,16 @@
           <sky-icon iconName="chevron-left" />
         </button>
       </li>
-      @for (pageNumber of displayedPages; track pageNumber) {
+      @for (
+        pageNumber of displayedPages;
+        let pageIndex = $index;
+        track pageNumber
+      ) {
+        @if (hasEllipsisBefore(pageIndex)) {
+          <ng-container
+            *ngTemplateOutlet="jumpControl; context: { $implicit: pageIndex }"
+          />
+        }
         <li class="sky-list-paging-link">
           <button
             class="sky-btn sky-btn-borderless sky-paging-btn sky-box"
@@ -54,6 +100,14 @@
           </button>
         </li>
       }
+      @if (hasEllipsisBefore(displayedPages.length)) {
+        <ng-container
+          *ngTemplateOutlet="
+            jumpControl;
+            context: { $implicit: displayedPages.length }
+          "
+        />
+      }
       <li>
         <button
           class="sky-btn sky-btn-borderless sky-paging-btn sky-paging-btn-next sky-box"
@@ -67,5 +121,12 @@
         </button>
       </li>
     </ul>
+    <div #pageInputError="skyId" skyId aria-live="polite">
+      @if (pageInputInvalid) {
+        <span class="sky-error-label">
+          {{ 'skyux_paging_page_input_error' | skyLibResources: pageCount }}
+        </span>
+      }
+    </div>
   </nav>
 }

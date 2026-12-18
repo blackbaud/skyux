@@ -96,7 +96,7 @@ describe('Paging fixture', () => {
 
     // verify page list
     const pages = pagingFixture.pageLinks;
-    expect(pages.length).toBe(testComponent.maxPages());
+    expect(pages.map((page) => page.id)).toEqual(['1', '4']);
     verifyActivePageLink(pages, testComponent.currentPage());
   });
 
@@ -143,7 +143,7 @@ describe('Paging fixture', () => {
       fixture.componentInstance,
       'currentPageChange',
     );
-    const targetPage = 2;
+    const targetPage = 4;
 
     // ensure we have a second page to select and we're not on that page already
     expect(pagingFixture.activePageId).toBe('1');
@@ -214,9 +214,7 @@ describe('Paging fixture', () => {
     const originalPage = testComponent.currentPage();
     const nextPage = originalPage + 1;
     expect(originalPage).toBe(1);
-    expect(pagingFixture.pageLinks).toContain(
-      jasmine.objectContaining({ id: `${nextPage}` }),
-    );
+
 
     // move to the next page
     await pagingFixture.selectNextPage();
@@ -270,9 +268,7 @@ describe('Paging fixture', () => {
     // ensure we have an active page with a previous page available
     const previousPage = lastPage - 1;
     expect(testComponent.currentPage()).toBe(lastPage);
-    expect(pagingFixture.pageLinks).toContain(
-      jasmine.objectContaining({ id: `${previousPage}` }),
-    );
+
 
     // move to the previous page
     await pagingFixture.selectPreviousPage();

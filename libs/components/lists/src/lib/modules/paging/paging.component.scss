@@ -38,6 +38,7 @@
   --sky-override-paging-current-border: 1px solid
     #{$sky-border-color-neutral-light};
   --sky-override-paging-current-box-shadow: none;
+  --sky-override-paging-page-input-label-gap: #{$sky-margin-plus-half};
   --sky-override-paging-ul-margin: #{$sky-margin-plus-half} 0 0 0;
 }
 
@@ -78,6 +79,26 @@
     &:has(.sky-paging-btn:disabled) {
       cursor: not-allowed;
     }
+  }
+
+  .sky-paging-page-input-label {
+    display: inline-flex;
+    align-items: center;
+    float: var(--sky-override-paging-btn-float);
+    gap: var(
+      --sky-override-paging-page-input-label-gap,
+      var(--sky-space-gap-action_group-m)
+    );
+    margin: 0
+      var(
+        --sky-override-paging-page-input-label-gap,
+        var(--sky-space-gap-action_group-m)
+      );
+    vertical-align: middle;
+  }
+
+  .sky-paging-page-input {
+    width: 4rem;
   }
 
   // NOTE: Many rules such as the border radius, background color, and box shadow rules for this and the iterator buttons can be removed when support for default theme is dropped as many of those styles are specified by the borderless button class.

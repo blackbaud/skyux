@@ -76,12 +76,12 @@ describe('Paging test harness', () => {
   it('should select a specific page', async () => {
     const { pagingHarness, fixture } = await setupTest();
 
-    await pagingHarness.clickPageButton(3);
+    await pagingHarness.clickPageButton(4);
 
     fixture.detectChanges();
     await fixture.whenStable();
 
-    await expectAsync(pagingHarness.getCurrentPage()).toBeResolvedTo(3);
+    await expectAsync(pagingHarness.getCurrentPage()).toBeResolvedTo(4);
   });
 
   it('should throw an error when trying to select page that is not currently displayed', async () => {

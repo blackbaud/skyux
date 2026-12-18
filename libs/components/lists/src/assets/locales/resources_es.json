@@ -19,6 +19,10 @@
     "_description": "Texto para cargar más en el botón de desplazamiento infinito",
     "message": "Cargar más"
   },
+  "skyux_paging_jump_to_page": {
+    "_description": "Etiqueta accesible para un botón de puntos suspensivos de paginación",
+    "message": "Ir a la página"
+  },
   "skyux_paging_label": {
     "_description": "Texto predeterminado para la etiqueta del componente de paginación",
     "message": "Paginación"
@@ -34,6 +38,14 @@
   "skyux_paging_next": {
     "_description": "Texto para la etiqueta del botón Siguiente del componente de paginación",
     "message": "Siguiente"
+  },
+  "skyux_paging_page_input_error": {
+    "_description": "Validation message for the pagination page input; {0} is the total number of pages",
+    "message": "Introduce un número entero del 1 al {0}."
+  },
+  "skyux_paging_page_input_label": {
+    "_description": "Etiqueta visible y accesible para el campo de página de paginación",
+    "message": "Página"
   },
   "skyux_paging_page_label": {
     "_description": "Etiqueta ARIA para el grupo de páginas actual",

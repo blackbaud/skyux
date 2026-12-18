@@ -35,7 +35,10 @@ export class SkyPagingComponent implements OnChanges {
   public itemCount = 0;
 
   /**
-   * The maximum number of pages to display in the pagination control.
+   * The maximum number of page numbers and ellipsis controls to display in the
+   * pagination control, which limits its width. The first and last page
+   * numbers are displayed when space allows. When this is less than 5, the
+   * current page takes priority, then the first and last pages.
    */
   @Input()
   public maxPages = 5;
@@ -75,9 +78,20 @@ export class SkyPagingComponent implements OnChanges {
   @ViewChild('contentWrapper', { read: ElementRef })
   public contentWrapper: ElementRef | undefined;
 
+  @ViewChild('pageInput')
+  public set pageInput(input: ElementRef<HTMLInputElement> | undefined) {
+    input?.nativeElement.focus();
+  }
+
   public displayedPages: number[] = [];
 
   public pageCount = 0;
+
+  protected activeEllipsisIndex: number | undefined;
+
+  protected pageInputInvalid = false;
+
+  #ellipsisIndexes: number[] = [];
 
   protected isLoading = new BehaviorSubject(false);
 
@@ -86,6 +100,9 @@ export class SkyPagingComponent implements OnChanges {
   }
 
   public setPage(pageNumber: number, forceContentChange?: boolean): void {
+    this.activeEllipsisIndex = undefined;
+    this.pageInputInvalid = false;
+
     const previousPage = this.currentPage;
 
     this.#setPageCount();
@@ -134,42 +151,69 @@ export class SkyPagingComponent implements OnChanges {
     return this.currentPage === this.pageCount;
   }
 
-  #getDisplayedPageNumbers(
-    pageCount: number,
-    maxDisplayedPages: number,
-    pageNumber: number,
-  ): number[] {
-    const pageIndex = pageNumber - 1;
-    const pageBounds = Math.floor(maxDisplayedPages / 2);
+  protected hasEllipsisBefore(pageIndex: number): boolean {
+    return this.#ellipsisIndexes.includes(pageIndex);
+  }
 
-    let upperBound = pageIndex + pageBounds;
-    let lowerBound = pageIndex - pageBounds;
-    if (maxDisplayedPages % 2 !== 0) {
-      upperBound += 1;
+  protected openPageInput(pageIndex: number): void {
+    this.activeEllipsisIndex = pageIndex;
+    this.pageInputInvalid = false;
+  }
+
+  protected onPageInputChange(input: HTMLInputElement): void {
+    if (input.validity.valid) {
+      this.pageInputInvalid = false;
+    }
+  }
+
+  protected submitPageInput(event: Event, input: HTMLInputElement): void {
+    event.preventDefault();
+    if (!input.validity.valid) {
+      this.pageInputInvalid = true;
+      return;
+    }
+    this.setPage(input.valueAsNumber);
+  }
+
+  protected cancelPageInput(event: Event, button: HTMLButtonElement): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeEllipsisIndex = undefined;
+    this.pageInputInvalid = false;
+    button.focus();
+  }
+
+  #getDisplayedPageNumbers(): number[] {
+    const { currentPage, maxPages, pageCount } = this;
+
+    if (pageCount <= maxPages) {
+      return this.#getPageRange(1, pageCount);
     }
 
-    // Wrap negative values to increase the upper bound
-    if (lowerBound < 0) {
-      upperBound -= lowerBound;
-      lowerBound = 0;
-    }
-    // Wrap overflow to decrease the lower bound
-    if (upperBound > pageCount) {
-      lowerBound -= upperBound - pageCount;
-      upperBound = pageCount;
+    if (maxPages < 5) {
+      return [...new Set([currentPage, 1, pageCount])]
+        .slice(0, maxPages)
+        .sort((a, b) => a - b);
     }
 
-    // If both are the same ignore everything else and just display it all
-    if (pageCount < maxDisplayedPages) {
-      lowerBound = 0;
-      upperBound = pageCount;
+    // Two slots go to the first and last pages, and two to ellipses.
+    const windowSize = maxPages - 4;
+    const windowStart = currentPage - Math.floor((windowSize - 1) / 2);
+    const windowEnd = windowStart + windowSize - 1;
+
+    if (windowStart < 3) {
+      return [...this.#getPageRange(1, maxPages - 2), pageCount];
     }
 
-    const displayedPageNumbers: number[] = [];
-    for (let i = lowerBound; i < upperBound; i++) {
-      displayedPageNumbers.push(i + 1);
+    if (windowEnd > pageCount - 2) {
+      return [1, ...this.#getPageRange(pageCount - maxPages + 3, pageCount)];
     }
-    return displayedPageNumbers;
+
+    return [1, ...this.#getPageRange(windowStart, windowEnd), pageCount];
+  }
+
+  #getPageRange(first: number, last: number): number[] {
+    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
   }
 
   #setPageCount(): void {
@@ -182,10 +226,25 @@ export class SkyPagingComponent implements OnChanges {
   }
 
   #setDisplayedPages(): void {
-    this.displayedPages = this.#getDisplayedPageNumbers(
-      this.pageCount,
-      this.maxPages,
-      this.currentPage,
+    this.displayedPages = this.#getDisplayedPageNumbers();
+
+
+    const gapIndexes: number[] = [];
+    let previousPage = 0;
+    this.displayedPages.forEach((page, index) => {
+      if (page - previousPage > 1) {
+        gapIndexes.push(index);
+      }
+      previousPage = page;
+    });
+    if (previousPage < this.pageCount) {
+      gapIndexes.push(this.displayedPages.length);
+    }
+
+    // Ellipses count toward maxPages, so they fill only the unused slots.
+    this.#ellipsisIndexes = gapIndexes.slice(
+      0,
+      this.maxPages - this.displayedPages.length,
     );
   }
 
